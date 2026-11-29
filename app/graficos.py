@@ -319,8 +319,8 @@ def arbitros_barras(arb, referencia: float | None, linea_txt: str = "") -> go.Fi
     return fig
 
 
-def minutos_tarjetas_barras(pct, historico, etiqueta: str) -> go.Figure:
-    """Barras del % de tarjetas por tramo de minutos; el histórico es un trazo punteado por tramo."""
+def minutos_tarjetas_barras(pct, historico, etiqueta: str, nombre_ref: str = "Histórico") -> go.Figure:
+    """Barras del % de tarjetas por tramo de minutos; la referencia (``nombre_ref``) es un trazo punteado."""
     tramos = list(pct.index)
     pos = list(range(len(tramos)))
     vals = [None if v != v else float(v) for v in pct]
@@ -340,12 +340,12 @@ def minutos_tarjetas_barras(pct, historico, etiqueta: str) -> go.Figure:
                 xs += [p - 0.4, p + 0.4, None]
                 ys += [v, v, None]
         fig.add_trace(go.Scatter(
-            x=xs, y=ys, mode="lines", name="Histórico", line=dict(color=TINTA, width=2.5, dash="dash"),
+            x=xs, y=ys, mode="lines", name=nombre_ref, line=dict(color=TINTA, width=2.5, dash="dash"),
             hoverinfo="skip"))
         fig.add_trace(go.Scatter(
-            x=pos, y=hv, mode="markers", name="Histórico (valor)", showlegend=False,
+            x=pos, y=hv, mode="markers", name=f"{nombre_ref} (valor)", showlegend=False,
             marker=dict(size=14, color="rgba(0,0,0,0)"), customdata=tramos,
-            hovertemplate="<b>Minutos %{customdata}'</b><br>Histórico: %{y:.1f} %<extra></extra>"))
+            hovertemplate=f"<b>Minutos %{{customdata}}'</b><br>{nombre_ref}: %{{y:.1f}} %<extra></extra>"))
     top = max([v for v in vals + hv if v is not None] or [10])
     _base(fig, 320)
     fig.update_layout(bargap=0.3, margin=dict(l=10, r=10, t=30, b=10))
@@ -394,4 +394,22 @@ def ficha_barras(etiquetas, equipo, liga, historico, nombre_equipo: str, sufijo:
     fig.update_xaxes(range=[0, tope], ticksuffix=sufijo)
     fig.update_yaxes(tickvals=pos, ticktext=list(etiquetas), range=[n - 0.5, -0.5],
                      gridcolor="rgba(0,0,0,0)")
+    return fig
+
+
+def ranking_jugadores_barras(df, columna: str, etiqueta: str) -> go.Figure:
+    """Barras horizontales de un ranking de jugadores (del mayor al menor), con «Jugador · Equipo»."""
+    n = len(df)
+    pos = list(range(n))
+    etiquetas = [f"{j} · {e}" for j, e in zip(df["jugador"], df["equipo"])]
+    vals = [float(v) for v in df[columna]]
+    fig = go.Figure(go.Bar(
+        x=vals, y=pos, orientation="h", name=etiqueta, marker=dict(color=ACENTO),
+        text=[_num(v, 0) for v in vals], textposition="inside", insidetextanchor="end",
+        textfont=dict(color="#ffffff", size=12), customdata=etiquetas,
+        hovertemplate=f"<b>%{{customdata}}</b><br>%{{x:.0f}} {etiqueta.lower()}<extra></extra>"))
+    _base(fig, max(260, 28 * n + 70))
+    fig.update_layout(bargap=0.3, margin=dict(l=10, r=30, t=10, b=10), showlegend=False)
+    fig.update_xaxes(range=[0, (max(vals) if vals else 1) * 1.15], title=etiqueta, dtick=1 if vals and max(vals) <= 12 else None)
+    fig.update_yaxes(tickvals=pos, ticktext=etiquetas, range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
     return fig

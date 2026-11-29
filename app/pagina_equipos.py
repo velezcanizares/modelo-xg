@@ -16,10 +16,12 @@ import equipos_stats as eqs  # noqa: E402
 import escudos  # noqa: E402
 import estadisticas as est  # noqa: E402
 import graficos as gr  # noqa: E402
+import posiciones as pos  # noqa: E402
 
 LINEAS_CORNERS = {"8,5": 8.5, "9,5": 9.5, "10,5": 10.5}
 LINEAS_TARJETAS = {"3,5": 3.5, "4,5": 4.5, "5,5": 5.5}
 CONDICIONES = {"Todos": None, "Local": "local", "Visita": "visita"}
+ALCANCE_TABLERO = ("Todos", f"{pos.TOP_POR_DEFECTO} primeros")
 AVISO_JORNADAS = "Jornadas disponibles desde 2024"
 PROMEDIO = "Promedio de los {n} equipos"
 # PNG transparente de 1x1: ImageColumn muestra "None" si la celda no trae imagen.
@@ -503,8 +505,10 @@ def main():
     kpi_caja = st.container()  # se llena abajo, cuando se conocen las líneas elegidas
     indicadores_ficha = st.container()  # se llena después de elegir las líneas del tablero
     with st.container(border=True):
-        izq, c1, c2 = st.columns([2, 2, 2], vertical_alignment="bottom")
+        izq, c0, c1, c2 = st.columns([2, 1.4, 2, 2], vertical_alignment="bottom")
         izq.subheader(f"Tablero por equipo, {temp}")
+        with c0:
+            alcance = segmentado("Equipos", ALCANCE_TABLERO, ALCANCE_TABLERO[0], "eq_alcance")
         with c1:
             lc_txt = segmentado("Línea de córners del partido", LINEAS_CORNERS, "9,5", "eq_linea_corners")
         with c2:
@@ -514,7 +518,13 @@ def main():
                    "visible. ▲ = 3 valores más altos · ▼ = 3 más bajos. C. = córners · T. = tarjetas · "
                    "Arco = tiros al arco · F. = faltas · /pp = por partido (pasa el cursor por el "
                    "encabezado para ver el nombre completo).")
-        tablero_seccion(sel, temp, lc_txt, lt_txt, lc, lt, resaltado)
+        sel_tablero = sel
+        if alcance != ALCANCE_TABLERO[0]:
+            primeros = pos.primeros(pos.tabla(datos.cargar_partidos(), datos.cargar_calendario(), temp, hasta))
+            sel_tablero = sel[sel["equipo"].isin(primeros)]
+            st.caption(f"Solo los {pos.TOP_POR_DEFECTO} primeros de la tabla al cierre de la selección: "
+                       f"{', '.join(primeros)}. Los indicadores de arriba siguen siendo de toda la liga.")
+        tablero_seccion(sel_tablero, temp, lc_txt, lt_txt, lc, lt, resaltado)
     indicadores(kpi_caja, sel, hist, temp, lc, lt, lc_txt, lt_txt)
     with indicadores_ficha:
         ficha_equipo(sel, hist, resaltado, temp, lc_txt, lt_txt)

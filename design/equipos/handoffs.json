@@ -13,13 +13,14 @@
       "previewUrl": "http://127.0.0.1:8501/equipos"
     },
     "02-ficha-equipo.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": true,
       "sentAt": "2026-11-29T22:19:06.396Z",
       "startedAt": "2026-11-29T23:32:10.647Z",
-      "implementedAt": null,
+      "implementedAt": "2026-11-29T23:44:11.000Z",
       "feature": "odd/tasks/app-estadisticas.md",
-      "note": "Se integra en la página Equipos: al elegir un equipo aparece su ficha arriba del tablero comparativo."
+      "note": "Integrada en la página Equipos: aparece al elegir un equipo en «Equipo a resaltar», arriba del tablero. 337 pruebas pasan.",
+      "previewUrl": "http://127.0.0.1:8501/equipos"
     },
     "01-por-mercado.html": {
       "status": "sent",
