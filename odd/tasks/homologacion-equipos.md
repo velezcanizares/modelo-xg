@@ -22,7 +22,7 @@ Equipo: el orquestador (Opus 5.5, sesión principal) dirige y aprueba; `implemen
 | T0 | S2 | orquestador: git init, .gitignore, requirements.txt, agentes `.pi/agents/` | hecho | — |
 | T1 | S3, S4, S7, S8 | explorador RED → implementador → explorador GREEN + docs | hecho (32 passed; diferencial idéntico) | a8bf0c1 (rama feat/catalogo-equipos, en main) |
 | T2 | S5, S7, S8 | explorador RED → implementador → explorador GREEN + docs | hecho (56 passed) | rama feat/homologar-al-escribir |
-| T3 | S6, S7, S8 | explorador RED → implementador → explorador GREEN + docs (Risk: item 1) | GREEN 97 passed; verify + review nativa | rama feat/migracion-homologar |
+| T3 | S6, S7, S8 | explorador RED → implementador → explorador GREEN + docs (Risk: item 1) | 105 passed; verify cumplido; review nativa bloqueada (config) | 66e8554, ba5fa95 (rama feat/migracion-homologar, en GitHub; sin merge) |
 | T4 | S9 | usuario corre `--simular` y luego `--aplicar`; el orquestador verifica | pendiente | — |
 
 ## Log
@@ -37,3 +37,4 @@ Equipo: el orquestador (Opus 5.5, sesión principal) dirige y aprueba; `implemen
 - **L8** (usuario): "haz el commit inicial, trabaja con ramas y una vez probado por el explorador, se revisa y se sube a main, hay que ir llevando los cambios en github". Identidad global: Mario Velez <maveca95@gmail.com>. Cuestionario: repo público `velezcanizares/modelo-xg`; "Merge local y push de main". Commit inicial 7b0bc81. T1 son 555 líneas en un solo commit (incluye 296 de pruebas); se acepta como una unidad.
 - **L9** Decisión del orquestador al revisar T3: un `update` que choca con una clave única deja la migración a medias (falla en Supabase después de haber aplicado otros cambios). Se agrega S6(g): detección de colisiones antes de escribir. T3 es Risk: item 1 (reescribe datos guardados): lleva verificación independiente y revisión nativa.
 - **L10** Verificación independiente de T3 (66e8554): S4 y S6(a)-(g) cumplidos. Advertencias: colisión en la PK de `pronosticos_backtest` sin detectar (dejaba la migración a medias), una falla a mitad de `--aplicar` terminaba con traceback y dos ejecuciones en el mismo segundo compartían la carpeta de respaldo. El orquestador agrega a S6 la clave de `pronosticos_backtest` en (g) y los puntos (h) e (i). Un `--simular` con los datos del repositorio mostraría 33 cambios, sin colisiones ni nombres desconocidos.
+- **L11** Revisión nativa (linaje `review-438e02b3568e8c01`, rango `main..feat/migracion-homologar`, lentes risk/resilience/reliability, escalada por ítem 1) bloqueada: no hay modelo configurado para `review-risk` (ni los demás revisores) en el ruteo de modelos. Lo resuelve el usuario. T3 no se mergea a `main` hasta cerrar la revisión.
