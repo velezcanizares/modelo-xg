@@ -1,7 +1,7 @@
 # Homologación de nombres de equipos en Supabase
 
 Supabase (proyecto goles-chile) pasa a ser la fuente de verdad. Todas las tablas deben usar el nombre canónico de cada equipo, tomado de un único catálogo (`equivalencia_equipos`).
-Equipo: el orquestador (Opus 5.5, sesión principal) dirige y aprueba; `implementador` (Sonnet 5.5) escribe el código de producción; `explorador` (Haiku 5.5) explora, escribe y corre las pruebas y documenta los cambios. Los commits van en `main`.
+Equipo: el orquestador (Opus 5.5, sesión principal) dirige y aprueba; `implementador` (Sonnet 5.5) escribe el código de producción; `explorador` (Haiku 5.5) explora, escribe y corre las pruebas y documenta los cambios. Flujo (L8): una rama por unidad → el explorador prueba → el orquestador revisa → merge local a `main` → push a GitHub (`velezcanizares/modelo-xg`, público).
 
 ## Specs
 
@@ -20,8 +20,8 @@ Equipo: el orquestador (Opus 5.5, sesión principal) dirige y aprueba; `implemen
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | T0 | S2 | orquestador: git init, .gitignore, requirements.txt, agentes `.pi/agents/` | hecho | — |
-| T1 | S3, S4, S7, S8 | explorador RED → implementador → explorador GREEN + docs | hecho (32 passed; diferencial idéntico) | pendiente identidad git |
-| T2 | S5, S7, S8 | explorador RED → implementador → explorador GREEN + docs | pendiente | — |
+| T1 | S3, S4, S7, S8 | explorador RED → implementador → explorador GREEN + docs | hecho (32 passed; diferencial idéntico) | a8bf0c1 (rama feat/catalogo-equipos, en main) |
+| T2 | S5, S7, S8 | explorador RED → implementador → explorador GREEN + docs | hecho (56 passed) | rama feat/homologar-al-escribir |
 | T3 | S6, S7, S8 | explorador RED → implementador → explorador GREEN + docs (Risk: item 1) | pendiente | — |
 | T4 | S9 | usuario corre `--simular` y luego `--aplicar`; el orquestador verifica | pendiente | — |
 
@@ -34,3 +34,4 @@ Equipo: el orquestador (Opus 5.5, sesión principal) dirige y aprueba; `implemen
 - **L5** Evidencia: en este entorno no están definidas `SUPABASE_URL` ni `SUPABASE_KEY`; el directorio no era un repositorio git (se inicializó en `main`); no hay identidad git configurada.
 - **L6** Modelos verificados con `$PI_MODEL`: explorador `claude-haiku-5-5`, implementador `claude-sonnet-5-5`, orquestador `claude-opus-5-5`.
 - **L7** (usuario, sobre la identidad git): "ayudame a configurar git".
+- **L8** (usuario): "haz el commit inicial, trabaja con ramas y una vez probado por el explorador, se revisa y se sube a main, hay que ir llevando los cambios en github". Identidad global: Mario Velez <maveca95@gmail.com>. Cuestionario: repo público `velezcanizares/modelo-xg`; "Merge local y push de main". Commit inicial 7b0bc81. T1 son 555 líneas en un solo commit (incluye 296 de pruebas); se acepta como una unidad.

@@ -6,6 +6,9 @@ Se corre una vez desde la carpeta "Modelo XG/supabase" del Mac, con la clave sec
     python3 cargar_supabase.py
 
 Es idempotente: se puede volver a correr y actualiza en lugar de duplicar.
+Sube primero la semilla equivalencia_equipos.csv a la base y homologa los nombres de equipo
+(local, visita, equipo) antes de escribir; si algún equipo no tiene equivalencia, sale con
+código 1 sin escribir nada.
 """
 import sys
 from pathlib import Path
@@ -17,6 +20,8 @@ sys.path.insert(0, str(AQUI))
 import db_supabase as db  # noqa: E402
 
 BASE = AQUI.parent                    # carpeta Modelo XG
+sys.path.insert(0, str(BASE))
+import equipos  # noqa: E402
 INICIALES = AQUI / "datos_iniciales"  # clima, estadios y backtest (generados en la nube)
 
 RENOMBRE_FBREF = {"Wk": "wk", "Day": "dia", "Date": "fecha", "Time": "hora", "Home": "local",
@@ -25,10 +30,12 @@ RENOMBRE_FBREF = {"Wk": "wk", "Day": "dia", "Date": "fecha", "Time": "hora", "Ho
                   "Notes": "notas", "xG_local": "xg_local", "xG_visita": "xg_visita"}
 
 
-def tabla_calendario(f: pd.DataFrame, temporada: int) -> pd.DataFrame:
+def tabla_calendario(f: pd.DataFrame, temporada: int, equivalencias=None) -> pd.DataFrame:
     """Calendario con columnas de FBref (Wk, Date, Home, Score...) -> filas de fbref_calendario."""
     f = f.dropna(subset=["Home"]).rename(columns=RENOMBRE_FBREF)
     f = f[[c for c in RENOMBRE_FBREF.values() if c in f]].copy()
+    if equivalencias is not None:
+        f = equipos.homologar(f, ["local", "visita"], equivalencias)
     for c in f.columns:
         if c in ("xg_local", "xg_visita"):
             f[c] = pd.to_numeric(f[c], errors="coerce")
@@ -41,24 +48,29 @@ def tabla_calendario(f: pd.DataFrame, temporada: int) -> pd.DataFrame:
     return f
 
 
-def calendario_fbref(ruta: Path) -> pd.DataFrame:
-    return tabla_calendario(pd.read_csv(ruta, dtype=str), int(ruta.stem.split("_")[-1]))
+def calendario_fbref(ruta: Path, equivalencias=None) -> pd.DataFrame:
+    return tabla_calendario(pd.read_csv(ruta, dtype=str), int(ruta.stem.split("_")[-1]), equivalencias)
 
 
-def subir_calendarios(carpeta_fuentes: Path):
-    for ruta in sorted(carpeta_fuentes.glob("fbref_chile_20*.csv")):
-        f = calendario_fbref(ruta)
+def homologar_jugadores(df: pd.DataFrame, equivalencias) -> pd.DataFrame:
+    return equipos.homologar(df, ["local", "visita", "equipo"], equivalencias)
+
+
+def leer_jugadores(ruta: Path) -> pd.DataFrame:
+    return pd.read_csv(ruta, dtype={"jugador_id": str, "edad": str, "match_id": str})
+
+
+def subir_calendarios(calendarios):
+    for f in calendarios:
         n = db.reemplazar("fbref_calendario", f, temporada=int(f.temporada.iloc[0]))
-        print(f"  fbref_calendario {ruta.stem[-4:]}: {n} filas")
+        print(f"  fbref_calendario {int(f.temporada.iloc[0])}: {n} filas")
 
 
-def subir_partidos(ruta: Path):
-    r = pd.read_csv(ruta)
+def subir_partidos(r: pd.DataFrame):
     print(f"  partidos: {db.subir('partidos', r, 'fecha,local,visita')} filas")
 
 
-def subir_jugadores(ruta: Path):
-    j = pd.read_csv(ruta, dtype={"jugador_id": str, "edad": str, "match_id": str})
+def subir_jugadores(j: pd.DataFrame):
     for t, g in j.groupby("temporada"):
         print(f"  jugadores_partido {t}: {db.reemplazar('jugadores_partido', g, temporada=int(t))} filas")
 
@@ -66,13 +78,22 @@ def subir_jugadores(ruta: Path):
 def main():
     if not db.configurado():
         sys.exit("Faltan SUPABASE_URL y SUPABASE_KEY (ver encabezado de este archivo).")
+    semilla = pd.read_csv(BASE / "equivalencia_equipos.csv")
+    try:
+        eqv = equipos.cargar_equivalencias("csv")
+        partidos = equipos.homologar(pd.read_csv(BASE / "resultados_chile.csv"), ["local", "visita"], eqv)
+        calendarios = [calendario_fbref(r, eqv) for r in sorted((BASE / "fuentes").glob("fbref_chile_20*.csv"))]
+        ruta_j = BASE / "fuentes" / "fbref_jugadores_partido.csv"
+        jugadores = homologar_jugadores(leer_jugadores(ruta_j), eqv) if ruta_j.exists() else None
+    except equipos.EquipoSinEquivalencia as e:
+        print(e)
+        sys.exit(1)
     print("Subiendo a Supabase...")
-    subir_partidos(BASE / "resultados_chile.csv")
-    subir_calendarios(BASE / "fuentes")
-    print(f"  equivalencia_equipos: "
-          f"{db.subir('equivalencia_equipos', pd.read_csv(BASE / 'equivalencia_equipos.csv'), 'nombre_fuente')} filas")
-    if (BASE / "fuentes" / "fbref_jugadores_partido.csv").exists():
-        subir_jugadores(BASE / "fuentes" / "fbref_jugadores_partido.csv")
+    print(f"  equivalencia_equipos: {db.subir('equivalencia_equipos', semilla, 'nombre_fuente')} filas")
+    subir_partidos(partidos)
+    subir_calendarios(calendarios)
+    if jugadores is not None:
+        subir_jugadores(jugadores)
 
     if INICIALES.exists():
         for tabla, archivo, clave in [

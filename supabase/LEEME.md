@@ -52,10 +52,13 @@ Supabase es la fuente de verdad: los nombres de equipo de todas las tablas deben
 
 - `equivalencia_equipos` (columnas `nombre_fuente,nombre`) mapea cada nombre de fuente al nombre canónico, y cada nombre canónico a sí mismo.
 - `equipos.py` es el único lugar que normaliza nombres. Ignora tildes, mayúsculas y espacios en los extremos.
-- La semilla es `equivalencia_equipos.csv`. `cargar_supabase.py` la sube a la tabla `equivalencia_equipos`.
+- La semilla es `equivalencia_equipos.csv`. `cargar_supabase.py` la sube completa a la tabla `equivalencia_equipos` antes de subir cualquier otra tabla.
+- Los scripts homologan al escribir: `cargar_supabase.py` y `bajar_soccerdata.py` cambian `local`, `visita` (y `equipo` en jugadores) al nombre canónico antes de subir a `partidos`, `fbref_calendario` y `jugadores_partido`.
+- `bajar_soccerdata.py` lee el catálogo desde la base (`equivalencia_equipos`), no desde el CSV.
+- Se valida todo antes de escribir: si algún equipo no tiene equivalencia, el script imprime `Equipos sin equivalencia: [...]`, sale con código 1 y no escribe nada.
 
 Para agregar un equipo o una variante de nombre:
 1. Agrega una fila a `equivalencia_equipos.csv` (`nombre_fuente,nombre`).
 2. Carga la semilla a la base con `cargar_supabase.py`.
 
-Pendiente: la homologación de `bajar_soccerdata.py` y `cargar_supabase.py` (T2) y la migración `homologar_supabase.py` (T3), que todavía no existen.
+Pendiente: la migración `homologar_supabase.py` (T3), que todavía no existe. Las tablas ya cargadas en Supabase con nombres no canónicos se corrigen con esa migración, no con estos scripts.

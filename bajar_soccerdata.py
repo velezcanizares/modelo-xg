@@ -5,6 +5,9 @@ Ya no escribe CSV: todo queda en la base (proyecto goles-chile):
     partidos             base final: agrega los partidos nuevos y actualiza los ya cargados
     jugadores_partido    una fila por jugador y partido (con --jugadores), se reemplaza por temporada
 
+Los nombres de equipo se homologan con el catálogo equivalencia_equipos de la base; antes de escribir
+se validan todas las temporadas y, si algún equipo no tiene equivalencia, sale con código 1 sin guardar.
+
 Antes de usarlo (una vez), define las variables con la clave SECRETA del proyecto
 (Supabase > Project Settings > API Keys), por ejemplo en ~/.zshrc:
     export SUPABASE_URL="https://hytahhpvixllmciwzybc.supabase.co"
@@ -38,6 +41,7 @@ sys.path.insert(0, str(CARPETA))
 import cargar_supabase  # noqa: E402
 import completar_base_chile  # noqa: E402
 import db_supabase  # noqa: E402
+import equipos  # noqa: E402
 FUENTES = CARPETA / "fuentes"
 LIGA = "CHI-Primera Division"
 # Página de temporadas de la liga chilena en FBref (competición 35). Se fija la URL a mano porque
@@ -118,7 +122,20 @@ def jugadores(fb, cal) -> pd.DataFrame:
     return df
 
 
-def guardar_partidos(calendarios: list[pd.DataFrame]):
+def cargar_catalogo():
+    return equipos.cargar_equivalencias("base")
+
+
+def validar_y_homologar(calendarios, equivalencias):
+    """Calendarios FBref con Home/Away canónicos; EquipoSinEquivalencia si algún nombre no está."""
+    return [equipos.homologar(c, ["Home", "Away"], equivalencias) for c in calendarios]
+
+
+def jugadores_homologados(df, equivalencias):
+    return equipos.homologar(df, ["local", "visita", "equipo"], equivalencias)
+
+
+def guardar_partidos(calendarios: list[pd.DataFrame], equivalencias=None):
     """Agrega a la tabla partidos los jugados que faltan y actualiza el marcador de los que ya están.
 
     El cruce se identifica por temporada+local+visita, porque 2020-2025 viene con fechas UTC
@@ -128,7 +145,7 @@ def guardar_partidos(calendarios: list[pd.DataFrame]):
     if jugados.empty:
         print("  partidos: no hay partidos jugados")
         return
-    nuevos = completar_base_chile.normalizar_partidos(jugados)
+    nuevos = completar_base_chile.normalizar_partidos(jugados, equivalencias)
     clave = ["temporada", "local", "visita"]
     existentes = pd.concat([db_supabase.leer("partidos", temporada=int(t))
                             for t in nuevos.temporada.unique()], ignore_index=True)
@@ -161,7 +178,8 @@ def main():
 
     fb = FBrefChile(leagues=LIGA, seasons=[int(t) for t in temporadas])
     cal = fb.read_schedule()
-    calendarios = []
+    catalogo = None if args.probar else cargar_catalogo()
+    tablas = []
     for t, grupo in cal.groupby(level="season"):
         tabla = calendario_formato_fbref(grupo)
         jugados = tabla.Score.astype(str).str.contains(r"\d\D+\d", regex=True).sum()
@@ -170,7 +188,19 @@ def main():
         if args.probar:
             print(tabla.head(10).to_string())
             continue
-        temporada = int(str(t)[:4])
+        tablas.append((int(str(t)[:4]), tabla))
+    if args.probar:
+        return
+
+    try:  # se valida todo antes de la primera escritura
+        homologados = validar_y_homologar([t for _, t in tablas], catalogo)
+        df = jugadores_homologados(jugadores(fb, cal), catalogo) if args.jugadores else None
+    except equipos.EquipoSinEquivalencia as e:
+        print(e)
+        sys.exit(1)
+
+    calendarios = []
+    for (temporada, _), tabla in zip(tablas, homologados):
         n = db_supabase.reemplazar("fbref_calendario",
                                    cargar_supabase.tabla_calendario(tabla, temporada), temporada=temporada)
         print(f"  fbref_calendario {temporada}: {n} filas guardadas")
@@ -178,13 +208,10 @@ def main():
             FUENTES.mkdir(exist_ok=True)
             tabla.to_csv(FUENTES / f"fbref_chile_{temporada}.csv", index=False)
         calendarios.append(tabla)
-    if args.probar:
-        return
 
-    guardar_partidos(calendarios)
+    guardar_partidos(calendarios, catalogo)
 
-    if args.jugadores:
-        df = jugadores(fb, cal)
+    if df is not None:
         for t, g in df.groupby("temporada"):
             n = db_supabase.reemplazar("jugadores_partido", g, temporada=int(str(t)[:4]))
             print(f"  jugadores_partido {t}: {n} filas, {g.match_id.nunique()} partidos")
