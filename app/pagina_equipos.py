@@ -3,6 +3,7 @@
 Sigue el boceto ``design/equipos/03-tablero-comparativo.html`` con componentes de Streamlit y Plotly.
 La carga ``app/app.py`` con ``st.navigation``.
 """
+import html
 import sys
 from pathlib import Path
 
@@ -22,7 +23,6 @@ CONDICIONES = {"Todos": None, "Local": "local", "Visita": "visita"}
 AVISO_JORNADAS = "Jornadas disponibles desde 2024"
 PROMEDIO = "Promedio de los {n} equipos"
 # PNG transparente de 1x1: ImageColumn muestra "None" si la celda no trae imagen.
-SIN_ESCUDO = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==")
 MARCA_RESALTADO = "◆"
 AZUL_CLARO, AZUL_FUERTE = (243, 247, 252), (116, 163, 214)  # escala de un solo tono, base #1d5fa8
 FUENTE = ("**Fuente:** base Supabase del proyecto (páginas de partido de FBref, cargadas con "
@@ -175,76 +175,133 @@ def _percentil(serie: pd.Series) -> pd.Series:
     return (serie.rank(method="average") - 1) / (n - 1)
 
 
-def tablero_estilado(tab, prom, resaltado, lc_txt, lt_txt):
-    """DataFrame + Styler del tablero: escudo, equipo, PJ y 13 columnas, más la fila de promedio."""
+GRUPOS = [("Córners", 4), ("Tarjetas", 4), ("Tiros", 3), ("Faltas", 2)]
+CSS_TABLERO = """
+<style>
+.eqt-wrap{overflow-x:auto;border:1px solid #dde2ea;border-radius:8px;background:#fff}
+.eqt{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:900px;
+ font:13px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1b2430;
+ font-variant-numeric:tabular-nums}
+.eqt th,.eqt td{padding:5px 4px;border-bottom:1px solid #dde2ea;text-align:right;background:#fff;
+ white-space:nowrap;overflow:hidden}
+.eqt thead th{font-size:12px;font-weight:600;vertical-align:bottom;white-space:normal;line-height:1.2}
+.eqt thead tr.g th{text-align:center;font-weight:700;color:#1d5fa8;background:#e6eef8;
+ border-bottom:2px solid #1d5fa8;border-left:2px solid #fff;padding:6px 2px}
+.eqt thead tr.g th.blank{background:#fff;border-bottom-color:#dde2ea}
+.eqt th.eq{width:150px;text-align:left;padding-left:10px;position:sticky;left:0;z-index:2;
+ box-shadow:1px 0 0 #dde2ea}
+.eqt th.pj,.eqt td.pj{width:36px;color:#556070}
+.eqt tbody th.eq{font-weight:600;white-space:normal;line-height:1.15}
+.eqt .team{display:flex;align-items:center;gap:7px}
+.eqt .team img{width:20px;height:20px;object-fit:contain;flex:none}
+.eqt .mk{display:inline-block;width:11px;text-align:left;font-size:10px;margin-right:1px}
+.eqt td.g0,.eqt th.g0{border-left:2px solid #dde2ea}
+.eqt tr.sel th.eq,.eqt tr.sel td.pj{background:#fff3c4}
+.eqt tr.sel th,.eqt tr.sel td{font-weight:700;box-shadow:inset 0 2px 0 #1b2430,inset 0 -2px 0 #1b2430}
+.eqt tr.prom th,.eqt tr.prom td{background:#f0f3f8;font-weight:700;border-top:2px solid #98a3b3;
+ border-bottom:0}
+.eqt-hint{display:none;margin:4px 0 0;font-size:12.5px;font-weight:600;color:#1b2430}
+.eqt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:900px){.eqt-hint{display:block}}
+</style>
+"""
+
+
+def opciones_orden(lc_txt, lt_txt):
+    """(clave, columna en pantalla) por las que se puede ordenar el tablero."""
+    return [("equipo", "Equipo"), ("pj", "PJ")] + [(c[0], c[1]) for c in columnas_tablero(lc_txt, lt_txt)]
+
+
+def _celda(v, dec, es_pct, marca):
+    if v is None or v != v:
+        return "—"
+    mk = f'<span class="mk" aria-hidden="true">{marca}</span>' if marca is not None else ""
+    nota = ('<span class="eqt-sr">' + ("entre los 3 más altos: " if marca == "▲" else "entre los 3 más bajos: ")
+            + "</span>") if marca else ""
+    return f"{mk}{nota}{est.fmt_num(v, dec)}{'%' if es_pct else ''}"
+
+
+def tablero_html(tab, prom, resaltado, lc_txt, lt_txt, clave_orden="corners_favor_pp",
+                 ascendente=False, temp="") -> str:
+    """Tablero como tabla HTML accesible: encabezados en dos niveles, escudo, calor por percentil,
+    ▲/▼, equipo resaltado (negrita, ◆ y borde) y fila de promedio siempre al final."""
     cols = columnas_tablero(lc_txt, lt_txt)
-    n = len(tab)
+    marcas = {c[0]: eqs.marcas_extremos(tab[c[0]]) for c in cols}
+    percentil = {c[0]: _percentil(tab[c[0]].astype(float)) for c in cols}
+    orden = eqs.ordenar_tablero(tab, clave_orden, ascendente)
+    inicio = {0, 4, 8, 11}  # primera columna de cada grupo (borde izquierdo)
+    h = [CSS_TABLERO, '<div class="eqt-wrap" tabindex="0" role="region" '
+         'aria-label="Tablero comparativo por equipo; se desplaza horizontalmente en pantallas angostas">'
+         '<table class="eqt">',
+         f'<caption class="eqt-sr">Tablero por equipo, {html.escape(str(temp))}: córners, tarjetas, tiros '
+         'y faltas por partido. Cada celda se pinta según su percentil en la columna.</caption>',
+         '<thead><tr class="g"><th class="blank eq" scope="col"><span class="eqt-sr">Equipo</span></th>'
+         '<th class="blank pj" scope="col"><span class="eqt-sr">Partidos</span></th>']
+    for nombre, n in GRUPOS:
+        h.append(f'<th scope="colgroup" colspan="{n}">{nombre}</th>')
+    h.append('</tr><tr><th class="eq" scope="col" title="Equipo">Equipo</th>'
+             '<th class="pj" scope="col" title="Partidos jugados en la selección">PJ</th>')
+    for i, (_, nombre, _, _, ayuda) in enumerate(cols):
+        g = ' class="g0"' if i in inicio else ""
+        h.append(f'<th scope="col"{g} title="{html.escape(ayuda)}">{html.escape(nombre)}</th>')
+    h.append("</tr></thead><tbody>")
     u = uris(tab["equipo"])
-    df = pd.DataFrame({
-        "Escudo": [u[e] or SIN_ESCUDO for e in tab["equipo"]] + [SIN_ESCUDO],
-        "Equipo": [f"{MARCA_RESALTADO} {e}" if e == resaltado else e for e in tab["equipo"]]
-                  + [PROMEDIO.format(n=n)],
-        "PJ": list(tab["pj"].astype(float)) + [float(prom["pj"])],
-    })
-    marcas, colores = {}, {}
+    for _, f in orden.iterrows():
+        e = f["equipo"]
+        sel = e == resaltado
+        img = f'<img src="{u[e]}" alt="" width="20" height="20">' if u.get(e) else ""
+        nombre = f"{MARCA_RESALTADO} {html.escape(e)}" if sel else html.escape(e)
+        actual = ' aria-current="true"' if sel else ""
+        h.append(f'<tr class="{"sel" if sel else ""}"{actual}>'
+                 f'<th scope="row" class="eq"><span class="team">{img}{nombre}</span></th>'
+                 f'<td class="pj">{int(f["pj"])}</td>')
+        for i, (clave, _, dec, es_pct, _) in enumerate(cols):
+            idx = tab.index[tab["equipo"] == e][0]
+            p = percentil[clave].loc[idx]
+            v = f[clave]
+            bg = f' style="background:{_mezcla(p)}"' if p == p else ""
+            g = " g0" if i in inicio else ""
+            mk = marcas[clave].loc[idx] or None
+            h.append(f'<td class="{g.strip()}"{bg}>{_celda(v, dec, es_pct, mk)}</td>')
+        h.append("</tr>")
+    h.append(f'<tr class="prom"><th scope="row" class="eq">{PROMEDIO.format(n=len(tab))}</th>'
+             f'<td class="pj">{est.fmt_num(prom["pj"], 0 if float(prom["pj"]).is_integer() else 1)}</td>')
+    for i, (clave, _, dec, es_pct, _) in enumerate(cols):
+        h.append(f'<td class="{"g0" if i in inicio else ""}">{_celda(prom[clave], dec, es_pct, None)}</td>')
+    h.append("</tr></tbody></table></div>")
+    h.append('<p class="eqt-hint" aria-hidden="true">← Desliza la tabla hacia el costado →</p>')
+    return "".join(h)
+
+
+def tabla_datos(tab, prom, lc_txt, lt_txt) -> pd.DataFrame:
+    """Tabla plana (sin estilos ni escudos) para copiar o exportar, con la fila de promedio al final."""
+    cols = columnas_tablero(lc_txt, lt_txt)
+    df = pd.DataFrame({"Equipo": list(tab["equipo"]) + [PROMEDIO.format(n=len(tab))],
+                       "PJ": list(tab["pj"].astype(float)) + [float(prom["pj"])]})
     for clave, nombre, _, _, _ in cols:
         df[nombre] = list(tab[clave].astype(float)) + [float(prom[clave])]
-        m = eqs.marcas_extremos(tab[clave])
-        marcas[nombre] = {v: mk for v, mk in zip(tab[clave], m) if mk and v == v}
-        colores[nombre] = _percentil(tab[clave].astype(float))
-    nombres = [c[1] for c in cols]
-    es_res = [e == resaltado for e in tab["equipo"]]
-
-    def estilos(d):
-        css = pd.DataFrame("", index=d.index, columns=d.columns)
-        for i in range(n):
-            for nom in nombres:
-                p = colores[nom].iloc[i]
-                if p == p:
-                    css.iloc[i, css.columns.get_loc(nom)] = f"background-color: {_mezcla(p)}; color: #1b2430"
-            if es_res[i]:
-                css.iloc[i, :] = css.iloc[i, :] + "; font-weight: 700"
-        css.iloc[n, :] = "background-color: #f0f3f8; color: #1b2430; font-weight: 700"
-        return css
-
-    def fmt(v, dec, mk):
-        if v is None or v != v:
-            return "—"
-        marca = mk.get(v, "")
-        return (f"{marca} " if marca else "") + est.fmt_num(v, dec)
-
-    sty = df.style.apply(estilos, axis=None)
-    sty = sty.format(na_rep="", subset=["Escudo"])
-    sty = sty.format(lambda v: "—" if v != v else (str(int(v)) if float(v).is_integer()
-                                                    else est.fmt_num(v, 1)), subset=["PJ"])
-    for clave, nombre, dec, es_pct, _ in cols:
-        sufijo = "%" if es_pct else ""
-        sty = sty.format(lambda v, d=dec, m=marcas[nombre], s=sufijo: fmt(v, d, m) + (s if v == v else ""),
-                         subset=[nombre])
-    return df, sty, cols
+    return df
 
 
 def tablero_seccion(sel, temp, lc_txt, lt_txt, lc, lt, resaltado):
     tab = eqs.tablero(sel, lc, lt)
     prom = eqs.promedio_equipos(tab)
-    df, sty, cols = tablero_estilado(tab, prom, resaltado, lc_txt, lt_txt)
-    config = {
-        "Escudo": st.column_config.ImageColumn("", width="small", pinned=True),
-        "Equipo": st.column_config.TextColumn("Equipo", width="medium", pinned=True),
-        "PJ": st.column_config.NumberColumn("PJ", help="Partidos jugados en la selección", width="small"),
-    }
-    for _, nombre, _, _, ayuda in cols:
-        config[nombre] = st.column_config.NumberColumn(nombre, help=ayuda, width="small")
-    if all(x == SIN_ESCUDO for x in df["Escudo"]):  # ningún escudo en la carpeta: se oculta la columna
-        sty = sty.hide(axis="columns", subset=["Escudo"])
-        config.pop("Escudo")
-    st.dataframe(sty, hide_index=True, width="stretch", height=35 * (len(df) + 1) + 3,
-                 column_config=config)
+    opciones = opciones_orden(lc_txt, lt_txt)
+    nombres = dict(opciones)
+    c1, c2, _ = st.columns([2, 2, 3], vertical_alignment="bottom")
+    clave = c1.selectbox("Ordenar por", [k for k, _ in opciones], index=2,
+                         format_func=lambda k: nombres[k], key="eq_orden")
+    with c2:
+        sentido = segmentado("Sentido", ["Mayor a menor", "Menor a mayor"], "Mayor a menor", "eq_sentido")
+    st.html(tablero_html(tab, prom, resaltado, lc_txt, lt_txt, clave, sentido == "Menor a mayor", temp))
     barra = (f"background:linear-gradient(90deg,{_mezcla(0)},{_mezcla(1)});display:inline-block;"
              "width:130px;height:12px;border-radius:3px;border:1px solid #dde2ea;vertical-align:middle")
     st.markdown(f"<p style='font-size:13px;color:#1b2430'>Percentil en la columna: bajo "
-                f"<span style='{barra}'></span> alto · Ordena con los encabezados · «/pp» = por partido · "
-                f"% sobre la línea = partidos de {temp} que la superan</p>", unsafe_allow_html=True)
+                f"<span style='{barra}'></span> alto · Ordena con «Ordenar por» · «/pp» = por partido · "
+                f"% sobre la línea = partidos de {temp} que la superan · el nombre completo de cada "
+                f"columna aparece al pasar el cursor por el encabezado</p>", unsafe_allow_html=True)
+    with st.expander("Ver tabla de datos"):
+        st.dataframe(tabla_datos(tab, prom, lc_txt, lt_txt), hide_index=True, width="stretch")
 
 
 # ---------- árbitros y minutos ----------

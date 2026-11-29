@@ -431,3 +431,37 @@ def test_minutos_tarjetas_vacio_es_nulo(eqs, est):
     out = eqs.minutos_tarjetas(ev)
     assert list(out.index) == est.TRAMOS
     assert out.isna().all()
+
+
+# ---------------------------------------------------------------- ordenar_tablero (S22)
+def _tab_orden():
+    return pd.DataFrame({"equipo": ["C", "A", "B", "D"], "x": [2.0, np.nan, 2.0, 5.0]})
+
+
+def test_ordenar_tablero_descendente_con_nulos_al_final_y_empate_por_equipo(eqs):
+    out = eqs.ordenar_tablero(_tab_orden(), "x", ascendente=False)
+    assert list(out["equipo"]) == ["D", "B", "C", "A"]     # 5; empate 2 → B antes que C; NaN al final
+    assert list(out.index) == [0, 1, 2, 3]
+
+
+def test_ordenar_tablero_ascendente_con_nulos_al_final(eqs):
+    out = eqs.ordenar_tablero(_tab_orden(), "x", ascendente=True)
+    assert list(out["equipo"]) == ["B", "C", "D", "A"]     # 2 (B, C), 5, NaN al final
+    assert out["x"].iloc[-1] != out["x"].iloc[-1]          # la última es NaN
+
+
+def test_ordenar_tablero_por_defecto_es_descendente(eqs):
+    out = eqs.ordenar_tablero(_tab_orden(), "x")
+    assert list(out["equipo"])[0] == "D"
+
+
+def test_ordenar_tablero_no_muta_la_entrada(eqs):
+    tab = _tab_orden()
+    copia = tab.copy(deep=True)
+    eqs.ordenar_tablero(tab, "x", ascendente=True)
+    pd.testing.assert_frame_equal(tab, copia)
+
+
+def test_ordenar_tablero_columna_desconocida(eqs):
+    with pytest.raises(ValueError):
+        eqs.ordenar_tablero(_tab_orden(), "no_existe")

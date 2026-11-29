@@ -26,17 +26,20 @@ Usa los mismos filtros de temporada, jornadas y equipo a resaltar que Tendencias
 
 - **Encabezado**: título «Equipos», bajada y «Datos hasta el <fecha> · <n> partidos».
 - **Indicadores de liga** (5): córners por partido; % de partidos sobre la línea de córners elegida; tarjetas por partido; % sobre la línea de tarjetas elegida; goles por tiro al arco. Cada uno muestra su delta frente al histórico (temporadas anteriores con datos, desde 2024); sin histórico, dice «sin histórico para comparar».
-- **Tablero** ("Tablero por equipo"): una fila por equipo con escudo, equipo (el resaltado lleva ◆) y PJ.
+- **Tablero** ("Tablero por equipo"): tabla HTML (`st.html`) con encabezados en dos niveles: Córners, Tarjetas, Tiros y Faltas arriba, y las columnas debajo. Una fila por equipo con escudo, equipo (el resaltado va en negrita, con ◆ y un marco) y PJ.
+  - **Ordenar por** (cualquier columna, por defecto «C. a favor») y **Sentido** (Mayor a menor / Menor a mayor). Los vacíos van al final y los empates salen por nombre de equipo. La fila de promedio queda siempre al final.
+  - Bajo 900 px el tablero se desplaza dentro de su marco, con un aviso «← Desliza la tabla hacia el costado →». A 1440 px con la barra lateral abierta caben las cuatro familias sin desplazamiento.
   - Córners: a favor por partido, en contra por partido, % partido > línea (8,5 / 9,5 / 10,5; por defecto 9,5) y % propio > 4,5.
   - Tarjetas: propias por partido, del rival por partido, % partido > línea (3,5 / 4,5 / 5,5; por defecto 4,5) y % propio > 1,5.
   - Tiros al arco a favor y en contra por partido, y goles por tiro al arco (goles ÷ tiros al arco).
   - Faltas cometidas y recibidas por partido.
   - Cada celda se pinta por su percentil en la columna (un solo tono azul) y el número siempre está visible. ▲ y ▼ marcan los 3 valores más altos y los 3 más bajos de cada columna.
-  - Se ordena con cualquier encabezado. La última fila es «Promedio de los <n> equipos».
+  - Cada celda lleva el nombre completo de la columna al pasar el cursor por el encabezado. La última fila es «Promedio de los <n> equipos».
   - Los dos controles segmentados cambian las líneas de córners y de tarjetas del partido.
 - **Árbitros**: ranking por tarjetas por partido, con % sobre la línea de tarjetas y n partidos. Los árbitros con menos de 8 partidos se marcan como muestra baja (en gris). La línea punteada es el promedio histórico de tarjetas por partido. La tabla completa está en «Ver tabla de datos».
 - **«¿En qué minuto salen las tarjetas?»**: % de tarjetas por tramo (0-15, 16-30, 31-45+, 46-60, 61-75, 76-90+) de la temporada, con el histórico como marcador punteado.
 - **Estados**: mientras carga muestra «Cargando datos de Supabase…»; si Supabase falla, «No se pudieron leer los datos de Supabase: …»; si la selección no tiene partidos, «No hay partidos jugados en esta selección» con la sugerencia de ampliar los filtros.
+- **Tabla de datos**: debajo del tablero, el expander «Ver tabla de datos» muestra la misma información como tabla plana (sin escudos ni colores), con la fila de promedio al final y los encabezados abreviados (C. a favor, T. propias, Gol/arco…).
 - **Pie**: fuente (base Supabase del proyecto) y definiciones: tarjetas = amarilla + segunda amarilla + roja; los partidos ADJ se excluyen; «propio» es lo que hace el equipo y «rival» o «en contra» lo que recibe.
 - Las cuentas están en `app/equipos_stats.py` (sin Streamlit) y tienen pruebas en `tests/test_equipos_stats.py`; la página, en `tests/test_app_equipos.py`.
 

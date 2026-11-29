@@ -148,6 +148,14 @@ def tablero(df: pd.DataFrame, linea_corners: float, linea_tarjetas: float) -> pd
                            kind="stable").reset_index(drop=True)
 
 
+def ordenar_tablero(tab: pd.DataFrame, clave: str, ascendente: bool = False) -> pd.DataFrame:
+    """Tablero ordenado por una columna (los vacíos al final; empates por equipo ascendente)."""
+    if clave not in tab.columns:
+        raise ValueError(f"Columna desconocida: {clave!r}")
+    return tab.sort_values([clave, "equipo"], ascending=[ascendente, True], na_position="last",
+                           kind="stable").reset_index(drop=True)
+
+
 def promedio_equipos(tab: pd.DataFrame) -> pd.Series:
     """Media simple de cada columna numérica del tablero (promedio de los equipos)."""
     return tab.drop(columns=["equipo"]).astype(float).mean()

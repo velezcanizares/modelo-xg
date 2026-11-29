@@ -3,6 +3,7 @@
 Prueba ``app/pagina_equipos.py`` directamente (la app pasa a ``st.navigation``). Sin red ni Supabase:
 ``db_supabase`` se reemplaza por un módulo falso en ``sys.modules`` con 16 equipos y 120 partidos de 2026.
 """
+import re
 import sys
 import types
 from datetime import date, timedelta
@@ -119,6 +120,34 @@ def _sin_promedio(df):
     return df[~es_promedio]
 
 
+def _tablero_html(at):
+    """HTML del tablero agrupado (S22): el único st.html con la tabla de la página."""
+    cands = [h.value for h in at.get("html") if 'class="eqt"' in h.value or "<table" in h.value]
+    assert len(cands) == 1, f"se esperaba un tablero HTML, hay {len(cands)}"
+    return cands[0]
+
+
+def _filas_html(at):
+    """(nombre, clase, texto_completo) de cada fila del tbody; el nombre es el de la celda <th scope=row>."""
+    cuerpo = _tablero_html(at).split("<tbody>")[1].split("</tbody>")[0]
+    out = []
+    for attrs, contenido in re.findall(r"<tr([^>]*)>(.*?)</tr>", cuerpo, re.S):
+        clase = re.search(r'class="([^"]*)"', attrs)
+        cab = re.search(r'<th scope="row"[^>]*>(.*?)</th>', contenido, re.S)
+        nombre = re.sub(r"<[^>]+>", "", cab.group(1)).replace("◆", "").strip() if cab else ""
+        texto = re.sub(r"<[^>]+>", "", contenido).strip()
+        out.append((nombre, clase.group(1) if clase else "", texto))
+    return out
+
+
+def _selectbox(at, etiqueta):
+    return next(s for s in at.selectbox if s.label == etiqueta)
+
+
+def _segmentado(at, etiqueta):
+    return next(s for s in at.get("segmented_control") if s.label == etiqueta)
+
+
 def _columna_pj(df):
     for c in df.columns:
         if str(c).strip().lower() == "pj":
@@ -154,23 +183,55 @@ def test_cinco_indicadores_de_liga(fake_db):
     assert any("goles por tiro al arco" in e for e in etiquetas)
 
 
-def test_tablero_con_16_equipos(fake_db):
+def test_tablero_html_16_equipos_y_promedio_al_final(fake_db):
     at = _app()
     assert not at.exception
-    filas = len(_tabla_de_equipos(at))
-    assert filas in (16, 17), f"se esperaban 16 equipos (o 17 con el promedio), hay {filas}"
+    filas = _filas_html(at)
+    equipos = [n for n, c, _ in filas if c != "prom"]
+    assert len(equipos) == 16, equipos
+    assert len(set(equipos)) == 16
+    nombre_ultima, clase_ultima, _ = filas[-1]
+    assert clase_ultima == "prom"
+    assert nombre_ultima == "Promedio de los 16 equipos"
+    html = _tablero_html(at)
+    assert html.count('<th scope="row"') == 17  # 16 equipos + promedio
 
 
-def test_promedio_es_la_ultima_fila_y_cuenta_los_16_equipos(fake_db):
+def test_tablero_html_cuatro_grupos_de_columnas(fake_db):
     at = _app()
-    assert not at.exception
+    grupos = re.findall(r'<th scope="colgroup"[^>]*>([^<]+)</th>', _tablero_html(at))
+    assert grupos == ["Córners", "Tarjetas", "Tiros", "Faltas"]
+
+
+def test_tablero_html_mantiene_el_promedio_en_tabla_de_datos(fake_db):
+    at = _app()
     df = _tabla_de_equipos(at)
-    textos = df.astype(str)
-    ultima = [str(c) for c in df.iloc[-1].tolist()]  # Escudo vacío llega como NaN
-    assert any("Promedio de los 16 equipos" in celda for celda in ultima), ultima
-    equipos = textos[~textos.apply(lambda f: f.str.contains("Promedio").any(), axis=1)]
-    assert len(equipos) == 16
-    assert len(df) == len(equipos) + 1
+    assert df.iloc[-1]["Equipo"] == "Promedio de los 16 equipos"
+    assert len(_sin_promedio(df)) == 16
+
+
+def test_orden_corners_en_contra_menor_a_mayor_pone_primero_al_menor(fake_db):
+    at = _app()
+    # Valores esperados desde la tabla de datos (misma fuente de números que el tablero).
+    df = _sin_promedio(_tabla_de_equipos(at))
+    col = "C. en contra"
+    esperado = sorted(zip(df[col].astype(float), df["Equipo"]))[0][1]
+    _selectbox(at, "Ordenar por").set_value("corners_contra_pp").run()
+    _segmentado(at, "Sentido").set_value("Menor a mayor").run()
+    assert not at.exception
+    filas = _filas_html(at)
+    assert filas[0][0] == esperado
+    assert filas[-1][1] == "prom" and filas[-1][0] == "Promedio de los 16 equipos"
+    assert len([1 for _, c, _ in filas if c != "prom"]) == 16
+
+
+def test_equipo_resaltado_lleva_marca_y_clase(fake_db):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Equipo 05").run()
+    assert not at.exception
+    marcadas = [n for n, _, t in _filas_html(at) if "◆" in t]
+    assert marcadas == ["Equipo 05"]
+    assert 'class="sel"' in _tablero_html(at)
 
 
 def test_seccion_arbitros_y_minutos_de_tarjetas(fake_db):
