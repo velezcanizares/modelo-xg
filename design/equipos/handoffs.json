@@ -6,10 +6,10 @@
       "status": "in_progress",
       "queued": true,
       "sentAt": "2026-11-29T22:18:50.529Z",
-      "startedAt": "2026-11-29T22:19:14.545Z",
+      "startedAt": "2026-11-29T22:39:08.479Z",
       "implementedAt": null,
       "feature": "odd/tasks/app-estadisticas.md",
-      "note": "Elegido por el usuario. Se implementa como E10: página Equipos en Streamlit (app/), con navegación entre Tendencias y Equipos."
+      "note": "Segundo handoff: ajustar el tablero al boceto (encabezados agrupados y las 4 familias visibles sin scroll)."
     },
     "02-ficha-equipo.html": {
       "status": "sent",

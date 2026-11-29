@@ -90,6 +90,12 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - **Pie:** fuente y definiciones. Mismos estados que S12 (carga, error de Supabase, selección vacía) y la misma paleta y estilo que Tendencias.
   - Los cálculos son funciones puras en `app/estadisticas.py` (o en un módulo nuevo sin Streamlit) y se prueban con pytest.
 
+- **S22** (segundo handoff del mismo artboard, `design/equipos/03-tablero-comparativo.html`): acercar el tablero al boceto.
+  - Encabezados agrupados en dos niveles: Córners, Tarjetas, Tiros y Faltas arriba, y las columnas debajo.
+  - A 1440 px, con la barra lateral abierta, se ven las cuatro familias de columnas sin scroll horizontal. Bajo 900 px el scroll queda dentro de la tabla, con un aviso visible.
+  - Se mantienen el escudo, el color por percentil, las ▲/▼, el equipo resaltado (negrita y ◆) y la fila de promedio al final.
+  - Como el boceto se ordena por columnas, se agrega un selector "Ordenar por" (cualquier columna, ascendente o descendente). La fila de promedio queda siempre al final.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -101,7 +107,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E4 | S16 | `extraer_eventos_fbref.py` + tablas nuevas: explorador RED → implementador → explorador GREEN + docs; el usuario crea las tablas y corre `--simular` y la carga | hecho: cargado en Supabase por MCP (L16) | ver git log |
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
-| E10 | S18-S21 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho (311 passed) | ver git log |
+| E10 | S18-S22 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | reabierta por S22 | b4ab02e |
 | E11 | S18, S19 | página Jugadores (ranking, ficha, dependencia goleadora): bocetos → implementación | pendiente | — |
 | E6 | S5 | ficha de equipo | pendiente | — |
 | E7 | S5 | previa de un partido | pendiente | — |
@@ -132,3 +138,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L20** E10, bocetos en `design/equipos/`: `01-por-mercado.html`, `02-ficha-equipo.html` y `03-tablero-comparativo.html`, cada uno escrito por un implementador. El orquestador los revisó con capturas a 1440 px y no encontró solapes. En los bocetos, los filtros de jornadas y local/visita son demostrativos (el JSON tiene totales de temporada); en la app van a recalcular. Falta que el usuario elija.
 - **L21** (handoff del canvas): el usuario eligió `design/equipos/03-tablero-comparativo.html`; `01-por-mercado` y `02-ficha-equipo` quedan como alternativas. Se implementa en la rama `feat/pagina-equipos`. Las decisiones de S21 son del orquestador.
 - **L22** E10: la página Equipos está implementada (`app/pagina_equipos.py`, `app/equipos_stats.py`, navegación en `app/app.py`; Tendencias pasó a `app/pagina_tendencias.py` sin cambios de comportamiento). La suite da 311 passed. El orquestador la revisó contra Supabase real a 1440 px: sin errores y Tendencias intacta. Se corrigieron las flechas de los deltas negativos (signo menos Unicode), el "None" en el escudo del promedio (PNG transparente), las etiquetas cortas con ayuda en el encabezado y las etiquetas de los gráficos de árbitros y minutos. Pendiente conocido: a 1440 px los grupos Tiros y Faltas del tablero quedan con scroll horizontal dentro de la tabla.
+- **L23** (handoff del canvas, repetido): "Implement the design artboard design/equipos/03-tablero-comparativo.html". La página ya estaba implementada (L22). El orquestador interpreta el pedido como acercarla al boceto y reabre E10 con S22. Rama `feat/tablero-agrupado`.
