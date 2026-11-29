@@ -13,13 +13,44 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **S6** Filtros de Tendencias: temporada, rango de fechas o jornadas, equipo (resaltado) y ventana de forma.
 - **S7** Bocetos antes de programar ("vamos con los bocetos"): 2–3 propuestas de la pantalla Tendencias v1 en `design/tendencias-liga/`, hechas con datos reales (`design/tendencias-liga/datos-reales.json`, calculado de `resultados_chile.csv` y `fuentes/fbref_chile_2026.csv`, la misma data cargada en Supabase).
 - **S8** Contenido de Tendencias v1: tarjetas de resumen (goles por partido, % más de 1.5/2.5/3.5, % ambos marcan, % local/empate/visita, comparados con el histórico 2020–2025); evolución por temporada; goles por jornada con media móvil; distribución de goles por partido; localía; tabla por equipo (% más de 2.5, ambos marcan y valla invicta, ordenable, con el equipo filtrado resaltado).
+- **S9** (handoff, literal): "Implement the design artboard design/tendencias-liga/03-por-mercado.html [...] Implement it in the project's real stack. Use the artboard as the visual spec: map its parts to the project's existing components and styles, and do not copy the artboard HTML verbatim." El usuario eligió el boceto 03 "Por mercado".
+- **S10** Cálculos de Tendencias v1 (módulo `app/estadisticas.py`, sin Streamlit). La entrada son los partidos de la tabla `partidos` (`temporada, fecha, local, visita, goles_local, goles_visita, neutral, fin_partido, total_goles`). Los partidos adjudicados en mesa (`fin_partido == "ADJ"`) se excluyen de todas las estadísticas de goles, porque su marcador no se jugó.
+  - Más de X (X = 1.5, 2.5 o 3.5): un partido cuenta si `total_goles > X`.
+  - Ambos marcan: los dos equipos hacen al menos un gol.
+  - Valla invicta de un equipo: no recibe goles.
+  - Local, empate y visita salen del marcador. En cancha neutral el partido cuenta igual, con el "local" nominal.
+  - Los porcentajes se calculan sobre los partidos jugados de la selección y se redondean a 1 decimal solo al mostrarlos.
+  - **Histórico**: todas las temporadas anteriores a la elegida. Para 2026 es 2020–2025; para 2020 no hay histórico y el delta no se muestra.
+  - **Jornada**: sale de `fbref_calendario.wk` (solo 2024–2026), cruzando por temporada, local y visita después de homologar. En temporadas sin jornada, el filtro y el gráfico por jornada muestran el aviso "Jornadas disponibles desde 2024".
+  - **Ventana de forma**, sobre la serie de goles por partido de cada jornada: "Últimos 5" es la media móvil de las últimas 5 jornadas y "Últimos 10" la de las últimas 10; las dos usan solo jornadas pasadas (ventana hacia atrás; las primeras jornadas usan las que haya). "Ponderada por recencia" es una media exponencial hacia atrás con vida media de 3 jornadas.
+  - Ranking por equipo, para la línea elegida: % de partidos sobre la línea en total, como local y como visita, más % ambos marcan, % valla invicta, partidos jugados, y goles a favor y en contra por partido.
+- **S11** Pantalla (`app/app.py`, siguiendo el boceto 03):
+  - Título "Tendencias de la liga" y bajada "Primera División de Chile · goles y localía". Arriba a la derecha, "Datos hasta el <fecha del último partido> · <n> partidos".
+  - Fila de filtros: Temporada (2020–2026, por defecto la última), Jornadas desde–hasta, Equipo a resaltar (por defecto ninguno) y Ventana de forma (Últimos 5, Últimos 10, Ponderada por recencia).
+  - Pestañas "Más/menos goles", "Ambos marcan" y "Localía".
+  - En "Más/menos goles", un selector de línea (Más de 1,5 / 2,5 / 3,5) que actualiza la métrica grande (% con delta frente al histórico y n partidos), la evolución por temporada con la línea del histórico, los goles por jornada con la media de la ventana y el ranking por equipo, con marcadores de local (círculo) y visita (cuadrado) y el equipo resaltado.
+  - "Ambos marcan": métrica, evolución y ranking con la valla invicta como marcador secundario.
+  - "Localía": % local/empate/visita frente al histórico, barras apiladas por temporada y goles de local frente a visita por temporada.
+  - Debajo de las pestañas, la "Distribución de goles por partido" (0 a 6+), de la temporada frente al histórico.
+  - Números con coma decimal. Pie con la fuente de los datos.
+  - Paleta del boceto: acento `#1d5fa8`, texto `#1b2430`, secundario `#556070`, fondo `#f5f7fa`, tarjetas `#fff`, líneas `#dde2ea`.
+- **S12** Estados (gentle-ui-design):
+  - Mientras carga, se muestra que está cargando.
+  - Si Supabase falla o faltan credenciales, aparece un error explicado ("No se pudieron leer los datos de Supabase: …") con lo que hay que revisar, y la app no se cae con un traceback.
+  - Si la selección no tiene partidos, se avisa "No hay partidos jugados en esta selección" y se ofrece ampliar los filtros.
+- **S13** Datos y despliegue:
+  - Los datos se leen con `db_supabase.leer` (clave publishable desde `st.secrets` o del entorno), con `st.cache_data` de 1 hora.
+  - `app/requirements.txt` es liviano (streamlit, plotly, pandas, supabase).
+  - Se ejecuta con `streamlit run app/app.py` desde la raíz del repo.
+  - Las credenciales locales van en `.streamlit/secrets.toml`, que no se versiona.
 
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| E1 | S5-S8 | bocetos (implementador, uno por artboard) → el orquestador revisa y abre el canvas → el usuario elige | en curso | — |
-| E2 | S2, S4-S6, S8 | Tendencias v1 (goles y localía) | pendiente | — |
+| E1 | S5-S8 | bocetos (implementador, uno por artboard) → el orquestador revisa y abre el canvas → el usuario elige | hecho: eligió 03 | a176496 |
+| E2a | S10, S4 | `app/estadisticas.py`: explorador RED → implementador → explorador GREEN | hecho (152 passed) | ver git log |
+| E2b | S9, S11-S13 | `app/app.py` + gráficos Plotly + tema + requirements: implementador → explorador prueba con AppTest y documenta | pendiente | — |
 | E3 | S2 | publicación en Streamlit Cloud | pendiente | — |
 | E4 | S3 | extraer eventos con minuto, faltas, córners y posesión de las páginas FBref guardadas → tablas nuevas en Supabase | pendiente | — |
 | E5 | S3, S5 | Tendencias v2: tarjetas y árbitros, minutos de gol, córners | pendiente | — |
@@ -38,3 +69,5 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L6** (usuario, cuestionario): verificación "Sí, verificá"; primera versión "Tendencias de la liga"; bocetos "Sí, bocetos primero". Tendencias: "propongo todos, pero lo más importante dejemos de momento los goles y la estadistica"; datos nuevos "Sí, después"; córners "Sí"; filtros "Temporada, Rango de fechas / jornadas, Equipo, Ventana de forma".
 - **L7** (usuario): "vamos con los bocetos". Rama `feat/bocetos-tendencias`.
 - **L8** E1: bocetos en `design/tendencias-liga/` (manifiesto `design.json`, `feature` = este documento): `01-panel-analitico.html` (panel denso con barra lateral), `02-informe-guiado.html` (una pregunta por sección) y `03-por-mercado.html` (pestañas por mercado y selector de línea). Datos reales en `datos-reales.json`. El orquestador los revisó con capturas de Chrome a 1440 px; el implementador corrigió los solapes y revisó a 640 px. Falta que el usuario elija.
+- **L9** (handoff del canvas): el usuario eligió `design/tendencias-liga/03-por-mercado.html` ("Por mercado"); `01-panel-analitico` y `02-informe-guiado` quedan como alternativas. Se implementa como E2 en la rama `feat/tendencias-v1`. El orquestador fija las decisiones de S10–S13: histórico = temporadas anteriores; jornadas desde `fbref_calendario` (2024–2026); ventanas 5/10 y exponencial con vida media de 3 jornadas; se excluyen los partidos ADJ. Se instalaron streamlit 1.67 y plotly 7.2 en `.venv`.
+- **L10** E2a: `app/estadisticas.py` (201 líneas) con 44 pruebas; la suite completa da 152 passed. El explorador encontró que `datos-reales.json` (el que usan los bocetos) incluye los 2 partidos ADJ de 2026. Con la exclusión de S10, 2026 tiene 204 partidos: más de 2.5 en 53,9 % y ambos marcan en 53,9 % (el boceto muestra 54,4 % y 53,4 %). Los bocetos son la referencia visual, no la de los números. El 100 % de los partidos de 2026 queda con jornada asignada.
