@@ -1,11 +1,28 @@
 {
   "version": 1,
-  "chosen": "03-tablero-comparativo.html",
+  "chosen": "01-por-mercado.html",
   "handoffs": {
     "03-tablero-comparativo.html": {
+      "status": "in_progress",
+      "queued": true,
+      "sentAt": "2026-11-29T22:18:50.529Z",
+      "startedAt": "2026-11-29T22:19:14.545Z",
+      "implementedAt": null,
+      "feature": "odd/tasks/app-estadisticas.md",
+      "note": "Elegido por el usuario. Se implementa como E10: página Equipos en Streamlit (app/), con navegación entre Tendencias y Equipos."
+    },
+    "02-ficha-equipo.html": {
       "status": "sent",
       "queued": true,
-      "sentAt": "2026-11-29T22:18:33.877Z",
+      "sentAt": "2026-11-29T22:19:06.396Z",
+      "startedAt": null,
+      "implementedAt": null,
+      "feature": "odd/tasks/app-estadisticas.md"
+    },
+    "01-por-mercado.html": {
+      "status": "sent",
+      "queued": true,
+      "sentAt": "2026-11-29T22:19:24.395Z",
       "startedAt": null,
       "implementedAt": null,
       "feature": "odd/tasks/app-estadisticas.md"
