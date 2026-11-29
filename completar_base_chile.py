@@ -6,58 +6,19 @@ Lee resultados_chile_2020_2025.csv, agrega los partidos jugados que no estén
 """
 import io
 import sys
-import unicodedata
 from pathlib import Path
 
 import pandas as pd
 
-from armar_base_chile import EQUIVALENCIA, temporada
+import equipos
+from armar_base_chile import temporada
 
 CARPETA = Path(__file__).parent
-
-# Nombres de FootyStats/FBref que no coinciden con la base (se completan al ver el archivo)
-EQUIVALENCIA_EXTRA = {
-    "Colo Colo": "Colo-Colo",
-    "Universidad Catolica": "U. Católica",
-    "Universidad de Chile": "U. de Chile",
-    "Universidad de Concepcion": "U. de Concepción",
-    "Nublense": "Ñublense",
-    "O'Higgins": "O'Higgins",
-    "Huachipato": "Huachipato",
-    "Palestino": "Palestino",
-    "Cobreloa": "Cobreloa",
-    "Magallanes": "Magallanes",
-    "Deportes Copiapo": "Deportes Copiapó",
-    "Copiapo": "Deportes Copiapó",
-    "Deportes La Serena": "Deportes La Serena",
-    "Curico Unido": "Curicó Unido",
-    "Union Espanola": "Unión Española",
-    "Union La Calera": "Unión La Calera",
-    "Limache": "Deportes Limache",
-    "Iquique": "Deportes Iquique",
-    # FBref
-    "Univ. de Chile": "U. de Chile",
-    "U Concepción": "U. de Concepción",
-    "CD Limache": "Deportes Limache",
-    "D. Concepción": "Deportes Concepción",
-    "Deportes Concepción": "Deportes Concepción",
-    "Dep. Copiapó": "Deportes Copiapó",
-}
 
 # Partidos de la fuente jugados en cancha neutral (local, visita, fecha)
 NEUTRALES_EXTRA = {
     ("U. de Chile", "Cobresal", "2024-03-25"),  # jugado en Calama (Estadio Zorros del Desierto)
 }
-
-
-def sin_tildes(s):
-    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").strip()
-
-
-def normalizar(nombre):
-    claves = {sin_tildes(k).lower(): v for k, v in {**EQUIVALENCIA, **EQUIVALENCIA_EXTRA}.items()}
-    claves.update({sin_tildes(v).lower(): v for v in EQUIVALENCIA.values()})
-    return claves.get(sin_tildes(nombre).lower())
 
 
 def leer(ruta):
@@ -85,23 +46,21 @@ def leer_fbref(d):
                          "fin_partido": adjudicado.map({True: "ADJ", False: "F"})})
 
 
-def normalizar_partidos(nuevos):
+def normalizar_partidos(nuevos, equivalencias=None):
     """Nombres canónicos, temporada, neutral y total_goles; sin duplicados por temporada+local+visita."""
-    for col in ("local", "visita"):
-        nuevos[col + "_norm"] = nuevos[col].map(normalizar)
-    faltan = set(nuevos.loc[nuevos.local_norm.isna(), "local"]) | set(nuevos.loc[nuevos.visita_norm.isna(), "visita"])
-    if faltan:
-        sys.exit(f"Equipos sin equivalencia: {sorted(faltan)}")
+    if equivalencias is None:
+        equivalencias = equipos.cargar_equivalencias("csv")
+    nuevos = equipos.homologar(nuevos, ["local", "visita"], equivalencias)
 
     nuevos = pd.DataFrame({
         "temporada": nuevos.fecha.map(temporada),
         "fecha": nuevos.fecha.dt.strftime("%Y-%m-%d"),
-        "local": nuevos.local_norm,
-        "visita": nuevos.visita_norm,
+        "local": nuevos.local,
+        "visita": nuevos.visita,
         "goles_local": nuevos.goles_local.astype(int),
         "goles_visita": nuevos.goles_visita.astype(int),
         "neutral": [int(k in NEUTRALES_EXTRA) for k in zip(
-            nuevos.local_norm, nuevos.visita_norm, nuevos.fecha.dt.strftime("%Y-%m-%d"))],
+            nuevos.local, nuevos.visita, nuevos.fecha.dt.strftime("%Y-%m-%d"))],
         "fin_partido": nuevos.get("fin_partido", pd.Series("F", index=nuevos.index)).fillna("F"),
     })
     nuevos["total_goles"] = nuevos.goles_local + nuevos.goles_visita
@@ -110,7 +69,11 @@ def normalizar_partidos(nuevos):
 
 def main(rutas):
     base = pd.read_csv(CARPETA / "resultados_chile_2020_2025.csv")
-    nuevos = normalizar_partidos(pd.concat([leer(r) for r in rutas], ignore_index=True))
+    try:
+        nuevos = normalizar_partidos(pd.concat([leer(r) for r in rutas], ignore_index=True))
+    except equipos.EquipoSinEquivalencia as e:
+        print(e)
+        sys.exit(1)
 
     # Clave temporada+local+visita: cada cruce se juega una vez por temporada como local, y la
     # base original trae fechas en hora UTC (partidos nocturnos quedan un día después que en FBref)

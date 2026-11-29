@@ -8,36 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 
+import equipos
+
 SALIDA = Path(__file__).parent
 FEC_INI = "2020-01-01"
-
-# Equivalencia de nombres (como EQUIVALENCIA_SOCIOS en 0.VARIABLES.SAS)
-EQUIVALENCIA = {
-    "Antofagasta": "Antofagasta",
-    "Audax Italiano": "Audax Italiano",
-    "CD Huachipato": "Huachipato",
-    "CD Magallanes": "Magallanes",
-    "CD Palestino": "Palestino",
-    "CD Universidad De Concepcion": "U. de Concepción",
-    "Cd Cobreloa": "Cobreloa",
-    "Club De Deportes Nublense": "Ñublense",
-    "Cobresal": "Cobresal",
-    "Colo Colo": "Colo-Colo",
-    "Coquimbo Unido": "Coquimbo Unido",
-    "Deportes Copiapo Sa": "Deportes Copiapó",
-    "Deportes Iquique": "Deportes Iquique",
-    "Deportes Limache": "Deportes Limache",
-    "Deportes Melipilla": "Deportes Melipilla",
-    "Everton": "Everton",
-    "La Serena": "Deportes La Serena",
-    "Ohiggins": "O'Higgins",
-    "Provincial Curico Unido": "Curicó Unido",
-    "Santiago Wanderers": "Santiago Wanderers",
-    "Union Espanola": "Unión Española",
-    "Union La Calera": "Unión La Calera",
-    "Universidad Católica": "U. Católica",
-    "Universidad de Chile": "U. de Chile",
-}
 
 # Partido de definición en cancha neutral (descenso 2020, jugado en Talca)
 NEUTRALES = {("Colo Colo", "CD Universidad De Concepcion", "2021-02-17")}
@@ -57,7 +31,8 @@ def main(ruta_parquet):
     c = c[c["date"] >= FEC_INI]
     c = c.drop_duplicates(["home", "away", "date", "gh", "ga"])
 
-    faltan = (set(c.home) | set(c.away)) - set(EQUIVALENCIA)
+    equivalencia = equipos.cargar_equivalencias("csv")
+    faltan = (set(c.home) | set(c.away)) - set(equivalencia)
     if faltan:
         sys.exit(f"Equipos sin equivalencia: {sorted(faltan)}")
 
@@ -68,8 +43,8 @@ def main(ruta_parquet):
     base = pd.DataFrame({
         "temporada": c["date"].map(temporada),
         "fecha": c["date"].dt.strftime("%Y-%m-%d"),
-        "local": c["home"].map(EQUIVALENCIA),
-        "visita": c["away"].map(EQUIVALENCIA),
+        "local": c["home"].map(equivalencia),
+        "visita": c["away"].map(equivalencia),
         "goles_local": c["gh"].astype(int),
         "goles_visita": c["ga"].astype(int),
         "neutral": c["neutral"],
@@ -78,8 +53,6 @@ def main(ruta_parquet):
     base["total_goles"] = base.goles_local + base.goles_visita
 
     base.to_csv(SALIDA / "resultados_chile_2020_2025.csv", index=False)
-    pd.DataFrame(sorted(EQUIVALENCIA.items()), columns=["nombre_fuente", "nombre"]).to_csv(
-        SALIDA / "equivalencia_equipos.csv", index=False)
 
     resumen = base.groupby("temporada").agg(
         partidos=("fecha", "size"),
