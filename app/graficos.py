@@ -6,6 +6,7 @@ distingue solo por color: hay marcadores, trazos y tramas distintos.
 from __future__ import annotations
 
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 ACENTO, TINTA, SEC = "#1d5fa8", "#1b2430", "#556070"
 GRIS, GRIS_SUAVE, LINEA = "#7d8aa0", "#c9d1dc", "#dde2ea"
@@ -27,6 +28,25 @@ def _base(fig: go.Figure, alto: int = 320, **extra) -> go.Figure:
     fig.update_xaxes(gridcolor=LINEA, linecolor=GRIS, tickfont=dict(color=SEC), zeroline=False)
     fig.update_yaxes(gridcolor=LINEA, linecolor=GRIS, tickfont=dict(color=SEC), zeroline=False)
     return fig
+
+
+def _con_escudos(fig: go.Figure, equipos: list[str], escudos: dict | None,
+                 sizex: float = 0.04, standoff: int = 34) -> None:
+    """Pone el escudo (data URI) junto a la etiqueta de cada equipo que lo tenga.
+
+    Las imágenes van en ``layout.images`` (x en papel, y en las posiciones de las filas) y las
+    etiquetas se corren a la izquierda para dejarles lugar. Sin escudo, solo queda el nombre.
+    """
+    if not escudos or not any(escudos.get(e) for e in equipos):
+        return
+    for p, e in enumerate(equipos):
+        uri = escudos.get(e)
+        if not uri:
+            continue
+        fig.add_layout_image(dict(
+            source=uri, xref="paper", yref="y", x=0, y=p, sizex=sizex, sizey=0.85,
+            xanchor="right", yanchor="middle", sizing="contain", layer="above"))
+    fig.update_yaxes(ticklabelstandoff=standoff)
 
 
 def _rango(valores, relleno):
@@ -94,11 +114,11 @@ def goles_jornada(jor, historico: float | None, ventana: str) -> go.Figure:
 
 def ranking_equipos(rank, columna: str, referencia: float | None, etiqueta: str,
                     marcadores: list[tuple[str, str, str]], resaltado: str | None = None,
-                    etiqueta_ref: str = "Liga") -> go.Figure:
+                    etiqueta_ref: str = "Liga", escudos: dict | None = None) -> go.Figure:
     """Barras horizontales por equipo (``columna`` en %), marcadores secundarios.
 
     ``marcadores``: lista de (columna, símbolo plotly, nombre en leyenda).
-    El equipo resaltado usa el acento y el prefijo "★".
+    El equipo resaltado usa el acento y el prefijo "★". ``escudos``: equipo -> data URI.
     """
     n = len(rank)
     pos = list(range(n))
@@ -127,7 +147,7 @@ def ranking_equipos(rank, columna: str, referencia: float | None, etiqueta: str,
             name=f"{etiqueta_ref} ({_num(referencia)} %)",
             line=dict(color=TINTA, width=1.5, dash="dash"),
             hovertemplate=f"{etiqueta_ref}: {_num(referencia)} %<extra></extra>"))
-    _base(fig, max(360, 26 * n + 110))
+    _base(fig, max(360, 34 * n + 110))
     fig.update_layout(margin=dict(l=10, r=70, t=10, b=10), bargap=0.35)
     for p, v, s_ in zip(pos, rank[columna], es_sel):  # columna "Total %" en el margen derecho
         fig.add_annotation(x=1.0, xref="paper", xanchor="left", xshift=8, y=p, yref="y",
@@ -135,6 +155,7 @@ def ranking_equipos(rank, columna: str, referencia: float | None, etiqueta: str,
                            font=dict(color=TINTA, size=12))
     fig.update_xaxes(range=[0, 100], ticksuffix=" %", dtick=20)
     fig.update_yaxes(tickvals=pos, ticktext=etiquetas, range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
+    _con_escudos(fig, equipos, escudos, sizex=0.075, standoff=44)
     return fig
 
 
@@ -186,22 +207,77 @@ def goles_local_visita(tab) -> go.Figure:
 
 
 def distribucion_goles(sel, historico, etiqueta_sel: str) -> go.Figure:
-    """Barras agrupadas: temporada (sólida) frente al histórico (rayada)."""
+    """Barras de la temporada; el histórico es una línea punteada con marcadores."""
     fig = go.Figure()
     fig.add_trace(go.Bar(
         x=sel["goles"], y=sel["pct"], name=etiqueta_sel, marker=dict(color=ACENTO),
-        text=[_num(v) for v in sel["pct"]], textposition="outside",
+        text=[_num(v) for v in sel["pct"]], textposition="inside", insidetextanchor="start",
+        textfont=dict(color="#ffffff", size=12),
         hovertemplate=f"<b>%{{x}} goles</b><br>{etiqueta_sel}: %{{y:.1f}} %<extra></extra>"))
     if historico is not None:
-        fig.add_trace(go.Bar(
-            x=historico["goles"], y=historico["pct"], name="Histórico (rayado)",
-            marker=dict(color="#ffffff", line=dict(color=GRIS, width=1.5),
-                        pattern=dict(shape="/", fgcolor=GRIS, bgcolor="#ffffff", size=7)),
-            text=[_num(v) for v in historico["pct"]], textposition="outside",
+        fig.add_trace(go.Scatter(
+            x=historico["goles"], y=historico["pct"], mode="lines+markers", name="Histórico",
+            line=dict(color=GRIS, width=2, dash="dash"),
+            marker=dict(symbol="diamond", size=9, color="#ffffff", line=dict(color=TINTA, width=2)),
             hovertemplate="<b>%{x} goles</b><br>Histórico: %{y:.1f} %<extra></extra>"))
     top = max(list(sel["pct"]) + (list(historico["pct"]) if historico is not None else []))
     _base(fig, 320)
-    fig.update_layout(barmode="group", bargap=0.25)
+    fig.update_layout(bargap=0.25)
     fig.update_xaxes(title="Goles totales del partido", type="category")
     fig.update_yaxes(title="% de partidos", ticksuffix=" %", range=[0, top * 1.2 + 2])
+    return fig
+
+
+def mapa_calor_minutos(mapa, pct, titulo: str) -> go.Figure:
+    """Mapa de calor de goles: tramos (filas, 0-15 arriba) por jornada, y % por tramo al costado."""
+    tramos = list(mapa.index)
+    jornadas = [int(j) for j in mapa.columns]
+    fig = make_subplots(rows=1, cols=2, shared_yaxes=True, column_widths=[0.86, 0.14],
+                        horizontal_spacing=0.02)
+    fig.add_trace(go.Heatmap(
+        z=mapa.to_numpy(), x=[str(j) for j in jornadas], y=tramos, showscale=False,
+        colorscale=[[0, "#f1f6fc"], [1, "#5b8fcc"]], zmin=0, xgap=2, ygap=2,
+        texttemplate="%{z}", textfont=dict(color=TINTA, size=12),
+        hovertemplate="<b>Jornada %{x}</b><br>Tramo %{y}: %{z} goles<extra></extra>"), row=1, col=1)
+    valores = [None if v != v else float(v) for v in pct]
+    fig.add_trace(go.Bar(
+        x=valores, y=tramos, orientation="h", marker=dict(color=ACENTO), showlegend=False,
+        text=[_num(v) + " %" for v in valores], textposition="outside", cliponaxis=False,
+        hovertemplate="Tramo %{y}: %{x:.1f} % de los goles<extra></extra>"), row=1, col=2)
+    _base(fig, 320)
+    fig.update_layout(title=dict(text=titulo, x=0, font=dict(size=14, color=TINTA)),
+                      margin=dict(l=10, r=60, t=40, b=10), bargap=0.3)
+    fig.update_yaxes(autorange="reversed", type="category", gridcolor="rgba(0,0,0,0)")
+    fig.update_xaxes(type="category", title="Jornada", row=1, col=1)
+    top = max([v for v in valores if v is not None] or [0])
+    fig.update_xaxes(range=[0, top * 1.3 + 1], visible=False, row=1, col=2)
+    return fig
+
+
+def localia_equipos(tab, escudos: dict | None = None) -> go.Figure:
+    """Barras horizontales agrupadas por equipo: goles a favor (izq.) y en contra (der.) por
+    partido, de local (acento) y de visita (gris)."""
+    t = tab.assign(_o=tab[["gf_local_pp", "gf_visita_pp"]].mean(axis=1)).sort_values(
+        ["_o", "equipo"], ascending=[False, True]).reset_index(drop=True)
+    equipos = list(t["equipo"])
+    fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.04,
+                        subplot_titles=("Goles a favor por partido", "Goles en contra por partido"))
+    for col_n, (cl, cv) in enumerate([("gf_local_pp", "gf_visita_pp"), ("gc_local_pp", "gc_visita_pp")], 1):
+        for c, nombre, color in [(cl, "De local", ACENTO), (cv, "De visita", GRIS)]:
+            vals = [None if v != v else float(v) for v in t[c]]
+            fig.add_trace(go.Bar(
+                x=vals, y=equipos, orientation="h", name=nombre, legendgroup=nombre,
+                showlegend=col_n == 1, marker=dict(color=color),
+                text=[_num(v, 2) for v in vals], textposition="outside", cliponaxis=False,
+                hovertemplate=f"<b>%{{y}}</b><br>{nombre}: %{{x:.2f}} por partido<extra></extra>"),
+                row=1, col=col_n)
+    _base(fig, max(360, 34 * len(equipos) + 110))
+    fig.update_layout(barmode="group", bargap=0.25, margin=dict(l=10, r=40, t=50, b=10))
+    top = max([v for c in ("gf_local_pp", "gf_visita_pp", "gc_local_pp", "gc_visita_pp")
+               for v in t[c] if v == v] or [1])
+    fig.update_xaxes(range=[0, top * 1.25 + 0.1], title="Goles por partido")
+    fig.update_yaxes(autorange="reversed", type="category", gridcolor="rgba(0,0,0,0)")
+    fig.update_annotations(font=dict(size=13, color=SEC))
+    # make_subplots usa ejes y1/y2; las imágenes se anclan al primero (y compartido).
+    _con_escudos(fig, equipos, escudos)
     return fig

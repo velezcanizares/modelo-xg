@@ -50,17 +50,39 @@ def _datos():
     return pd.DataFrame(partidos), pd.DataFrame(calendario)
 
 
+def _eventos(partidos):
+    """Goles sintéticos de 2025 y 2026 (no ADJ), uno por cada gol del marcador. Sin datos de 2024."""
+    filas, n = [], 0
+    for _, p in partidos.iterrows():
+        if p["fin_partido"] == "ADJ" or p["temporada"] < 2025:
+            continue
+        for equipo, goles in ((p["local"], p["goles_local"]), (p["visita"], p["goles_visita"])):
+            for _ in range(int(goles)):
+                n += 1
+                filas.append({"temporada": int(p["temporada"]), "fecha": p["fecha"],
+                              "match_id": f"{p['temporada']}-{n}", "local": p["local"],
+                              "visita": p["visita"], "equipo": equipo, "jugador": f"J{n}",
+                              "tipo": "gol", "minuto": (n * 17) % 90 + 1, "minuto_extra": 0})
+    return pd.DataFrame(filas, columns=["temporada", "fecha", "match_id", "local", "visita", "equipo",
+                                        "jugador", "tipo", "minuto", "minuto_extra"])
+
+
 @pytest.fixture
 def fake_db(monkeypatch):
     """Instala db_supabase falso y fuerza a que app/datos.py lo vuelva a importar."""
     partidos, calendario = _datos()
     modulo = types.ModuleType("db_supabase")
     modulo.errores = None
-    tablas = {"partidos": partidos, "fbref_calendario": calendario}
+    modulo.errores_eventos = None
+    tablas = {"partidos": partidos, "fbref_calendario": calendario,
+              "eventos_partido": _eventos(partidos)}
+    modulo.tablas = tablas
 
     def leer(tabla, orden=None, **filtros):
         if modulo.errores is not None:
             raise modulo.errores
+        if tabla == "eventos_partido" and modulo.errores_eventos is not None:
+            raise modulo.errores_eventos
         return tablas[tabla].copy()
 
     modulo.leer = leer
@@ -213,3 +235,205 @@ def test_separadores_con_coma_decimal(graf, est):
     prep = est.preparar(partidos, calendario)
     fig = graf.evolucion_temporada(est.por_temporada(prep), "pct_mas_2_5", None, "Más de 2,5")
     assert fig.layout.separators == ",."
+
+
+# ---------- E2c: temporada actual, mapa de calor, forma, localía por equipo, escudos (S14, S15, S17) ----------
+import json  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+AVISO_MINUTOS = "Minutos de gol disponibles desde 2024"
+AVISO_SIN_EVENTOS = "Todavía no hay minutos de gol cargados en Supabase (tabla eventos_partido)."
+SERIES_RETIRADAS = ["Evolución por temporada", "Resultado por temporada", "Goles por partido: local vs visita"]
+
+
+def _subs(at):
+    return [s.value for s in at.subheader]
+
+
+def _specs(at):
+    return [json.loads(p.proto.spec) for p in at.get("plotly_chart")]
+
+
+def _heatmap(at):
+    hm = [s for s in _specs(at) if any(t.get("type") == "heatmap" for t in s["data"])]
+    assert len(hm) == 1, "debe haber exactamente un mapa de calor"
+    return hm[0]
+
+
+def _z(at):
+    """Valores z del mapa de calor; plotly los serializa como bdata (dtype + shape) o como listas."""
+    traza = next(t for t in _heatmap(at)["data"] if t.get("type") == "heatmap")
+    z = traza["z"]
+    if isinstance(z, dict):
+        import base64
+        forma = tuple(int(x) for x in z["shape"].split(","))
+        return np.frombuffer(base64.b64decode(z["bdata"]), dtype=z["dtype"]).reshape(forma).astype(float)
+    return np.array(z, dtype=float)
+
+
+def _segmentado(at, etiqueta):
+    return next(s for s in at.get("segmented_control") if s.label == etiqueta)
+
+
+def _tabla_con(at, columna):
+    return [d.value for d in at.dataframe if columna in list(d.value.columns)]
+
+
+def _mapa_esperado(est, equipo=None, lado="a_favor"):
+    partidos, calendario = _datos()
+    prep = est.filtrar(est.preparar(partidos, calendario), 2026)
+    return est.mapa_minutos(_eventos(partidos), prep, equipo, lado).to_numpy(dtype=float)
+
+
+def test_series_retiradas_no_aparecen_en_ningun_tab(fake_db):
+    at = _app()
+    for temp in (2026, 2025):
+        if temp != 2026:
+            _selectbox(at, "Temporada").set_value(temp).run()
+        textos = _subs(at) + [m.value for m in at.markdown] + [c.value for c in at.caption] \
+            + [json.dumps(s) for s in _specs(at)]
+        for titulo in SERIES_RETIRADAS:
+            assert not any(titulo in t for t in textos), f"sigue apareciendo «{titulo}» ({temp})"
+    assert not at.exception
+
+
+def test_mapa_calor_con_eventos_se_muestra(fake_db):
+    at = _app()
+    assert "Mapa de calor de goles por minuto" in _subs(at)
+    assert not _contiene(at, AVISO_SIN_EVENTOS)
+    assert not _contiene(at, AVISO_MINUTOS)
+    _heatmap(at)  # exactamente uno
+
+
+def test_mapa_calor_liga_no_tiene_selector_de_lado(fake_db, est):
+    at = _app()
+    assert not any(s.label == "Lado del mapa" for s in at.get("segmented_control"))
+    np.testing.assert_array_equal(_z(at), _mapa_esperado(est, None))
+    assert _heatmap(at)["layout"]["title"]["text"] == "Liga · 2026"
+
+
+def test_mapa_calor_a_favor_y_en_contra_cambian_los_valores(fake_db, est):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Alfa").run()
+    lado = _segmentado(at, "Lado del mapa")
+    assert list(lado.options) == ["A favor", "En contra"]
+    z_favor = _z(at)
+    np.testing.assert_array_equal(z_favor, _mapa_esperado(est, "Alfa", "a_favor"))
+    lado.set_value("En contra").run()
+    assert not at.exception
+    z_contra = _z(at)
+    np.testing.assert_array_equal(z_contra, _mapa_esperado(est, "Alfa", "en_contra"))
+    assert not np.array_equal(z_favor, z_contra)
+    assert _heatmap(at)["layout"]["title"]["text"] == "Alfa · en contra · 2026"
+
+
+def test_temporada_sin_eventos_avisa_y_sigue_renderizando(fake_db):
+    at = _app()
+    _selectbox(at, "Temporada").set_value(2024).run()   # 2024 no tiene eventos en el fake
+    assert not at.exception
+    assert _contiene(at, AVISO_SIN_EVENTOS)
+    assert "Mapa de calor de goles por minuto" in _subs(at)
+    assert "Distribución de goles por partido" in _subs(at)
+
+
+def test_temporada_anterior_a_2024_avisa_minutos_desde_2024(fake_db):
+    at = _app()
+    _selectbox(at, "Temporada").set_value(2020).run()
+    assert not at.exception
+    assert _contiene(at, AVISO_MINUTOS)
+    assert not _contiene(at, AVISO_SIN_EVENTOS)
+    assert "Distribución de goles por partido" in _subs(at)
+
+
+def test_error_al_leer_eventos_avisa_y_la_pagina_sigue(fake_db):
+    fake_db.errores_eventos = RuntimeError("relation eventos_partido does not exist")
+    at = _app()
+    assert not at.exception
+    assert _contiene(at, AVISO_SIN_EVENTOS)
+    assert len(at.metric) >= 1
+    assert "Distribución de goles por partido" in _subs(at)
+    assert len(at.tabs) == 3
+
+
+def test_tabla_de_eventos_vacia_avisa_y_la_pagina_sigue(fake_db):
+    fake_db.tablas["eventos_partido"] = pd.DataFrame(columns=[
+        "temporada", "fecha", "match_id", "local", "visita", "equipo", "jugador", "tipo", "minuto", "minuto_extra"])
+    at = _app()
+    assert not at.exception
+    assert _contiene(at, AVISO_SIN_EVENTOS)
+    assert len(at.metric) >= 1
+    assert "Distribución de goles por partido" in _subs(at)
+
+
+def test_forma_solo_aparece_con_equipo_elegido(fake_db):
+    at = _app()
+    assert "Forma del equipo" in _subs(at)
+    assert not any(s.startswith("Forma de ") for s in _subs(at))
+    _selectbox(at, "Equipo a resaltar").set_value("Alfa").run()
+    assert "Forma de Alfa" in _subs(at)
+    assert "Forma del equipo" not in _subs(at)
+
+
+def test_forma_ultimos_5_muestra_5_filas(fake_db, est):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Alfa").run()
+    assert _segmentado(at, "Ventana de forma").value == "Últimos 5"
+    partidos, calendario = _datos()
+    prep = est.preparar(partidos, calendario)
+    jugados = int(((prep["temporada"] == 2026) & ((prep["local"] == "Alfa") | (prep["visita"] == "Alfa"))).sum())
+    filas = _tabla_con(at, "Marcador")
+    assert len(filas) == 1
+    assert len(filas[0]) == min(5, jugados)
+
+
+def _partidos_extra_alfa(fake_db, n=12):
+    """Agrega n partidos de Alfa en 2026 para que tenga al menos 10 jugados."""
+    extra = pd.DataFrame([{"temporada": 2026, "fecha": f"2026-04-{d:02d}", "local": "Alfa", "visita": "Beta",
+                           "goles_local": 1, "goles_visita": 0, "neutral": 0, "fin_partido": "F"}
+                          for d in range(1, n + 1)])
+    fake_db.tablas["partidos"] = pd.concat([fake_db.tablas["partidos"], extra], ignore_index=True)
+
+
+@pytest.mark.parametrize("ventana, esperadas", [("Últimos 5", 5), ("Últimos 10", 10), ("Ponderada por recencia", 10)])
+def test_forma_filas_segun_ventana(fake_db, ventana, esperadas):
+    _partidos_extra_alfa(fake_db)
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Alfa").run()
+    _segmentado(at, "Ventana de forma").set_value(ventana).run()
+    assert not at.exception
+    filas = _tabla_con(at, "Marcador")
+    assert len(filas) == 1
+    assert len(filas[0]) == esperadas
+
+
+def test_forma_resumen_con_pasaron_y_ambos_marcaron(fake_db, est):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Alfa").run()
+    partidos, calendario = _datos()
+    sel = est.filtrar(est.preparar(partidos, calendario), 2026)
+    f = est.forma_equipo(sel, "Alfa", 5, 2.5)
+    texto = (f"{int(f['sobre_linea'].sum())} de los últimos {len(f)} pasaron 2,5 · "
+             f"ambos marcaron en {int(f['ambos_marcan'].sum())}")
+    assert _contiene(at, texto)
+
+
+def test_localia_por_equipo_en_la_pestana_localia(fake_db):
+    at = _app()
+    assert _contiene(at, "Localía por equipo · 2026")
+    assert _tabla_con(at, "GF local")
+    assert any('"localia_eq"' in json.dumps(s) or "Goles a favor por partido" in json.dumps(s)
+               for s in _specs(at))
+
+
+def test_sin_escudos_la_pagina_renderiza(fake_db, monkeypatch, tmp_path):
+    escudos_mod = importlib.import_module("escudos")
+    monkeypatch.setattr(escudos_mod, "CARPETA", tmp_path)  # carpeta vacía: no hay escudos
+    assert escudos_mod.data_uri("Alfa") is None
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Alfa").run()
+    assert not at.exception
+    assert not at.error
+    assert "Forma de Alfa" in _subs(at)
+    assert _contiene(at, "Ranking por equipo · más de 2,5")
+    assert "Mapa de calor de goles por minuto" in _subs(at)

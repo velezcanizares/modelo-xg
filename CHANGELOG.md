@@ -16,6 +16,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Tendencias de la liga v1 (E2): `app/estadisticas.py` con los cálculos de S10 (excluye partidos ADJ, histórico, ventanas de forma y ranking por equipo), `app/datos.py` (lectura con `db_supabase.leer` y caché de 1 hora), `app/graficos.py` (gráficos Plotly con la paleta del boceto 03), `app/app.py` (pantalla con filtros, pestañas Más/menos goles, Ambos marcan y Localía, y distribución de goles) y `app/requirements.txt` liviano. Se ejecuta con `streamlit run app/app.py`; documentación en `app/LEEME.md` (E2).
 - Pruebas de la pantalla y los gráficos en `tests/test_app_tendencias.py` (AppTest con `db_supabase` falso, sin red) (E2).
+- Rediseño de Tendencias con foco en la temporada elegida (E2c, S14, S15, S17): «Mapa de calor de goles por minuto» (tramos × jornadas, con equipo y selector a favor/en contra, y % por tramo; datos de `eventos_partido`), «Forma de <equipo>» (últimos 5 o 10 partidos, o 10 con ponderada), «Localía por equipo» de la temporada y escudos desde `escudos/` (`app/escudos.py`, con `nombre_archivo`, `ruta` y `data_uri`; sin escudo se muestra el nombre). Pruebas en `tests/test_estadisticas_e2c.py`, `tests/test_escudos.py` y `tests/test_app_tendencias.py` (E2c).
 - Extracción de eventos y estadísticas por partido desde las páginas FBref guardadas (E4, S16): `extraer_eventos_fbref.py` (`--simular`, `--cache`, `--csv`), que llena `eventos_partido` (goles, penales, goles en contra, tarjetas) y `estadisticas_equipo_partido` (posesión, faltas, córners, centros, intercepciones, fueras de juego, tiros, tiros al arco y atajadas). Valida nombres con el catálogo, excluye los partidos cuyo marcador no coincide con los eventos y reemplaza cada temporada solo después de validar todo. Migración `supabase/migraciones/001_eventos_y_estadisticas.sql` y pruebas en `tests/test_extraer_eventos_fbref.py` con páginas sintéticas en `tests/fixtures/fbref/` (E4).
 
 ### Cambiado
@@ -27,6 +28,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Si un equipo no tiene equivalencia, `cargar_supabase.py` y `bajar_soccerdata.py` imprimen `Equipos sin equivalencia: [...]`, salen con código 1 y no escriben nada en Supabase. Se valida todo antes de la primera escritura (T2).
 
 ### Eliminado
+- Gráficos de evolución por temporada (Más/menos goles y Ambos marcan), resultado por temporada y local vs visita por temporada (Localía). El histórico queda como línea punteada de referencia (E2c, S17).
 - Diccionarios duplicados `EQUIVALENCIA` (en `armar_base_chile.py`) y `EQUIVALENCIA_EXTRA` (en `completar_base_chile.py`), junto con las funciones `sin_tildes` y `normalizar` de `completar_base_chile.py` (T1).
 
 ### Pendiente

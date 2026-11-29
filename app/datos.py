@@ -45,3 +45,26 @@ def cargar_calendario() -> pd.DataFrame:
 def cargar() -> pd.DataFrame:
     """Partidos jugados con jornada, listos para ``estadisticas``."""
     return estadisticas.preparar(cargar_partidos(), cargar_calendario())
+
+
+COLUMNAS_EVENTOS = ["temporada", "fecha", "match_id", "local", "visita", "equipo",
+                    "jugador", "tipo", "minuto", "minuto_extra"]
+
+
+@st.cache_data(ttl=3600)
+def cargar_eventos() -> pd.DataFrame:
+    """Tabla ``eventos_partido`` (S16). Si falta o está vacía devuelve un DataFrame vacío."""
+    try:
+        df = db_supabase.leer("eventos_partido")
+    except Exception:  # noqa: BLE001 - la tabla puede no existir todavía
+        df = pd.DataFrame()
+    if len(df) == 0:
+        return pd.DataFrame(columns=COLUMNAS_EVENTOS)
+    for c in ("temporada", "minuto", "minuto_extra"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    df = df.dropna(subset=["temporada", "minuto"]).copy()
+    df["temporada"] = df["temporada"].astype("int64")
+    df["minuto"] = df["minuto"].astype("int64")
+    df["minuto_extra"] = df["minuto_extra"].fillna(0).astype("int64")
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
+    return df.reset_index(drop=True)

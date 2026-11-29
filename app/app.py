@@ -7,6 +7,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import datos  # noqa: E402
+import escudos  # noqa: E402
 import estadisticas as est  # noqa: E402
 import graficos as gr  # noqa: E402
 
@@ -16,6 +17,9 @@ VENTANAS = {"Últimos 5": "ultimos_5", "Últimos 10": "ultimos_10",
             "Ponderada por recencia": "ponderada"}
 LINEAS = {"Más de 1,5": 1.5, "Más de 2,5": 2.5, "Más de 3,5": 3.5}
 AVISO_JORNADAS = "Jornadas disponibles desde 2024"
+AVISO_MINUTOS = "Minutos de gol disponibles desde 2024"
+AVISO_SIN_EVENTOS = "Todavía no hay minutos de gol cargados en Supabase (tabla eventos_partido)."
+LADOS = {"A favor": "a_favor", "En contra": "en_contra"}
 FUENTE = ("**Fuente:** base Supabase del proyecto (FBref y football-data). Todos los porcentajes se "
           "calculan sobre partidos jugados; los partidos adjudicados en mesa se excluyen. "
           "Histórico = temporadas anteriores a la elegida. «6+» agrupa 6 o más goles.")
@@ -52,9 +56,22 @@ def segmentado(etiqueta, opciones, defecto):
     return v if v is not None else defecto
 
 
-def tabla(df: pd.DataFrame):
-    with st.expander("Ver tabla de datos"):
-        st.dataframe(df, hide_index=True, width="stretch")
+def uris(equipos) -> dict:
+    """Equipo -> data URI del escudo (``None`` si no hay archivo)."""
+    return {e: escudos.data_uri(e) for e in set(equipos)}
+
+
+def tabla(df: pd.DataFrame, titulo: str = "Ver tabla de datos"):
+    """Tabla en un expander; si tiene columna «Equipo» y hay escudos, los muestra (ImageColumn)."""
+    config = {}
+    if "Equipo" in df.columns:
+        u = uris(df["Equipo"])
+        if any(u.values()):
+            df = df.copy()
+            df.insert(0, "Escudo", [u[e] for e in df["Equipo"]])
+            config["Escudo"] = st.column_config.ImageColumn("", width="small")
+    with st.expander(titulo):
+        st.dataframe(df, hide_index=True, width="stretch", column_config=config)
 
 
 def fmt_df(df, columnas: dict, dec: dict | None = None) -> pd.DataFrame:
@@ -129,22 +146,17 @@ def tab_goles(df, sel, temp, hist, desde, hasta, resaltado, ventana, ventana_txt
     izq, der = st.columns([5, 6])
     val = est.pct_mas_de(sel, linea)
     ref = est.pct_mas_de(hist, linea) if len(hist) else None
-    por_t = est.por_temporada(df[df["temporada"] <= temp])
     col = {1.5: "pct_mas_1_5", 2.5: "pct_mas_2_5", 3.5: "pct_mas_3_5"}[linea]
+    rank = est.ranking_equipos(sel, linea)
     with izq:
         metrica(f"% de partidos con más de {l} goles", val, ref, len(sel), temp, hist)
-        st.markdown(f"##### Evolución por temporada · más de {l}")
-        st.plotly_chart(gr.evolucion_temporada(por_t, col, ref, f"Más de {l}"),
-                        width="stretch", key=f"evo_{col}")
-        tabla(fmt_df(por_t, {"temporada": "Temporada", col: "%", "partidos": "Partidos"}, {col: 1}))
         goles_jornada(df, temp, hist, desde, hasta, ventana, ventana_txt)
     with der:
-        rank = est.ranking_equipos(sel, linea)
         st.markdown(f"##### Ranking por equipo · más de {l}")
         st.plotly_chart(gr.ranking_equipos(
             rank, "pct_linea", val, f"% más de {l}",
             [("pct_linea_local", "circle", "Como local"), ("pct_linea_visita", "square", "Como visita")],
-            resaltado, "Liga"), width="stretch", key=f"rank_{col}")
+            resaltado, "Liga", uris(rank["equipo"])), width="stretch", key=f"rank_{col}")
         tabla(fmt_df(rank, {"equipo": "Equipo", "pj": "PJ", "pct_linea": "% total",
                             "pct_linea_local": "% local", "pct_linea_visita": "% visita"},
                      {"pct_linea": 1, "pct_linea_local": 1, "pct_linea_visita": 1}))
@@ -167,28 +179,19 @@ def goles_jornada(df, temp, hist, desde, hasta, ventana, ventana_txt):
 
 
 def tab_ambos(df, sel, temp, hist, resaltado):
-    izq, der = st.columns([5, 6])
     val = est.pct_ambos_marcan(sel)
     ref = est.pct_ambos_marcan(hist) if len(hist) else None
-    por_t = est.por_temporada(df[df["temporada"] <= temp])
-    with izq:
-        metrica("% de partidos con ambos equipos marcando", val, ref, len(sel), temp, hist)
-        st.markdown("##### Evolución por temporada · ambos marcan")
-        st.plotly_chart(gr.evolucion_temporada(por_t, "pct_ambos_marcan", ref, "Ambos marcan"),
-                        width="stretch", key="evo_btts")
-        tabla(fmt_df(por_t, {"temporada": "Temporada", "pct_ambos_marcan": "%", "partidos": "Partidos"},
-                     {"pct_ambos_marcan": 1}))
-    with der:
-        rank = est.ranking_equipos(sel, 2.5).sort_values(
-            ["pct_ambos_marcan", "equipo"], ascending=[False, True]).reset_index(drop=True)
-        st.markdown("##### Ranking por equipo · ambos marcan")
-        st.plotly_chart(gr.ranking_equipos(
-            rank, "pct_ambos_marcan", val, "% ambos marcan",
-            [("pct_valla_invicta", "diamond", "% valla invicta")], resaltado, "Liga"),
-            width="stretch", key="rank_btts")
-        tabla(fmt_df(rank, {"equipo": "Equipo", "pj": "PJ", "pct_ambos_marcan": "% ambos marcan",
-                            "pct_valla_invicta": "% valla invicta"},
-                     {"pct_ambos_marcan": 1, "pct_valla_invicta": 1}))
+    metrica("% de partidos con ambos equipos marcando", val, ref, len(sel), temp, hist)
+    rank = est.ranking_equipos(sel, 2.5).sort_values(
+        ["pct_ambos_marcan", "equipo"], ascending=[False, True]).reset_index(drop=True)
+    st.markdown("##### Ranking por equipo · ambos marcan")
+    st.plotly_chart(gr.ranking_equipos(
+        rank, "pct_ambos_marcan", val, "% ambos marcan",
+        [("pct_valla_invicta", "diamond", "% valla invicta")], resaltado, "Liga",
+        uris(rank["equipo"])), width="stretch", key="rank_btts")
+    tabla(fmt_df(rank, {"equipo": "Equipo", "pj": "PJ", "pct_ambos_marcan": "% ambos marcan",
+                        "pct_valla_invicta": "% valla invicta"},
+                 {"pct_ambos_marcan": 1, "pct_valla_invicta": 1}))
 
 
 def tab_localia(df, sel, temp, hist):
@@ -203,24 +206,89 @@ def tab_localia(df, sel, temp, hist):
                        else "sin histórico para comparar")
     n_h = f" · histórico n = {len(hist)} partidos" if len(hist) else ""
     st.caption(f"{temp} · n = {len(sel)} partidos{n_h}")
-    por_t = est.por_temporada(df[df["temporada"] <= temp])
-    izq, der = st.columns(2)
-    with izq:
-        st.markdown("##### Resultado por temporada")
-        st.plotly_chart(gr.localia_apilada(por_t, ref), width="stretch", key="localia")
-        tabla(fmt_df(por_t, {"temporada": "Temporada", "pct_local": "% local",
-                             "pct_empate": "% empate", "pct_visita": "% visita"},
-                     {"pct_local": 1, "pct_empate": 1, "pct_visita": 1}))
-    with der:
-        st.markdown("##### Goles por partido: local vs visita")
-        st.plotly_chart(gr.goles_local_visita(por_t), width="stretch", key="goles_lv")
-        tabla(fmt_df(por_t, {"temporada": "Temporada", "goles_local_pp": "Local",
-                             "goles_visita_pp": "Visita"}, {"goles_local_pp": 2, "goles_visita_pp": 2}))
+    st.markdown(f"##### Localía por equipo · {temp}")
+    loc = est.localia_por_equipo(sel)
+    st.plotly_chart(gr.localia_equipos(loc, uris(loc["equipo"])), width="stretch", key="localia_eq")
+    tabla(fmt_df(loc, {"equipo": "Equipo", "pj_local": "PJ local", "gf_local_pp": "GF local",
+                       "gc_local_pp": "GC local", "pj_visita": "PJ visita",
+                       "gf_visita_pp": "GF visita", "gc_visita_pp": "GC visita"},
+                 {"gf_local_pp": 2, "gc_local_pp": 2, "gf_visita_pp": 2, "gc_visita_pp": 2}))
+
+
+def forma(sel, equipo, ventana, linea_txt):
+    """Panel «Forma de <equipo>»: últimos 5 o 10 partidos (Ponderada → 10)."""
+    if equipo is None:
+        st.subheader("Forma del equipo")
+        st.caption("Elige un equipo en «Equipo a resaltar» para ver su forma reciente.")
+        return
+    n = 5 if ventana == "ultimos_5" else 10
+    linea = LINEAS[linea_txt]
+    l = linea_txt.removeprefix("Más de ")
+    c_img, c_tit = st.columns([1, 12], vertical_alignment="center")
+    ruta = escudos.ruta(equipo)
+    if ruta is not None:
+        c_img.image(str(ruta), width=40)
+    c_tit.subheader(f"Forma de {equipo}")
+    f = est.forma_equipo(sel, equipo, n, linea)
+    if len(f) == 0:
+        st.info("Este equipo no tiene partidos jugados en la selección.")
+        return
+    u = uris(f["rival"])
+    tab = pd.DataFrame({
+        "": [u[r] for r in f["rival"]],
+        "Fecha": [d.strftime("%d-%m") if pd.notna(d) else "—" for d in f["fecha"]],
+        "Rival": f["rival"],
+        "L/V": f["condicion"].str[0],
+        "Marcador": f["marcador"],
+        "Resultado": f["resultado"],
+        f"Más de {l}": ["✓" if v else "✗" for v in f["sobre_linea"]],
+        "Ambos marcan": ["✓" if v else "✗" for v in f["ambos_marcan"]],
+    })
+    if not any(u.values()):
+        tab = tab.drop(columns=[""])
+        config = {}
+    else:
+        config = {"": st.column_config.ImageColumn("", width="small")}
+    st.dataframe(tab, hide_index=True, width="stretch", column_config=config)
+    k = len(f)
+    pasaron, ambos = int(f["sobre_linea"].sum()), int(f["ambos_marcan"].sum())
+    st.caption(f"{pasaron} de los últimos {k} pasaron {l} · ambos marcaron en {ambos}")
+
+
+def mapa_calor(sel, temp, resaltado):
+    st.subheader("Mapa de calor de goles por minuto")
+    if temp < 2024:
+        st.info(AVISO_MINUTOS)
+        return
+    eventos = datos.cargar_eventos()
+    if len(eventos) == 0 or not (eventos["temporada"] == temp).any():
+        st.info(AVISO_SIN_EVENTOS)
+        return
+    lado = "a_favor"
+    if resaltado is not None:
+        lado_txt = segmentado("Lado del mapa", LADOS, "A favor")
+        lado = LADOS[lado_txt]
+        titulo = f"{resaltado} · {lado_txt.lower()} · {temp}"
+    else:
+        titulo = f"Liga · {temp}"
+    st.caption("Goles por tramo de minuto en cada jornada; a la derecha, el % de los goles de la "
+               "temporada en cada tramo.")
+    mapa = est.mapa_minutos(eventos, sel, resaltado, lado)
+    if mapa.shape[1] == 0:
+        st.info(AVISO_JORNADAS)
+        return
+    pc = est.pct_por_tramo(mapa)
+    st.plotly_chart(gr.mapa_calor_minutos(mapa, pc, titulo), width="stretch", key="mapa_minutos")
+    t = mapa.copy()
+    t.columns = [f"J{j}" for j in t.columns]
+    t.insert(0, "Tramo", t.index)
+    t["% del total"] = [est.fmt_num(v) for v in pc]
+    tabla(t)
 
 
 def distribucion(sel, hist, temp):
     st.subheader("Distribución de goles por partido")
-    st.caption(f"Porcentaje de partidos según goles totales: {temp} frente al histórico. "
+    st.caption(f"Porcentaje de partidos según goles totales: {temp} (barras) y el histórico (línea punteada). "
                "Aplica a todos los mercados.")
     d_sel = est.distribucion_goles(sel)
     d_hist = est.distribucion_goles(hist) if len(hist) else None
@@ -256,6 +324,8 @@ def main():
         tab_ambos(df, sel, temp, hist, resaltado)
     with t3:
         tab_localia(df, sel, temp, hist)
+    forma(sel, resaltado, ventana, st.session_state.get("Línea de goles", "Más de 2,5"))
+    mapa_calor(sel, temp, resaltado)
     distribucion(sel, hist, temp)
     st.divider()
     st.caption(FUENTE)

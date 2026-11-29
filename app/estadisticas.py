@@ -199,3 +199,117 @@ def fmt_num(valor: float | None, decimales: int = 1) -> str:
     if valor is None or pd.isna(valor):
         return "—"
     return f"{valor:.{decimales}f}".replace(".", ",")
+
+
+# ---------------------------------------------------------------- E2c (S14, S17)
+
+TRAMOS = ["0-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]
+_TIPOS_GOL = ("gol", "penal", "gol_en_contra")
+_COLUMNAS_FORMA = ["fecha", "rival", "condicion", "goles_favor", "goles_contra",
+                   "marcador", "resultado", "sobre_linea", "ambos_marcan"]
+
+
+def tramo(minuto: int, minuto_extra: int = 0) -> str:
+    """Tramo de 15 minutos de un gol. El descuento (``minuto_extra``) va al tramo con «+»."""
+    m = int(minuto)
+    if m < 1 or (m > 90 and not minuto_extra):
+        raise ValueError(f"Minuto fuera de rango (1-90): {minuto!r}")
+    if m <= 15:
+        return TRAMOS[0]
+    if m <= 30:
+        return TRAMOS[1]
+    if m <= 45:
+        return TRAMOS[2]
+    if m <= 60:
+        return TRAMOS[3]
+    if m <= 75:
+        return TRAMOS[4]
+    return TRAMOS[5]
+
+
+def goles_eventos(eventos: pd.DataFrame) -> pd.DataFrame:
+    """Solo goles (``gol``, ``penal``, ``gol_en_contra``), con la columna ``tramo``."""
+    out = eventos[eventos["tipo"].isin(_TIPOS_GOL)].copy()
+    extra = pd.to_numeric(out["minuto_extra"], errors="coerce").fillna(0).astype(int)
+    out["tramo"] = [tramo(m, e) for m, e in zip(out["minuto"], extra)]
+    return out.reset_index(drop=True)
+
+
+def mapa_minutos(eventos: pd.DataFrame, partidos: pd.DataFrame, equipo: str | None = None,
+                 lado: str = "a_favor") -> pd.DataFrame:
+    """Goles por tramo (filas, ``TRAMOS``) y jornada (columnas) de los ``partidos`` dados.
+
+    Los eventos se cruzan con los partidos por temporada, local y visita. Sin ``equipo`` cuenta
+    todos los goles de la liga; con ``equipo``, los suyos (``a_favor``) o los de sus rivales
+    (``en_contra``) en sus partidos. Un gol en contra ya viene asignado al equipo que suma.
+    Las columnas son todas las jornadas de ``partidos``, aunque el equipo no juegue en ellas.
+    """
+    if lado not in ("a_favor", "en_contra"):
+        raise ValueError(f"lado debe ser 'a_favor' o 'en_contra', no {lado!r}")
+    con = partidos[partidos["jornada"].notna()]
+    jornadas = sorted(int(j) for j in con["jornada"].unique())
+    mapa = pd.DataFrame(0, index=TRAMOS, columns=jornadas, dtype="int64")
+    claves = ["temporada", "local", "visita"]
+    goles = goles_eventos(eventos)
+    if len(goles) == 0 or not jornadas:
+        return mapa
+    partidos_j = con[claves + ["jornada"]].drop_duplicates(claves)
+    uni = goles.merge(partidos_j, on=claves, how="inner")
+    if equipo is not None:
+        juega = (uni["local"] == equipo) | (uni["visita"] == equipo)
+        propio = uni["equipo"] == equipo
+        uni = uni[juega & (propio if lado == "a_favor" else ~propio)]
+    cuenta = uni.groupby(["tramo", uni["jornada"].astype("int64")]).size()
+    for (t, j), n in cuenta.items():
+        mapa.loc[t, j] = int(n)
+    return mapa
+
+
+def pct_por_tramo(mapa: pd.DataFrame) -> pd.Series:
+    """% de los goles de cada tramo sobre el total del mapa; ``NaN`` en todos si no hay goles."""
+    por_tramo = mapa.sum(axis=1).astype(float)
+    total = por_tramo.sum()
+    if total == 0:
+        return pd.Series([float("nan")] * len(mapa), index=mapa.index, dtype=float)
+    return por_tramo / total * 100
+
+
+def forma_equipo(df: pd.DataFrame, equipo: str, n: int, linea: float) -> pd.DataFrame:
+    """Últimos ``n`` partidos del equipo (más reciente primero) con resultado y mercados."""
+    mios = df[(df["local"] == equipo) | (df["visita"] == equipo)].sort_values(
+        "fecha", ascending=False, kind="stable").head(n)
+    filas = []
+    for _, p in mios.iterrows():
+        es_local = p["local"] == equipo
+        gf = int(p["goles_local"] if es_local else p["goles_visita"])
+        gc = int(p["goles_visita"] if es_local else p["goles_local"])
+        filas.append({
+            "fecha": p["fecha"],
+            "rival": p["visita"] if es_local else p["local"],
+            "condicion": "Local" if es_local else "Visita",
+            "goles_favor": gf, "goles_contra": gc,
+            "marcador": f"{gf}-{gc}",
+            "resultado": "G" if gf > gc else ("P" if gf < gc else "E"),
+            "sobre_linea": bool(p["total_goles"] > linea),
+            "ambos_marcan": bool(gf > 0 and gc > 0),
+        })
+    return pd.DataFrame(filas, columns=_COLUMNAS_FORMA)
+
+
+def localia_por_equipo(df: pd.DataFrame) -> pd.DataFrame:
+    """Goles a favor y en contra por partido de cada equipo, de local y de visita."""
+    columnas = ["equipo", "pj_local", "gf_local_pp", "gc_local_pp",
+                "pj_visita", "gf_visita_pp", "gc_visita_pp"]
+    filas = []
+    for e in sorted(set(df["local"]) | set(df["visita"])):
+        loc, vis = df[df["local"] == e], df[df["visita"] == e]
+        filas.append({
+            "equipo": e,
+            "pj_local": len(loc),
+            "gf_local_pp": float(loc["goles_local"].mean()) if len(loc) else float("nan"),
+            "gc_local_pp": float(loc["goles_visita"].mean()) if len(loc) else float("nan"),
+            "pj_visita": len(vis),
+            "gf_visita_pp": float(vis["goles_visita"].mean()) if len(vis) else float("nan"),
+            "gc_visita_pp": float(vis["goles_local"].mean()) if len(vis) else float("nan"),
+        })
+    return pd.DataFrame(filas, columns=columnas)

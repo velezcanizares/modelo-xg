@@ -12,3 +12,7 @@ cache_fbref/
 .env
 .streamlit/secrets.toml
 respaldos/
+
+# Respuestas cacheadas de bajar_imagenes.py
+cache_imagenes/
+jugadores/
