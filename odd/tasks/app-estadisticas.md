@@ -62,6 +62,15 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - En la pestaña Localía, "Localía por equipo" de la temporada: goles a favor y en contra por partido, de local y de visita.
   - Escudos en el ranking, en las tablas por equipo y junto al equipo elegido. Un equipo sin escudo se muestra solo con el nombre.
 
+- **S18** (usuario, literal): "Podemos trabajar en añadir unos gráficos más con los datos que acabamamos de obtener [...] hagamos una sesión de preguntas para definir que se puede hacer, propone ideas también para evaluarlas, pero a priori se me ocurre tarjetas por jugador, minutos por jugador, goles por jugador, pases buenos como porcentaje del total. Todas estadisticas que queden enlazadas a filtro de liga, equipo". Restricción verificada en la base: FBref no publica pases ni xG para Chile (`xg` y `xg_assist` vacíos y sin tablas de pases), así que el % de pases buenos queda fuera mientras no haya otra fuente.
+- **S19** Decisiones (cuestionario):
+  - Se incluyen: A, ranking de jugadores (goles, tiros, tiros al arco y tarjetas, en totales y por 90'); B, ficha de jugador partido a partido; C, dependencia goleadora (% de los goles del equipo); D, córners por equipo; E, tarjetas por equipo y por árbitro (con su minuto); F, tiros y eficacia (goles por tiro al arco), a favor y en contra; H, faltas cometidas y recibidas. Queda fuera G (posesión vs resultado).
+  - Organización: páginas nuevas, Tendencias (la actual), Equipos y Jugadores.
+  - Filtros compartidos: temporada y jornadas, equipo (liga completa o uno), condición local/visita y mínimo de minutos (para los rankings de jugadores).
+  - Jugadores: selector entre totales y por 90 minutos. Tarjetas de jugador: amarillas por 90' y % de partidos con tarjeta.
+  - Líneas: córners del partido 8,5/9,5/10,5; córners por equipo 3,5/4,5/5,5; tarjetas del partido 3,5/4,5/5,5 (amarillas + rojas); tarjetas por equipo 1,5/2,5.
+  - Orden: primero la página Equipos (córners y tarjetas), con bocetos antes de programar; después Jugadores.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -72,7 +81,9 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E3 | S2 | publicación en Streamlit Cloud | pendiente | — |
 | E4 | S16 | `extraer_eventos_fbref.py` + tablas nuevas: explorador RED → implementador → explorador GREEN + docs; el usuario crea las tablas y corre `--simular` y la carga | hecho: cargado en Supabase por MCP (L16) | ver git log |
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
-| E5 | S3, S5 | Tendencias v2: tarjetas y árbitros, minutos de gol, córners | pendiente | — |
+| E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
+| E10 | S18, S19 | página Equipos (córners, tarjetas y árbitros, tiros y eficacia, faltas): bocetos → implementación | pendiente | — |
+| E11 | S18, S19 | página Jugadores (ranking, ficha, dependencia goleadora): bocetos → implementación | pendiente | — |
 | E6 | S5 | ficha de equipo | pendiente | — |
 | E7 | S5 | previa de un partido | pendiente | — |
 | E8 | S5 | confiabilidad del modelo | pendiente | — |
@@ -97,3 +108,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L15** E2c: rediseño implementado. Se quitaron los gráficos por temporada; se agregaron el mapa de calor (tramos × jornadas, con filtro por equipo y a favor/en contra), la forma del equipo y la localía por equipo; el histórico queda solo como línea punteada. El orquestador corrió `bajar_imagenes.py --todos --solo-escudos`: 16 escudos de 2026. "Everton CD" (ESPN) no tenía equivalencia, así que se agregó `Everton CD,Everton` a la semilla (54 filas; en la base se actualiza con el próximo `cargar_supabase.py` o `homologar_supabase.py --aplicar`). Cobreloa, Deportes Copiapó, Deportes Iquique y Unión Española (descendidos) no tienen escudo en las fuentes y se muestran solo con el nombre. Revisión visual a 1440 px en las dos pestañas: se corrigieron los escudos del ranking (pasaron al margen) y las etiquetas de la distribución. `cache_imagenes/` y `jugadores/` quedan en .gitignore; `bajar_imagenes.py` (del usuario) se versiona porque las pruebas de escudos comparan contra su regla de nombres.
 - **L16** (usuario): "ahor asi tienes acceso a supabase, haz lo que haya que hacer directamente ahí". Se hizo por MCP: (1) se aplicó la migración `001_eventos_y_estadisticas` (tablas nuevas con RLS de lectura pública; el advisor de seguridad no marca problemas); (2) se agregó el alias `Everton CD → Everton` en `equivalencia_equipos` (54 filas); (3) se cargaron los CSV de `extraer_eventos_fbref.py --simular --csv` (mismo caché, sin descargar nada) en 5 lotes de INSERT: `eventos_partido` con 5903 filas (2024: 2063, 2025: 2032, 2026: 1808) y `estadisticas_equipo_partido` con 1408. Verificación en la base: 704 partidos con eventos, todos presentes en `partidos`, ninguno de 2024–2026 sin eventos (fuera de los ADJ); 703 de 704 coinciden con el marcador. La única diferencia es U. Católica–Everton del 11-03-2024: la base dice 1–4 y los eventos de FBref dan 2–4. Queda para que decida el usuario. La base ya estaba actualizada por el usuario hasta el 28-11-2026: 1765 partidos y 21671 filas de jugadores.
 - **L17** (usuario, sobre U. Católica–Everton 2024): "Corregir a 2–4 directamente". UPDATE en `partidos` (goles_local 2, total_goles 6). Ahora 704 de 704 partidos cuadran con los eventos. El CSV local `resultados_chile.csv` conserva 1–4; la fuente de verdad es la base.
+- **L18** (usuario): descartó el aviso de tablas vacías ("no lo hagamos"). Sesión de preguntas para los gráficos nuevos, con decisiones en S18 y S19.
