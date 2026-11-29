@@ -115,3 +115,26 @@ def cargar_equipos() -> pd.DataFrame:
     import equipos_stats  # noqa: PLC0415 - evita ciclo de importación en la carga del módulo
     return equipos_stats.preparar_equipos(cargar_estadisticas_equipo(), cargar_eventos(),
                                           cargar_partidos(), cargar_calendario_arbitro())
+
+
+# ---------------------------------------------------------------- E11: Jugadores y posiciones
+@st.cache_data(ttl=3600)
+def cargar_jugadores_crudo(temporada: int) -> pd.DataFrame:
+    """Tabla ``jugadores_partido`` de una temporada (se filtra en Supabase para no traer las ~21.000 filas)."""
+    return db_supabase.leer("jugadores_partido", temporada=int(temporada))
+
+
+def cargar_jugadores(temporada: int) -> pd.DataFrame:
+    """Filas de jugadores de partidos jugados de ``temporada``, con jornada."""
+    import jugadores_stats  # noqa: PLC0415
+    return jugadores_stats.preparar_jugadores(cargar_jugadores_crudo(temporada), cargar_partidos(),
+                                              cargar_calendario(), cargar_catalogo())
+
+
+@st.cache_data(ttl=3600)
+def cargar_catalogo() -> dict:
+    """Catálogo de nombres de equipo desde la semilla ``equivalencia_equipos.csv`` del repo (sin red)."""
+    if str(_RAIZ) not in sys.path:
+        sys.path.insert(0, str(_RAIZ))
+    import equipos  # noqa: PLC0415
+    return equipos.cargar_equivalencias("csv")

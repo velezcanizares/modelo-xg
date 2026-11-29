@@ -1,9 +1,11 @@
 # App de estadísticas: Tendencias y Equipos
 
-App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estadísticas de la Primera División de Chile. Tiene dos páginas, elegidas con `st.navigation` en `app/app.py`:
+App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estadísticas de la Primera División de Chile. Tiene cuatro páginas, elegidas con `st.navigation` en `app/app.py`:
 
 - **Tendencias** (`app/pagina_tendencias.py`): tendencias de goles y localía, hechas sobre el boceto 03 «Por mercado» (`design/tendencias-liga/03-por-mercado.html`).
 - **Equipos** (`app/pagina_equipos.py`): tablero comparativo de córners, tarjetas, tiros y faltas por equipo, hecho sobre el boceto 03 «Tablero comparativo» (`design/equipos/03-tablero-comparativo.html`).
+- **Jugadores** (`app/pagina_jugadores.py`): goleadores, asistidores y tarjetas por jugador con su minuto.
+- **Posiciones** (`app/pagina_posiciones.py`): tabla de posiciones por temporada y hasta una jornada.
 
 ## Tendencias de la liga: qué muestra
 
@@ -39,6 +41,21 @@ Usa los mismos filtros de temporada, jornadas y equipo a resaltar que Tendencias
 - **Estados**: mientras carga muestra «Cargando datos de Supabase…»; si Supabase falla, «No se pudieron leer los datos de Supabase: …»; si la selección no tiene partidos, «No hay partidos jugados en esta selección» con la sugerencia de ampliar los filtros.
 - **Pie**: fuente (base Supabase del proyecto) y definiciones: tarjetas = amarilla + segunda amarilla + roja; los partidos ADJ se excluyen; «propio» es lo que hace el equipo y «rival» o «en contra» lo que recibe.
 - Las cuentas están en `app/equipos_stats.py` (sin Streamlit) y tienen pruebas en `tests/test_equipos_stats.py`; la página, en `tests/test_app_equipos.py`.
+
+## Jugadores: qué muestra
+
+- **Filtros**: temporada, jornadas desde–hasta y **Equipos**: «Todos los equipos», «Los 6 primeros de la tabla» (según la tabla al cierre de la jornada «hasta») o un club.
+- **Pestañas Goleadores, Asistidores y Goles + asistencias**: top 10 en barras (con los empates del puesto 10) y «Ver tabla de datos» con PJ, minutos, goles, asistencias, penales, tiros al arco y goles por 90.
+- **Pestaña Tarjetas**: top 10 de jugadores por tarjetas, tabla con amarillas, 2.ª amarilla, rojas, total, conteo por tramo (0-15 … 76-90+) y tramo más frecuente; debajo, «¿En qué minuto ve las tarjetas?» para el jugador elegido, con el reparto de la liga como trazo punteado.
+- **Fuentes**: goles, asistencias y minutos de `jugadores_partido` (homologada con `equivalencia_equipos.csv`); tarjetas y minuto de `eventos_partido`. Si hay planillas que no cruzan con un partido jugado, la página lo avisa con su cantidad.
+- Cálculos en `app/jugadores_stats.py`.
+
+## Posiciones: qué muestra
+
+- Temporada, «Hasta la jornada» y cuántos primeros resaltar (por defecto 6).
+- Pos, equipo con escudo, PJ, G, E, P, GF, GC, DG y Pts. Orden: puntos, diferencia de gol, goles a favor.
+- Los partidos ADJ **sí cuentan** (suman puntos en la tabla oficial). No hay descuentos de puntos por sanciones: comparar con la tabla oficial antes de publicar.
+- Cálculos en `app/posiciones.py`. En **Equipos**, el control «Equipos: 6 primeros» usa esta misma tabla.
 
 ## Cómo correrla localmente
 
