@@ -2,6 +2,9 @@
 pandas
 pyarrow            # armar_base_chile.py lee games.parquet
 supabase
+# supabase>=2.34 trae realtime (pide websockets<16), pero los scripts no usan realtime;
+# seleniumbase necesita websockets>=17.3. Se fija la versión nueva (pip avisa del conflicto, es esperable).
+websockets>=17.3
 # Descarga desde FBref
 soccerdata
 beautifulsoup4
