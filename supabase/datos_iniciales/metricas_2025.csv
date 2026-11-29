@@ -1,0 +1,15 @@
+,Dixon-Coles,DC + nivel reciente,Baseline
+MAE goles totales,1.2682,1.2646,1.2989
+Log-loss goles totales,1.8162,1.8158,1.8362
+Log-loss marcador exacto,2.8693,2.8692,2.9102
+Log-loss 1X2,1.0015,1.0000,1.0397
+Brier 1X2,0.5980,0.5969,0.6252
+RPS 1X2,0.2176,0.2171,0.2291
+Acierto 1X2 (favorito),0.5083,0.4958,0.5083
+Log-loss over 2.5,0.6865,0.6860,0.6967
+Brier over 2.5,0.2465,0.2463,0.2518
+Acierto over 2.5,0.5417,0.5375,0.4792
+Log-loss ambos marcan,0.7018,0.7032,0.6941
+Brier ambos marcan,0.2540,0.2548,0.2505
+Acierto ambos marcan,0.5167,0.5000,0.5208
+Acierto marcador exacto,0.1625,0.1667,0.1042

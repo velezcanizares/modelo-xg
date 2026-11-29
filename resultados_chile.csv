@@ -1,0 +1,1746 @@
+temporada,fecha,local,visita,goles_local,goles_visita,neutral,fin_partido,total_goles
+2020,2020-01-24,Everton,U. de Concepción,2,1,0,F,3
+2020,2020-01-25,Antofagasta,Coquimbo Unido,2,1,0,F,3
+2020,2020-01-25,O'Higgins,Unión La Calera,1,2,0,F,3
+2020,2020-01-26,Audax Italiano,Cobresal,4,1,0,F,5
+2020,2020-01-26,Huachipato,U. de Chile,2,1,0,F,3
+2020,2020-01-26,Santiago Wanderers,U. Católica,0,3,0,F,3
+2020,2020-01-27,Unión Española,Deportes Iquique,3,2,0,F,5
+2020,2020-01-28,Curicó Unido,Deportes La Serena,1,0,0,F,1
+2020,2020-01-29,Colo-Colo,Palestino,3,0,0,F,3
+2020,2020-02-01,Palestino,Huachipato,1,0,0,F,1
+2020,2020-02-01,U. de Chile,Curicó Unido,5,1,0,F,6
+2020,2020-02-01,U. de Concepción,Santiago Wanderers,0,2,0,F,2
+2020,2020-02-01,Unión La Calera,Unión Española,1,0,0,F,1
+2020,2020-02-02,Cobresal,Colo-Colo,2,1,0,F,3
+2020,2020-02-02,U. Católica,O'Higgins,3,2,0,F,5
+2020,2020-02-03,Deportes Iquique,Everton,2,2,0,F,4
+2020,2020-02-03,Deportes La Serena,Antofagasta,0,1,0,F,1
+2020,2020-02-08,Deportes La Serena,Cobresal,1,2,0,F,3
+2020,2020-02-08,Huachipato,U. de Concepción,1,1,0,F,2
+2020,2020-02-08,U. de Chile,Unión La Calera,3,0,0,F,3
+2020,2020-02-09,Antofagasta,U. Católica,2,3,0,F,5
+2020,2020-02-09,Audax Italiano,Colo-Colo,2,1,0,F,3
+2020,2020-02-09,Curicó Unido,Deportes Iquique,1,0,0,F,1
+2020,2020-02-10,O'Higgins,Santiago Wanderers,2,1,0,F,3
+2020,2020-02-10,Unión Española,Palestino,1,1,0,F,2
+2020,2020-02-11,Everton,Coquimbo Unido,1,0,0,F,1
+2020,2020-02-14,Unión La Calera,Deportes La Serena,2,1,0,F,3
+2020,2020-02-15,Palestino,O'Higgins,0,0,0,F,0
+2020,2020-02-15,Santiago Wanderers,U. de Chile,1,2,0,F,3
+2020,2020-02-16,Cobresal,Everton,1,1,0,F,2
+2020,2020-02-16,Colo-Colo,U. Católica,0,2,0,F,2
+2020,2020-02-16,Deportes Iquique,Antofagasta,0,4,0,F,4
+2020,2020-02-17,U. de Concepción,Curicó Unido,1,2,0,F,3
+2020,2020-02-17,Unión Española,Audax Italiano,1,2,0,F,3
+2020,2020-02-21,Antofagasta,U. de Concepción,1,1,0,F,2
+2020,2020-02-21,U. Católica,Deportes Iquique,3,1,0,F,4
+2020,2020-02-22,Huachipato,Cobresal,1,0,0,F,1
+2020,2020-02-23,Deportes La Serena,Santiago Wanderers,3,0,0,F,3
+2020,2020-02-23,Everton,Unión La Calera,0,1,0,F,1
+2020,2020-02-23,U. de Chile,Coquimbo Unido,1,1,0,F,2
+2020,2020-02-24,Audax Italiano,Palestino,0,1,0,F,1
+2020,2020-02-24,Curicó Unido,Colo-Colo,1,0,0,F,1
+2020,2020-02-25,O'Higgins,Unión Española,1,3,0,F,4
+2020,2020-02-28,Unión La Calera,U. Católica,1,1,0,F,2
+2020,2020-02-29,Cobresal,Deportes Iquique,1,1,0,F,2
+2020,2020-02-29,Colo-Colo,U. de Concepción,2,2,0,F,4
+2020,2020-03-01,Coquimbo Unido,Deportes La Serena,2,1,0,F,3
+2020,2020-03-01,O'Higgins,U. de Chile,2,3,0,F,5
+2020,2020-03-01,Unión Española,Everton,2,0,0,F,2
+2020,2020-03-02,Palestino,Antofagasta,2,2,0,F,4
+2020,2020-03-03,Curicó Unido,Huachipato,1,0,0,F,1
+2020,2020-03-03,Santiago Wanderers,Audax Italiano,3,3,0,F,6
+2020,2020-03-05,U. de Chile,Everton,0,0,0,F,0
+2020,2020-03-06,U. de Concepción,Cobresal,2,2,0,F,4
+2020,2020-03-07,Antofagasta,Curicó Unido,0,0,0,F,0
+2020,2020-03-07,Deportes La Serena,Colo-Colo,1,2,0,F,3
+2020,2020-03-08,Deportes Iquique,O'Higgins,1,0,0,F,1
+2020,2020-03-09,Unión La Calera,Coquimbo Unido,2,0,0,F,2
+2020,2020-03-10,Santiago Wanderers,Palestino,1,2,0,F,3
+2020,2020-03-11,Huachipato,Audax Italiano,2,1,0,F,3
+2020,2020-03-14,Cobresal,U. Católica,0,1,0,F,1
+2020,2020-03-15,Coquimbo Unido,Deportes Iquique,0,3,0,F,3
+2020,2020-03-15,Everton,Deportes La Serena,0,0,0,F,0
+2020,2020-03-15,Unión Española,Huachipato,4,4,0,F,8
+2020,2020-03-16,Audax Italiano,U. de Concepción,1,1,0,F,2
+2020,2020-08-29,Colo-Colo,Santiago Wanderers,2,3,0,F,5
+2020,2020-08-29,Coquimbo Unido,Huachipato,1,2,0,F,3
+2020,2020-08-30,O'Higgins,Antofagasta,0,1,0,F,1
+2020,2020-08-30,Palestino,U. de Chile,2,2,0,F,4
+2020,2020-08-30,U. Católica,Unión Española,0,1,0,F,1
+2020,2020-08-31,Curicó Unido,Unión La Calera,0,2,0,F,2
+2020,2020-09-01,Coquimbo Unido,Audax Italiano,0,0,0,F,0
+2020,2020-09-03,Palestino,Everton,1,0,0,F,1
+2020,2020-09-03,U. de Concepción,Unión Española,2,3,0,F,5
+2020,2020-09-04,Unión La Calera,Cobresal,2,2,0,F,4
+2020,2020-09-05,Deportes Iquique,Huachipato,1,0,0,F,1
+2020,2020-09-05,Deportes La Serena,O'Higgins,1,1,0,F,2
+2020,2020-09-05,U. Católica,Coquimbo Unido,4,1,0,F,5
+2020,2020-09-06,Antofagasta,Audax Italiano,2,2,0,F,4
+2020,2020-09-06,Santiago Wanderers,Curicó Unido,2,0,0,F,2
+2020,2020-09-06,U. de Chile,Colo-Colo,1,1,0,F,2
+2020,2020-09-08,U. de Concepción,Unión La Calera,2,1,0,F,3
+2020,2020-09-08,Unión Española,Santiago Wanderers,2,1,0,F,3
+2020,2020-09-09,Cobresal,Curicó Unido,4,0,0,F,4
+2020,2020-09-09,Colo-Colo,O'Higgins,0,1,0,F,1
+2020,2020-09-09,Coquimbo Unido,Palestino,1,0,0,F,1
+2020,2020-09-09,Huachipato,U. Católica,1,3,0,F,4
+2020,2020-09-10,Audax Italiano,Deportes La Serena,2,1,0,F,3
+2020,2020-09-10,Deportes Iquique,U. de Chile,0,2,0,F,2
+2020,2020-09-10,Everton,Antofagasta,0,0,0,F,0
+2020,2020-09-12,Unión La Calera,Colo-Colo,0,0,0,F,0
+2020,2020-09-13,O'Higgins,Everton,1,2,0,F,3
+2020,2020-09-13,Santiago Wanderers,Huachipato,3,2,0,F,5
+2020,2020-09-13,U. Católica,Audax Italiano,3,0,0,F,3
+2020,2020-09-14,U. de Chile,Cobresal,2,1,0,F,3
+2020,2020-09-15,Curicó Unido,Coquimbo Unido,2,1,0,F,3
+2020,2020-09-15,Deportes La Serena,U. de Concepción,0,1,0,F,1
+2020,2020-09-16,Palestino,Deportes Iquique,2,0,0,F,2
+2020,2020-09-17,Antofagasta,Unión Española,2,0,0,F,2
+2020,2020-09-24,Cobresal,Palestino,2,1,0,F,3
+2020,2020-09-24,Deportes Iquique,Unión La Calera,0,3,0,F,3
+2020,2020-09-24,U. de Concepción,O'Higgins,1,4,0,F,5
+2020,2020-09-25,Coquimbo Unido,Santiago Wanderers,2,1,0,F,3
+2020,2020-09-25,Huachipato,Deportes La Serena,1,1,0,F,2
+2020,2020-09-26,Audax Italiano,Curicó Unido,0,0,0,F,0
+2020,2020-09-26,Everton,U. Católica,2,2,0,F,4
+2020,2020-09-27,Unión Española,U. de Chile,3,1,0,F,4
+2020,2020-10-01,Palestino,U. de Concepción,0,1,0,F,1
+2020,2020-10-02,O'Higgins,Coquimbo Unido,1,4,0,F,5
+2020,2020-10-02,Santiago Wanderers,Deportes Iquique,3,1,0,F,4
+2020,2020-10-03,Antofagasta,Cobresal,2,1,0,F,3
+2020,2020-10-03,Colo-Colo,Huachipato,0,1,0,F,1
+2020,2020-10-03,Curicó Unido,Everton,1,3,0,F,4
+2020,2020-10-03,Deportes La Serena,Unión Española,0,2,0,F,2
+2020,2020-10-04,U. Católica,U. de Chile,3,0,0,F,3
+2020,2020-10-04,Unión La Calera,Audax Italiano,3,2,0,F,5
+2020,2020-10-08,O'Higgins,Cobresal,0,2,0,F,2
+2020,2020-10-09,Coquimbo Unido,Colo-Colo,2,2,0,F,4
+2020,2020-10-09,Unión Española,Curicó Unido,2,1,0,F,3
+2020,2020-10-10,Deportes Iquique,Audax Italiano,2,1,0,F,3
+2020,2020-10-10,Everton,Santiago Wanderers,2,2,0,F,4
+2020,2020-10-10,Huachipato,Antofagasta,0,0,0,F,0
+2020,2020-10-10,U. Católica,U. de Concepción,1,1,0,F,2
+2020,2020-10-11,U. de Chile,Deportes La Serena,3,0,0,F,3
+2020,2020-10-11,Unión La Calera,Palestino,1,0,0,F,1
+2020,2020-10-14,Cobresal,Coquimbo Unido,0,1,0,F,1
+2020,2020-10-14,Colo-Colo,Unión Española,3,5,0,F,8
+2020,2020-10-14,Deportes La Serena,Palestino,4,2,0,F,6
+2020,2020-10-14,Huachipato,Everton,1,0,0,F,1
+2020,2020-10-15,Antofagasta,U. de Chile,1,0,0,F,1
+2020,2020-10-15,Audax Italiano,O'Higgins,2,1,0,F,3
+2020,2020-10-15,Santiago Wanderers,Unión La Calera,0,3,0,F,3
+2020,2020-10-15,U. de Concepción,Deportes Iquique,1,1,0,F,2
+2020,2020-10-20,Deportes Iquique,Deportes La Serena,2,0,0,F,2
+2020,2020-10-20,O'Higgins,Curicó Unido,2,2,0,F,4
+2020,2020-10-20,Unión La Calera,Huachipato,3,0,0,F,3
+2020,2020-10-21,Coquimbo Unido,U. de Concepción,0,2,0,F,2
+2020,2020-10-21,Santiago Wanderers,Antofagasta,2,1,0,F,3
+2020,2020-10-21,U. de Chile,Audax Italiano,2,2,0,F,4
+2020,2020-10-21,Unión Española,Cobresal,1,0,0,F,1
+2020,2020-10-28,Everton,Colo-Colo,1,1,0,F,2
+2020,2020-10-29,Cobresal,Santiago Wanderers,1,0,0,F,1
+2020,2020-10-29,U. de Concepción,U. de Chile,1,0,0,F,1
+2020,2020-10-30,Antofagasta,Unión La Calera,3,1,0,F,4
+2020,2020-10-31,Audax Italiano,Everton,1,2,0,F,3
+2020,2020-10-31,Colo-Colo,Deportes Iquique,0,2,0,F,2
+2020,2020-10-31,Curicó Unido,Palestino,1,0,0,F,1
+2020,2020-10-31,Huachipato,O'Higgins,2,0,0,F,2
+2020,2020-11-01,Coquimbo Unido,Unión Española,1,1,0,F,2
+2020,2020-11-01,U. Católica,Deportes La Serena,3,0,0,F,3
+2020,2020-11-08,Palestino,U. Católica,1,4,0,F,5
+2020,2020-11-10,Colo-Colo,Antofagasta,1,0,0,F,1
+2020,2020-11-11,Curicó Unido,U. Católica,3,2,0,F,5
+2020,2020-11-13,Everton,O'Higgins,0,1,0,F,1
+2020,2020-11-14,Deportes Iquique,Curicó Unido,1,2,0,F,3
+2020,2020-11-14,Palestino,Colo-Colo,3,1,0,F,4
+2020,2020-11-14,Unión Española,Unión La Calera,3,2,0,F,5
+2020,2020-11-15,Audax Italiano,Coquimbo Unido,2,0,0,F,2
+2020,2020-11-15,Deportes La Serena,Huachipato,1,0,0,F,1
+2020,2020-11-15,U. de Chile,Santiago Wanderers,3,0,0,F,3
+2020,2020-11-15,U. de Concepción,Antofagasta,2,0,0,F,2
+2020,2020-11-16,U. Católica,Cobresal,2,1,0,F,3
+2020,2020-11-17,O'Higgins,Palestino,1,0,0,F,1
+2020,2020-11-18,Cobresal,Deportes La Serena,1,2,0,F,3
+2020,2020-11-18,Curicó Unido,U. de Concepción,2,2,0,F,4
+2020,2020-11-18,Unión La Calera,U. de Chile,1,0,0,F,1
+2020,2020-11-19,Antofagasta,Everton,1,1,0,F,2
+2020,2020-11-19,Colo-Colo,Audax Italiano,1,0,0,F,1
+2020,2020-11-19,Coquimbo Unido,U. Católica,2,1,0,F,3
+2020,2020-11-19,Huachipato,Deportes Iquique,1,1,0,F,2
+2020,2020-11-20,Santiago Wanderers,Unión Española,1,0,0,F,1
+2020,2020-11-21,Coquimbo Unido,Unión La Calera,1,2,0,F,3
+2020,2020-11-22,Everton,U. de Chile,1,1,0,F,2
+2020,2020-11-22,Palestino,Deportes La Serena,1,3,0,F,4
+2020,2020-11-23,Deportes Iquique,Cobresal,0,0,0,F,0
+2020,2020-11-23,U. Católica,Antofagasta,5,3,0,F,8
+2020,2020-11-23,U. de Concepción,Huachipato,0,1,0,F,1
+2020,2020-11-24,Unión Española,O'Higgins,0,2,0,F,2
+2020,2020-11-25,Audax Italiano,Santiago Wanderers,1,1,0,F,2
+2020,2020-11-25,Colo-Colo,Curicó Unido,0,2,0,F,2
+2020,2020-12-02,Antofagasta,Palestino,1,1,0,F,2
+2020,2020-12-03,Curicó Unido,Audax Italiano,4,1,0,F,5
+2020,2020-12-04,Cobresal,O'Higgins,1,1,0,F,2
+2020,2020-12-04,Deportes La Serena,Deportes Iquique,1,0,0,F,1
+2020,2020-12-04,Unión Española,U. de Concepción,1,1,0,F,2
+2020,2020-12-05,Huachipato,Colo-Colo,2,2,0,F,4
+2020,2020-12-06,Santiago Wanderers,Coquimbo Unido,1,1,0,F,2
+2020,2020-12-06,Unión La Calera,Everton,6,2,0,F,8
+2020,2020-12-08,Cobresal,U. de Concepción,3,1,0,F,4
+2020,2020-12-08,Colo-Colo,Deportes La Serena,0,2,0,F,2
+2020,2020-12-08,Deportes Iquique,Unión Española,1,1,0,F,2
+2020,2020-12-09,Audax Italiano,U. de Chile,1,3,0,F,4
+2020,2020-12-09,O'Higgins,Huachipato,2,1,0,F,3
+2020,2020-12-09,Palestino,Unión La Calera,3,1,0,F,4
+2020,2020-12-11,Everton,Curicó Unido,3,1,0,F,4
+2020,2020-12-12,Unión Española,Colo-Colo,1,2,0,F,3
+2020,2020-12-13,Deportes La Serena,Coquimbo Unido,1,0,0,F,1
+2020,2020-12-13,Santiago Wanderers,Everton,2,1,0,F,3
+2020,2020-12-13,U. de Concepción,Audax Italiano,3,1,0,F,4
+2020,2020-12-14,Antofagasta,Huachipato,2,1,0,F,3
+2020,2020-12-14,Curicó Unido,Cobresal,0,1,0,F,1
+2020,2020-12-16,Deportes Iquique,U. de Concepción,4,0,0,F,4
+2020,2020-12-16,Palestino,Santiago Wanderers,3,1,0,F,4
+2020,2020-12-17,Audax Italiano,Antofagasta,3,0,0,F,3
+2020,2020-12-17,Deportes La Serena,U. de Chile,0,0,0,F,0
+2020,2020-12-17,Everton,Unión Española,1,2,0,F,3
+2020,2020-12-17,Huachipato,Curicó Unido,1,0,0,F,1
+2020,2020-12-19,U. Católica,Colo-Colo,0,0,0,F,0
+2020,2020-12-20,Antofagasta,Santiago Wanderers,1,1,0,F,2
+2020,2020-12-20,Palestino,Audax Italiano,1,0,0,F,1
+2020,2020-12-20,U. de Chile,Huachipato,2,2,0,F,4
+2020,2020-12-21,Coquimbo Unido,O'Higgins,0,3,0,F,3
+2020,2020-12-21,U. de Concepción,Deportes La Serena,0,2,0,F,2
+2020,2020-12-22,Everton,Cobresal,3,0,0,F,3
+2020,2020-12-23,Coquimbo Unido,Antofagasta,0,1,0,F,1
+2020,2020-12-23,U. de Chile,U. Católica,0,0,0,F,0
+2020,2020-12-27,Audax Italiano,U. Católica,2,2,0,F,4
+2020,2020-12-27,Huachipato,Coquimbo Unido,0,1,0,F,1
+2020,2020-12-27,Santiago Wanderers,O'Higgins,1,0,0,F,1
+2020,2020-12-27,Unión Española,Antofagasta,1,1,0,F,2
+2020,2020-12-28,Cobresal,U. de Chile,2,0,0,F,2
+2020,2020-12-28,Deportes Iquique,Palestino,0,2,0,F,2
+2020,2020-12-28,U. de Concepción,Everton,0,0,0,F,0
+2020,2020-12-30,Unión La Calera,O'Higgins,0,1,0,F,1
+2020,2020-12-31,U. Católica,Santiago Wanderers,1,1,0,F,2
+2020,2021-01-02,Everton,Deportes Iquique,1,0,0,F,1
+2020,2021-01-02,O'Higgins,Deportes La Serena,1,1,0,F,2
+2020,2021-01-02,Unión La Calera,Santiago Wanderers,3,0,0,F,3
+2020,2021-01-03,Antofagasta,Colo-Colo,0,1,0,F,1
+2020,2021-01-03,U. de Chile,U. de Concepción,2,0,0,F,2
+2020,2021-01-04,Palestino,Curicó Unido,4,2,0,F,6
+2020,2021-01-04,U. Católica,Huachipato,3,0,0,F,3
+2020,2021-01-05,Audax Italiano,Unión Española,2,2,0,F,4
+2020,2021-01-06,Deportes La Serena,Everton,1,1,0,F,2
+2020,2021-01-06,Santiago Wanderers,Colo-Colo,3,0,0,F,3
+2020,2021-01-06,U. de Chile,O'Higgins,0,1,0,F,1
+2020,2021-01-07,Curicó Unido,Antofagasta,2,0,0,F,2
+2020,2021-01-07,Huachipato,Unión La Calera,4,3,0,F,7
+2020,2021-01-07,U. de Concepción,Palestino,1,1,0,F,2
+2020,2021-01-08,Cobresal,Audax Italiano,1,2,0,F,3
+2020,2021-01-08,Deportes Iquique,U. Católica,0,1,0,F,1
+2020,2021-01-10,Colo-Colo,Everton,1,0,0,F,1
+2020,2021-01-10,U. Católica,Curicó Unido,1,1,0,F,2
+2020,2021-01-11,Antofagasta,Deportes La Serena,2,2,0,F,4
+2020,2021-01-11,Palestino,Unión Española,2,2,0,F,4
+2020,2021-01-11,Santiago Wanderers,Cobresal,1,0,0,F,1
+2020,2021-01-11,Unión La Calera,U. de Concepción,1,2,0,F,3
+2020,2021-01-12,Audax Italiano,Huachipato,2,0,0,F,2
+2020,2021-01-12,O'Higgins,Deportes Iquique,2,2,0,F,4
+2020,2021-01-13,U. de Concepción,Colo-Colo,1,1,0,F,2
+2020,2021-01-14,Everton,Audax Italiano,2,1,0,F,3
+2020,2021-01-14,U. de Chile,Palestino,1,1,0,F,2
+2020,2021-01-15,Cobresal,Antofagasta,3,1,0,F,4
+2020,2021-01-15,Curicó Unido,O'Higgins,1,3,0,F,4
+2020,2021-01-15,Deportes La Serena,Unión La Calera,0,3,0,F,3
+2020,2021-01-15,Unión Española,U. Católica,1,1,0,F,2
+2020,2021-01-16,Huachipato,Santiago Wanderers,4,0,0,F,4
+2020,2021-01-17,Colo-Colo,U. de Chile,0,0,0,F,0
+2020,2021-01-18,Audax Italiano,Unión La Calera,1,3,0,F,4
+2020,2021-01-18,Palestino,Cobresal,3,2,0,F,5
+2020,2021-01-18,Santiago Wanderers,Deportes La Serena,0,0,0,F,0
+2020,2021-01-19,Antofagasta,Deportes Iquique,3,1,0,F,4
+2020,2021-01-19,Huachipato,Unión Española,4,1,0,F,5
+2020,2021-01-19,U. Católica,Everton,1,1,0,F,2
+2020,2021-01-20,O'Higgins,U. de Concepción,0,0,0,F,0
+2020,2021-01-21,Coquimbo Unido,Curicó Unido,0,0,0,F,0
+2020,2021-01-23,Colo-Colo,Coquimbo Unido,2,1,0,F,3
+2020,2021-01-24,Cobresal,Unión La Calera,1,1,0,F,2
+2020,2021-01-24,Deportes La Serena,Curicó Unido,2,0,0,F,2
+2020,2021-01-24,U. de Chile,Deportes Iquique,2,2,0,F,4
+2020,2021-01-26,U. Católica,Palestino,2,3,0,F,5
+2020,2021-01-27,Unión Española,Coquimbo Unido,0,1,0,F,1
+2020,2021-01-29,Coquimbo Unido,U. de Chile,0,1,0,F,1
+2020,2021-01-29,Unión La Calera,Deportes Iquique,1,2,0,F,3
+2020,2021-01-30,O'Higgins,U. Católica,2,0,0,F,2
+2020,2021-01-31,Colo-Colo,Unión La Calera,2,1,0,F,3
+2020,2021-02-01,Curicó Unido,Unión Española,2,4,0,F,6
+2020,2021-02-02,Deportes Iquique,Coquimbo Unido,2,2,0,F,4
+2020,2021-02-05,Coquimbo Unido,Cobresal,0,1,0,F,1
+2020,2021-02-05,Deportes La Serena,U. Católica,1,2,0,F,3
+2020,2021-02-05,Unión La Calera,Antofagasta,1,1,0,F,2
+2020,2021-02-06,Curicó Unido,Santiago Wanderers,1,3,0,F,4
+2020,2021-02-06,Everton,Palestino,1,3,0,F,4
+2020,2021-02-06,O'Higgins,Audax Italiano,0,0,0,F,0
+2020,2021-02-06,U. de Chile,Unión Española,3,0,0,F,3
+2020,2021-02-07,Deportes Iquique,Colo-Colo,0,0,0,F,0
+2020,2021-02-07,U. de Concepción,Coquimbo Unido,2,1,0,F,3
+2020,2021-02-08,Cobresal,Huachipato,2,1,0,F,3
+2020,2021-02-10,Antofagasta,O'Higgins,1,0,0,F,1
+2020,2021-02-10,Curicó Unido,U. de Chile,0,0,0,F,0
+2020,2021-02-10,Unión Española,Deportes La Serena,1,1,0,F,2
+2020,2021-02-11,Audax Italiano,Deportes Iquique,1,1,0,F,2
+2020,2021-02-11,Colo-Colo,Cobresal,0,0,0,F,0
+2020,2021-02-11,Coquimbo Unido,Everton,3,0,0,F,3
+2020,2021-02-11,Santiago Wanderers,U. de Concepción,1,1,0,F,2
+2020,2021-02-11,U. Católica,Unión La Calera,0,0,0,F,0
+2020,2021-02-12,Huachipato,Palestino,1,0,0,F,1
+2020,2021-02-13,U. de Chile,Antofagasta,3,1,0,F,4
+2020,2021-02-13,Unión La Calera,Curicó Unido,2,3,0,F,5
+2020,2021-02-14,Deportes Iquique,Santiago Wanderers,2,0,0,F,2
+2020,2021-02-14,Deportes La Serena,Audax Italiano,0,2,0,F,2
+2020,2021-02-14,Everton,Huachipato,1,0,0,F,1
+2020,2021-02-14,O'Higgins,Colo-Colo,1,1,0,F,2
+2020,2021-02-14,Palestino,Coquimbo Unido,2,2,0,F,4
+2020,2021-02-14,U. de Concepción,U. Católica,1,2,0,F,3
+2020,2021-02-15,Cobresal,Unión Española,4,1,0,F,5
+2020,2021-02-17,Colo-Colo,U. de Concepción,1,0,1,F,1
+2021,2021-03-27,Colo-Colo,Unión La Calera,0,0,0,F,0
+2021,2021-03-27,Curicó Unido,Deportes Melipilla,2,0,0,F,2
+2021,2021-03-27,Everton,O'Higgins,1,1,0,F,2
+2021,2021-03-28,Huachipato,Cobresal,0,0,0,F,0
+2021,2021-03-28,Palestino,Antofagasta,2,4,0,F,6
+2021,2021-03-28,Unión Española,Santiago Wanderers,3,1,0,F,4
+2021,2021-03-29,Ñublense,U. Católica,0,1,0,F,1
+2021,2021-03-31,Audax Italiano,Deportes La Serena,2,1,0,F,3
+2021,2021-04-02,Antofagasta,Everton,1,2,0,F,3
+2021,2021-04-03,Deportes Melipilla,Ñublense,1,1,0,F,2
+2021,2021-04-03,U. de Chile,Huachipato,1,1,0,F,2
+2021,2021-04-03,Unión La Calera,Unión Española,1,0,0,F,1
+2021,2021-04-04,Cobresal,Colo-Colo,1,2,0,F,3
+2021,2021-04-04,Deportes La Serena,Curicó Unido,2,0,0,F,2
+2021,2021-04-05,O'Higgins,Audax Italiano,0,0,0,F,0
+2021,2021-04-05,U. Católica,Palestino,2,1,0,F,3
+2021,2021-04-10,Unión Española,Deportes Melipilla,0,2,0,F,2
+2021,2021-04-11,Audax Italiano,U. Católica,1,0,0,F,1
+2021,2021-04-11,Deportes La Serena,U. de Chile,0,0,0,F,0
+2021,2021-04-11,Santiago Wanderers,Unión La Calera,1,2,0,F,3
+2021,2021-04-12,Colo-Colo,O'Higgins,1,2,0,F,3
+2021,2021-04-12,Curicó Unido,Antofagasta,1,1,0,F,2
+2021,2021-04-12,Palestino,Everton,1,1,0,F,2
+2021,2021-04-12,Ñublense,Cobresal,3,1,0,F,4
+2021,2021-04-16,Deportes Melipilla,Palestino,0,1,0,F,1
+2021,2021-04-17,Huachipato,Ñublense,5,3,0,F,8
+2021,2021-04-17,U. Católica,Curicó Unido,2,1,0,F,3
+2021,2021-04-18,Cobresal,Santiago Wanderers,2,1,0,F,3
+2021,2021-04-18,Everton,Colo-Colo,0,2,0,F,2
+2021,2021-04-18,O'Higgins,Deportes La Serena,0,0,0,F,0
+2021,2021-04-18,Unión La Calera,Audax Italiano,1,1,0,F,2
+2021,2021-04-20,U. de Chile,Unión Española,2,1,0,F,3
+2021,2021-04-24,Antofagasta,Cobresal,2,1,0,F,3
+2021,2021-04-24,Curicó Unido,Everton,1,1,0,F,2
+2021,2021-04-24,Deportes La Serena,Unión Española,0,0,0,F,0
+2021,2021-04-25,Colo-Colo,U. de Chile,1,0,0,F,1
+2021,2021-04-25,O'Higgins,Unión La Calera,1,0,0,F,1
+2021,2021-04-25,Santiago Wanderers,Ñublense,1,2,0,F,3
+2021,2021-04-27,Audax Italiano,Deportes Melipilla,1,0,0,F,1
+2021,2021-05-01,Everton,Deportes La Serena,0,4,0,F,4
+2021,2021-05-01,Unión Española,Audax Italiano,1,1,0,F,2
+2021,2021-05-01,Unión La Calera,Antofagasta,2,1,0,F,3
+2021,2021-05-02,Cobresal,Curicó Unido,2,0,0,F,2
+2021,2021-05-02,Huachipato,O'Higgins,0,1,0,F,1
+2021,2021-05-02,Ñublense,Colo-Colo,5,1,0,F,6
+2021,2021-05-03,Deportes Melipilla,U. Católica,2,0,0,F,2
+2021,2021-05-04,U. de Chile,Santiago Wanderers,1,0,0,F,1
+2021,2021-05-08,Deportes La Serena,Ñublense,1,0,0,F,1
+2021,2021-05-08,O'Higgins,Unión Española,1,4,0,F,5
+2021,2021-05-08,U. Católica,Unión La Calera,3,0,0,F,3
+2021,2021-05-09,Antofagasta,U. de Chile,1,2,0,F,3
+2021,2021-05-09,Colo-Colo,Palestino,1,2,0,F,3
+2021,2021-05-09,Curicó Unido,Huachipato,2,2,0,F,4
+2021,2021-05-09,Santiago Wanderers,Deportes Melipilla,0,3,0,F,3
+2021,2021-05-10,Audax Italiano,Cobresal,0,0,0,F,0
+2021,2021-05-22,Cobresal,Deportes La Serena,2,0,0,F,2
+2021,2021-05-22,Ñublense,Curicó Unido,2,0,0,F,2
+2021,2021-05-23,Deportes Melipilla,Antofagasta,1,1,0,F,2
+2021,2021-05-23,Huachipato,Colo-Colo,0,2,0,F,2
+2021,2021-05-23,Santiago Wanderers,O'Higgins,0,0,0,F,0
+2021,2021-05-23,Unión Española,U. Católica,3,2,0,F,5
+2021,2021-05-24,U. de Chile,Everton,0,1,0,F,1
+2021,2021-05-29,Curicó Unido,Unión Española,1,2,0,F,3
+2021,2021-05-29,Deportes La Serena,Deportes Melipilla,5,1,0,F,6
+2021,2021-05-29,O'Higgins,Palestino,1,0,0,F,1
+2021,2021-05-30,Everton,Santiago Wanderers,1,0,0,F,1
+2021,2021-05-31,Antofagasta,Huachipato,1,0,0,F,1
+2021,2021-05-31,U. Católica,Cobresal,2,1,0,F,3
+2021,2021-06-01,Audax Italiano,U. de Chile,2,1,0,F,3
+2021,2021-06-01,Unión La Calera,Ñublense,1,0,0,F,1
+2021,2021-06-05,Cobresal,Unión La Calera,0,1,0,F,1
+2021,2021-06-05,Palestino,U. de Chile,0,0,0,F,0
+2021,2021-06-05,Santiago Wanderers,U. Católica,0,1,0,F,1
+2021,2021-06-06,Huachipato,Everton,0,0,0,F,0
+2021,2021-06-06,Unión Española,Antofagasta,1,1,0,F,2
+2021,2021-06-07,Colo-Colo,Deportes La Serena,2,0,0,F,2
+2021,2021-06-07,Deportes Melipilla,O'Higgins,3,1,0,F,4
+2021,2021-06-08,Ñublense,Audax Italiano,1,0,0,F,1
+2021,2021-06-15,Palestino,Audax Italiano,0,2,0,F,2
+2021,2021-07-15,Palestino,Huachipato,2,0,0,F,2
+2021,2021-07-16,Antofagasta,Santiago Wanderers,1,0,0,F,1
+2021,2021-07-16,O'Higgins,Cobresal,1,1,0,F,2
+2021,2021-07-17,U. Católica,Colo-Colo,0,0,0,F,0
+2021,2021-07-17,Unión La Calera,Curicó Unido,1,0,0,F,1
+2021,2021-07-20,Audax Italiano,Huachipato,3,3,0,F,6
+2021,2021-07-20,Deportes La Serena,Palestino,4,3,0,F,7
+2021,2021-07-20,Everton,Ñublense,0,0,0,F,0
+2021,2021-07-21,U. de Chile,Deportes Melipilla,2,0,0,F,2
+2021,2021-07-24,Deportes Melipilla,Unión La Calera,3,3,0,F,6
+2021,2021-07-24,Everton,Unión Española,2,0,0,F,2
+2021,2021-07-24,Ñublense,Antofagasta,0,0,0,F,0
+2021,2021-07-25,Colo-Colo,Audax Italiano,1,1,0,F,2
+2021,2021-07-25,Curicó Unido,U. de Chile,1,2,0,F,3
+2021,2021-07-25,Huachipato,Deportes La Serena,0,0,0,F,0
+2021,2021-07-25,Palestino,Santiago Wanderers,2,0,0,F,2
+2021,2021-07-26,U. Católica,O'Higgins,3,0,0,F,3
+2021,2021-07-28,Audax Italiano,Everton,0,2,0,F,2
+2021,2021-07-28,Cobresal,Deportes Melipilla,1,1,0,F,2
+2021,2021-07-28,Unión Española,Huachipato,3,1,0,F,4
+2021,2021-07-29,Antofagasta,U. Católica,3,2,0,F,5
+2021,2021-07-29,O'Higgins,Curicó Unido,2,2,0,F,4
+2021,2021-07-29,Santiago Wanderers,Colo-Colo,0,4,0,F,4
+2021,2021-07-29,Unión La Calera,Palestino,2,1,0,F,3
+2021,2021-07-30,U. de Chile,Ñublense,1,1,0,F,2
+2021,2021-08-01,Huachipato,Unión La Calera,0,0,0,F,0
+2021,2021-08-01,Palestino,Unión Española,3,2,0,F,5
+2021,2021-08-01,U. de Chile,U. Católica,2,1,0,F,3
+2021,2021-08-02,Deportes La Serena,Antofagasta,1,1,0,F,2
+2021,2021-08-02,Deportes Melipilla,Colo-Colo,2,4,0,F,6
+2021,2021-08-03,Curicó Unido,Santiago Wanderers,2,1,0,F,3
+2021,2021-08-03,Ñublense,O'Higgins,0,0,0,F,0
+2021,2021-08-04,Everton,Cobresal,3,0,0,F,3
+2021,2021-08-07,O'Higgins,U. de Chile,1,3,0,F,4
+2021,2021-08-07,Unión Española,Ñublense,3,2,0,F,5
+2021,2021-08-08,Antofagasta,Audax Italiano,0,1,0,F,1
+2021,2021-08-08,Colo-Colo,Curicó Unido,2,0,0,F,2
+2021,2021-08-08,Santiago Wanderers,Huachipato,1,4,0,F,5
+2021,2021-08-08,U. Católica,Deportes La Serena,4,3,0,F,7
+2021,2021-08-09,Cobresal,Palestino,3,1,0,F,4
+2021,2021-08-09,Unión La Calera,Everton,1,0,0,F,1
+2021,2021-08-14,Antofagasta,O'Higgins,2,1,0,F,3
+2021,2021-08-14,Audax Italiano,Santiago Wanderers,1,0,0,F,1
+2021,2021-08-14,Deportes La Serena,Unión La Calera,1,2,0,F,3
+2021,2021-08-14,Unión Española,Colo-Colo,0,1,0,F,1
+2021,2021-08-15,Everton,Deportes Melipilla,1,2,0,F,3
+2021,2021-08-15,Palestino,Curicó Unido,0,2,0,F,2
+2021,2021-08-15,U. de Chile,Cobresal,0,2,0,F,2
+2021,2021-08-16,Huachipato,U. Católica,2,1,0,F,3
+2021,2021-08-21,Colo-Colo,Antofagasta,2,0,0,F,2
+2021,2021-08-21,Santiago Wanderers,Deportes La Serena,2,2,0,F,4
+2021,2021-08-21,Ñublense,Palestino,2,2,0,F,4
+2021,2021-08-22,Cobresal,Unión Española,2,0,0,F,2
+2021,2021-08-22,Curicó Unido,Audax Italiano,2,2,0,F,4
+2021,2021-08-22,Deportes Melipilla,Huachipato,1,2,0,F,3
+2021,2021-08-22,Unión La Calera,U. de Chile,1,4,0,F,5
+2021,2021-08-23,U. Católica,Everton,2,0,0,F,2
+2021,2021-08-25,Antofagasta,Palestino,2,1,0,F,3
+2021,2021-08-25,Deportes Melipilla,Curicó Unido,1,1,0,F,2
+2021,2021-08-25,Unión La Calera,Colo-Colo,1,1,0,F,2
+2021,2021-08-26,Deportes La Serena,Audax Italiano,0,2,0,F,2
+2021,2021-08-26,Santiago Wanderers,Unión Española,1,2,0,F,3
+2021,2021-08-26,U. Católica,Ñublense,2,2,0,F,4
+2021,2021-08-27,O'Higgins,Everton,1,0,0,F,1
+2021,2021-08-28,Palestino,U. Católica,3,0,0,F,3
+2021,2021-08-29,Colo-Colo,Cobresal,0,1,0,F,1
+2021,2021-08-29,Everton,Antofagasta,1,1,0,F,2
+2021,2021-08-29,Huachipato,U. de Chile,1,1,0,F,2
+2021,2021-08-29,Ñublense,Deportes Melipilla,3,0,0,F,3
+2021,2021-08-30,Unión Española,Unión La Calera,2,1,0,F,3
+2021,2021-08-31,Audax Italiano,O'Higgins,1,0,0,F,1
+2021,2021-08-31,Curicó Unido,Deportes La Serena,2,0,0,F,2
+2021,2021-09-06,Cobresal,Ñublense,4,1,0,F,5
+2021,2021-09-07,Antofagasta,Curicó Unido,1,1,0,F,2
+2021,2021-09-07,Deportes Melipilla,Unión Española,0,3,0,F,3
+2021,2021-09-07,U. de Chile,Deportes La Serena,1,1,0,F,2
+2021,2021-09-08,O'Higgins,Colo-Colo,2,3,0,F,5
+2021,2021-09-08,U. Católica,Audax Italiano,3,1,0,F,4
+2021,2021-09-08,Unión La Calera,Santiago Wanderers,0,1,0,F,1
+2021,2021-09-09,Everton,Palestino,1,0,0,F,1
+2021,2021-09-12,Audax Italiano,Unión La Calera,2,3,0,F,5
+2021,2021-09-12,Santiago Wanderers,Cobresal,2,1,0,F,3
+2021,2021-09-13,Curicó Unido,U. Católica,2,4,0,F,6
+2021,2021-09-13,Ñublense,Huachipato,2,2,0,F,4
+2021,2021-09-14,Deportes La Serena,O'Higgins,2,0,0,F,2
+2021,2021-09-14,Unión Española,U. de Chile,2,3,0,F,5
+2021,2021-09-15,Colo-Colo,Everton,2,0,0,F,2
+2021,2021-09-15,Palestino,Deportes Melipilla,3,1,0,F,4
+2021,2021-09-17,Cobresal,Huachipato,1,1,0,F,2
+2021,2021-09-24,Huachipato,Palestino,1,1,0,F,2
+2021,2021-09-25,Cobresal,Antofagasta,2,0,0,F,2
+2021,2021-09-25,Deportes Melipilla,Audax Italiano,1,1,0,F,2
+2021,2021-09-25,Unión Española,Deportes La Serena,2,1,0,F,3
+2021,2021-09-25,Unión La Calera,O'Higgins,2,0,0,F,2
+2021,2021-09-26,Everton,Curicó Unido,0,0,0,F,0
+2021,2021-09-26,U. de Chile,Colo-Colo,1,3,0,F,4
+2021,2021-09-26,Ñublense,Santiago Wanderers,1,2,0,F,3
+2021,2021-09-28,Deportes La Serena,Everton,0,2,0,F,2
+2021,2021-09-29,Antofagasta,Unión La Calera,1,3,0,F,4
+2021,2021-09-29,O'Higgins,Huachipato,2,0,0,F,2
+2021,2021-09-29,Santiago Wanderers,U. de Chile,2,1,0,F,3
+2021,2021-09-30,Colo-Colo,Ñublense,0,1,0,F,1
+2021,2021-09-30,Curicó Unido,Cobresal,1,0,0,F,1
+2021,2021-09-30,U. Católica,Deportes Melipilla,4,0,0,F,4
+2021,2021-10-01,Audax Italiano,Unión Española,2,0,0,F,2
+2021,2021-10-03,Palestino,Colo-Colo,1,2,0,F,3
+2021,2021-10-03,U. de Chile,Antofagasta,2,2,0,F,4
+2021,2021-10-03,Unión La Calera,U. Católica,0,2,0,F,2
+2021,2021-10-04,Cobresal,Audax Italiano,1,2,0,F,3
+2021,2021-10-04,Deportes Melipilla,Santiago Wanderers,1,1,0,F,2
+2021,2021-10-04,Unión Española,O'Higgins,3,2,0,F,5
+2021,2021-10-05,Huachipato,Curicó Unido,1,4,0,F,5
+2021,2021-10-06,Ñublense,Deportes La Serena,0,1,0,F,1
+2021,2021-10-07,U. Católica,Unión Española,2,1,0,F,3
+2021,2021-10-09,Antofagasta,Deportes Melipilla,1,0,0,F,1
+2021,2021-10-09,Audax Italiano,Palestino,2,3,0,F,5
+2021,2021-10-09,Everton,U. de Chile,1,0,0,F,1
+2021,2021-10-10,Colo-Colo,Huachipato,2,0,0,F,2
+2021,2021-10-10,Deportes La Serena,Cobresal,2,1,0,F,3
+2021,2021-10-11,O'Higgins,Santiago Wanderers,1,0,0,F,1
+2021,2021-10-12,Curicó Unido,Ñublense,0,0,0,F,0
+2021,2021-10-15,Huachipato,Antofagasta,0,1,0,F,1
+2021,2021-10-15,Palestino,O'Higgins,2,2,0,F,4
+2021,2021-10-15,U. de Chile,Audax Italiano,0,1,0,F,1
+2021,2021-10-16,Cobresal,U. Católica,1,3,0,F,4
+2021,2021-10-16,Santiago Wanderers,Everton,2,1,0,F,3
+2021,2021-10-16,Unión Española,Curicó Unido,2,1,0,F,3
+2021,2021-10-16,Ñublense,Unión La Calera,0,2,0,F,2
+2021,2021-10-17,Deportes Melipilla,Deportes La Serena,1,1,0,F,2
+2021,2021-10-19,Audax Italiano,Ñublense,0,3,0,F,3
+2021,2021-10-20,Deportes La Serena,Colo-Colo,1,4,0,F,5
+2021,2021-10-20,O'Higgins,Deportes Melipilla,1,2,0,F,3
+2021,2021-10-20,U. Católica,Santiago Wanderers,3,2,0,F,5
+2021,2021-10-21,Antofagasta,Unión Española,1,2,0,F,3
+2021,2021-10-21,Everton,Huachipato,1,0,0,F,1
+2021,2021-10-21,U. de Chile,Palestino,0,1,0,F,1
+2021,2021-10-22,Unión La Calera,Cobresal,1,2,0,F,3
+2021,2021-10-23,Ñublense,Everton,1,1,0,F,2
+2021,2021-10-24,Colo-Colo,U. Católica,2,1,0,F,3
+2021,2021-10-24,Deportes Melipilla,U. de Chile,3,0,0,F,3
+2021,2021-10-25,Huachipato,Audax Italiano,0,0,0,F,0
+2021,2021-10-25,Palestino,Deportes La Serena,3,3,0,F,6
+2021,2021-10-25,Santiago Wanderers,Antofagasta,0,1,0,F,1
+2021,2021-10-26,Cobresal,O'Higgins,2,3,0,F,5
+2021,2021-10-26,Curicó Unido,Unión La Calera,1,1,0,F,2
+2021,2021-10-28,Audax Italiano,Colo-Colo,2,0,0,F,2
+2021,2021-10-29,Deportes La Serena,Huachipato,2,2,0,F,4
+2021,2021-10-29,Santiago Wanderers,Palestino,1,1,0,F,2
+2021,2021-10-30,U. de Chile,Curicó Unido,1,2,0,F,3
+2021,2021-10-30,Unión Española,Everton,3,2,0,F,5
+2021,2021-10-31,Antofagasta,Ñublense,2,1,0,F,3
+2021,2021-10-31,O'Higgins,U. Católica,1,3,0,F,4
+2021,2021-11-01,Unión La Calera,Deportes Melipilla,2,3,0,F,5
+2021,2021-11-03,Deportes Melipilla,Cobresal,2,1,0,F,3
+2021,2021-11-03,Everton,Audax Italiano,1,2,0,F,3
+2021,2021-11-03,Huachipato,Unión Española,1,0,0,F,1
+2021,2021-11-04,Curicó Unido,O'Higgins,0,2,0,F,2
+2021,2021-11-04,Palestino,Unión La Calera,1,2,0,F,3
+2021,2021-11-04,U. Católica,Antofagasta,4,0,0,F,4
+2021,2021-11-05,Ñublense,U. de Chile,1,0,0,F,1
+2021,2021-11-06,Colo-Colo,Santiago Wanderers,3,0,0,F,3
+2021,2021-11-07,Cobresal,Everton,2,2,0,F,4
+2021,2021-11-07,O'Higgins,Ñublense,1,1,0,F,2
+2021,2021-11-07,U. Católica,U. de Chile,1,0,0,F,1
+2021,2021-11-08,Antofagasta,Deportes La Serena,0,0,0,F,0
+2021,2021-11-08,Unión La Calera,Huachipato,0,2,0,F,2
+2021,2021-11-09,Santiago Wanderers,Curicó Unido,0,3,0,F,3
+2021,2021-11-09,Unión Española,Palestino,1,3,0,F,4
+2021,2021-11-10,Colo-Colo,Deportes Melipilla,1,0,0,F,1
+2021,2021-11-13,Deportes La Serena,U. Católica,0,2,0,F,2
+2021,2021-11-13,Ñublense,Unión Española,6,1,0,F,7
+2021,2021-11-14,Audax Italiano,Antofagasta,0,0,0,F,0
+2021,2021-11-14,Curicó Unido,Colo-Colo,0,0,0,F,0
+2021,2021-11-14,Everton,Unión La Calera,1,2,0,F,3
+2021,2021-11-14,Palestino,Cobresal,2,1,0,F,3
+2021,2021-11-15,Huachipato,Santiago Wanderers,2,0,0,F,2
+2021,2021-11-16,U. de Chile,O'Higgins,0,0,0,F,0
+2021,2021-11-27,Cobresal,U. de Chile,0,0,0,F,0
+2021,2021-11-27,Deportes Melipilla,Everton,1,0,0,F,1
+2021,2021-11-27,O'Higgins,Antofagasta,0,0,0,F,0
+2021,2021-11-28,Colo-Colo,Unión Española,0,1,0,F,1
+2021,2021-11-28,Curicó Unido,Palestino,1,1,0,F,2
+2021,2021-11-28,Santiago Wanderers,Audax Italiano,2,2,0,F,4
+2021,2021-11-28,U. Católica,Huachipato,2,0,0,F,2
+2021,2021-11-28,Unión La Calera,Deportes La Serena,1,2,0,F,3
+2021,2021-12-04,Antofagasta,Colo-Colo,1,0,0,F,1
+2021,2021-12-04,Deportes La Serena,Santiago Wanderers,0,0,0,F,0
+2021,2021-12-04,Everton,U. Católica,0,3,0,F,3
+2021,2021-12-04,Palestino,Ñublense,1,4,0,F,5
+2021,2021-12-05,Audax Italiano,Curicó Unido,1,1,0,F,2
+2021,2021-12-05,Huachipato,Deportes Melipilla,3,1,0,F,4
+2021,2021-12-05,U. de Chile,Unión La Calera,3,2,0,F,5
+2021,2021-12-05,Unión Española,Cobresal,0,1,0,F,1
+2022,2022-02-05,O'Higgins,Deportes La Serena,3,0,0,F,3
+2022,2022-02-05,Unión Española,Palestino,1,1,0,F,2
+2022,2022-02-06,Antofagasta,Cobresal,0,1,0,F,1
+2022,2022-02-06,Coquimbo Unido,U. Católica,2,3,0,F,5
+2022,2022-02-06,Unión La Calera,U. de Chile,2,4,0,F,6
+2022,2022-02-07,Audax Italiano,Ñublense,1,2,0,F,3
+2022,2022-02-07,Colo-Colo,Everton,2,0,0,F,2
+2022,2022-02-08,Curicó Unido,Huachipato,4,0,0,F,4
+2022,2022-02-11,Palestino,O'Higgins,1,0,0,F,1
+2022,2022-02-12,Everton,Coquimbo Unido,2,0,0,F,2
+2022,2022-02-12,Huachipato,Audax Italiano,2,1,0,F,3
+2022,2022-02-13,Deportes La Serena,Colo-Colo,1,1,0,F,2
+2022,2022-02-13,U. de Chile,Antofagasta,2,1,0,F,3
+2022,2022-02-14,U. Católica,Unión Española,2,1,0,F,3
+2022,2022-02-14,Ñublense,Unión La Calera,0,0,0,F,0
+2022,2022-02-15,Cobresal,Curicó Unido,2,3,0,F,5
+2022,2022-02-18,O'Higgins,Huachipato,1,1,0,F,2
+2022,2022-02-19,Colo-Colo,Audax Italiano,1,1,0,F,2
+2022,2022-02-19,Unión Española,Everton,1,1,0,F,2
+2022,2022-02-20,Antofagasta,Deportes La Serena,2,2,0,F,4
+2022,2022-02-20,Coquimbo Unido,Palestino,2,2,0,F,4
+2022,2022-02-20,Unión La Calera,Cobresal,0,2,0,F,2
+2022,2022-02-21,U. Católica,Curicó Unido,1,0,0,F,1
+2022,2022-02-21,Ñublense,U. de Chile,3,2,0,F,5
+2022,2022-02-26,Cobresal,Ñublense,1,1,0,F,2
+2022,2022-02-26,Deportes La Serena,Coquimbo Unido,1,1,0,F,2
+2022,2022-02-26,Unión La Calera,Everton,1,1,0,F,2
+2022,2022-02-27,Audax Italiano,Antofagasta,0,3,0,F,3
+2022,2022-02-27,Huachipato,Colo-Colo,1,0,0,F,1
+2022,2022-02-27,Palestino,U. Católica,3,2,0,F,5
+2022,2022-02-28,Curicó Unido,Unión Española,0,1,0,F,1
+2022,2022-03-01,U. de Chile,O'Higgins,0,1,0,F,1
+2022,2022-03-04,Palestino,Unión La Calera,0,0,0,F,0
+2022,2022-03-05,Coquimbo Unido,Antofagasta,3,2,0,F,5
+2022,2022-03-05,Unión Española,Huachipato,1,0,0,F,1
+2022,2022-03-05,Ñublense,Deportes La Serena,3,1,0,F,4
+2022,2022-03-06,Colo-Colo,U. de Chile,4,1,0,F,5
+2022,2022-03-06,Everton,Curicó Unido,1,1,0,F,2
+2022,2022-03-06,O'Higgins,Audax Italiano,2,2,0,F,4
+2022,2022-03-07,Cobresal,U. Católica,3,1,0,F,4
+2022,2022-03-11,Deportes La Serena,Cobresal,2,3,0,F,5
+2022,2022-03-12,Coquimbo Unido,Ñublense,0,1,0,F,1
+2022,2022-03-12,U. Católica,Everton,0,1,0,F,1
+2022,2022-03-13,Curicó Unido,O'Higgins,5,0,0,F,5
+2022,2022-03-13,Unión La Calera,Huachipato,1,0,0,F,1
+2022,2022-03-14,Antofagasta,Colo-Colo,0,1,0,F,1
+2022,2022-03-14,Audax Italiano,Palestino,3,1,0,F,4
+2022,2022-03-18,U. de Chile,Curicó Unido,1,1,0,F,2
+2022,2022-03-19,O'Higgins,U. Católica,2,1,0,F,3
+2022,2022-03-20,Cobresal,Coquimbo Unido,2,1,0,F,3
+2022,2022-03-20,Huachipato,Deportes La Serena,2,3,0,F,5
+2022,2022-03-20,Palestino,Colo-Colo,0,5,0,F,5
+2022,2022-03-21,Antofagasta,Unión La Calera,0,0,0,F,0
+2022,2022-03-21,Everton,Audax Italiano,0,0,0,F,0
+2022,2022-03-22,Unión Española,Ñublense,1,0,0,F,1
+2022,2022-03-27,U. de Chile,Unión Española,2,0,0,F,2
+2022,2022-04-01,Colo-Colo,Unión La Calera,4,0,0,F,4
+2022,2022-04-01,Deportes La Serena,Everton,1,3,0,F,4
+2022,2022-04-02,O'Higgins,Coquimbo Unido,2,1,0,F,3
+2022,2022-04-02,U. Católica,U. de Chile,2,1,0,F,3
+2022,2022-04-02,Ñublense,Antofagasta,1,1,0,F,2
+2022,2022-04-03,Audax Italiano,Unión Española,0,1,0,F,1
+2022,2022-04-03,Huachipato,Cobresal,1,0,0,F,1
+2022,2022-04-05,Curicó Unido,Palestino,0,0,0,F,0
+2022,2022-04-09,Coquimbo Unido,U. de Chile,1,0,0,F,1
+2022,2022-04-09,Everton,Huachipato,0,1,0,F,1
+2022,2022-04-10,Cobresal,Audax Italiano,0,1,0,F,1
+2022,2022-04-10,Palestino,Ñublense,1,1,0,F,2
+2022,2022-04-10,U. Católica,Deportes La Serena,0,2,0,F,2
+2022,2022-04-10,Unión Española,Colo-Colo,2,1,0,F,3
+2022,2022-04-11,Unión La Calera,Curicó Unido,0,0,0,F,0
+2022,2022-04-15,Deportes La Serena,Unión Española,1,2,0,F,3
+2022,2022-04-16,Audax Italiano,Coquimbo Unido,1,1,0,F,2
+2022,2022-04-16,U. de Chile,Palestino,0,0,0,F,0
+2022,2022-04-17,Curicó Unido,Antofagasta,2,0,0,F,2
+2022,2022-04-17,Huachipato,U. Católica,1,0,0,F,1
+2022,2022-04-18,Colo-Colo,Cobresal,2,1,0,F,3
+2022,2022-04-19,Unión La Calera,O'Higgins,0,0,0,F,0
+2022,2022-04-19,Ñublense,Everton,2,1,0,F,3
+2022,2022-04-23,Antofagasta,Huachipato,0,0,0,F,0
+2022,2022-04-23,Deportes La Serena,Curicó Unido,1,3,0,F,4
+2022,2022-04-23,Everton,Palestino,0,0,0,F,0
+2022,2022-04-24,O'Higgins,Ñublense,1,0,0,F,1
+2022,2022-04-24,U. Católica,Colo-Colo,1,1,0,F,2
+2022,2022-04-25,Coquimbo Unido,Unión La Calera,3,2,0,F,5
+2022,2022-04-27,Unión Española,Cobresal,2,2,0,F,4
+2022,2022-04-29,Audax Italiano,U. de Chile,2,0,0,F,2
+2022,2022-04-30,Antofagasta,O'Higgins,1,0,0,F,1
+2022,2022-05-07,O'Higgins,Unión Española,2,2,0,F,4
+2022,2022-05-07,U. de Chile,Deportes La Serena,2,0,0,F,2
+2022,2022-05-08,Palestino,Antofagasta,1,0,0,F,1
+2022,2022-05-08,Ñublense,U. Católica,4,0,0,F,4
+2022,2022-05-09,Cobresal,Everton,0,0,0,F,0
+2022,2022-05-09,Coquimbo Unido,Huachipato,1,2,0,F,3
+2022,2022-05-10,Curicó Unido,Colo-Colo,1,2,0,F,3
+2022,2022-05-10,Unión La Calera,Audax Italiano,1,0,0,F,1
+2022,2022-05-14,Deportes La Serena,Palestino,0,0,0,F,0
+2022,2022-05-14,Everton,U. de Chile,2,1,0,F,3
+2022,2022-05-14,U. Católica,Unión La Calera,3,0,0,F,3
+2022,2022-05-14,Unión Española,Antofagasta,2,0,0,F,2
+2022,2022-05-15,Cobresal,O'Higgins,2,0,0,F,2
+2022,2022-05-15,Colo-Colo,Coquimbo Unido,4,0,0,F,4
+2022,2022-05-15,Huachipato,Ñublense,1,3,0,F,4
+2022,2022-05-17,Curicó Unido,Audax Italiano,4,1,0,F,5
+2022,2022-05-21,Antofagasta,Everton,2,2,0,F,4
+2022,2022-05-21,Audax Italiano,U. Católica,3,2,0,F,5
+2022,2022-05-21,Coquimbo Unido,Unión Española,2,4,0,F,6
+2022,2022-05-21,U. de Chile,Huachipato,3,2,0,F,5
+2022,2022-05-22,O'Higgins,Colo-Colo,1,1,0,F,2
+2022,2022-05-22,Palestino,Cobresal,3,1,0,F,4
+2022,2022-05-22,Unión La Calera,Deportes La Serena,1,1,0,F,2
+2022,2022-05-23,Ñublense,Curicó Unido,3,1,0,F,4
+2022,2022-05-28,Cobresal,U. de Chile,1,0,0,F,1
+2022,2022-05-28,Curicó Unido,Coquimbo Unido,3,0,0,F,3
+2022,2022-05-28,Deportes La Serena,Audax Italiano,3,2,0,F,5
+2022,2022-05-29,Huachipato,Palestino,2,1,0,F,3
+2022,2022-05-29,U. Católica,Antofagasta,1,0,0,F,1
+2022,2022-05-30,Unión Española,Unión La Calera,1,1,0,F,2
+2022,2022-05-31,Colo-Colo,Ñublense,0,0,0,F,0
+2022,2022-05-31,Everton,O'Higgins,0,0,0,F,0
+2022,2022-07-01,Ñublense,Audax Italiano,1,2,0,F,3
+2022,2022-07-02,Everton,Colo-Colo,1,1,0,F,2
+2022,2022-07-02,Palestino,Unión Española,1,0,0,F,1
+2022,2022-07-02,U. de Chile,Unión La Calera,2,1,0,F,3
+2022,2022-07-03,Deportes La Serena,O'Higgins,1,0,0,F,1
+2022,2022-07-03,Huachipato,Curicó Unido,2,2,0,F,4
+2022,2022-07-03,U. Católica,Coquimbo Unido,2,0,0,F,2
+2022,2022-07-04,Cobresal,Antofagasta,2,1,0,F,3
+2022,2022-07-09,Audax Italiano,Huachipato,1,1,0,F,2
+2022,2022-07-09,Curicó Unido,Cobresal,1,0,0,F,1
+2022,2022-07-09,O'Higgins,Palestino,1,2,0,F,3
+2022,2022-07-10,Antofagasta,U. de Chile,1,1,0,F,2
+2022,2022-07-10,Coquimbo Unido,Everton,1,1,0,F,2
+2022,2022-07-11,Colo-Colo,Deportes La Serena,3,0,0,F,3
+2022,2022-07-11,Unión La Calera,Ñublense,2,2,0,F,4
+2022,2022-07-16,Audax Italiano,Colo-Colo,1,2,0,F,3
+2022,2022-07-16,Palestino,Coquimbo Unido,5,1,0,F,6
+2022,2022-07-17,Cobresal,Unión La Calera,3,1,0,F,4
+2022,2022-07-17,Curicó Unido,U. Católica,3,2,0,F,5
+2022,2022-07-17,Deportes La Serena,Antofagasta,0,1,0,F,1
+2022,2022-07-17,Everton,Unión Española,2,1,0,F,3
+2022,2022-07-17,U. de Chile,Ñublense,0,1,0,F,1
+2022,2022-07-18,Huachipato,O'Higgins,1,2,0,F,3
+2022,2022-07-23,Antofagasta,Audax Italiano,2,3,0,F,5
+2022,2022-07-23,Colo-Colo,Huachipato,1,0,0,F,1
+2022,2022-07-23,Coquimbo Unido,Deportes La Serena,2,0,0,F,2
+2022,2022-07-23,Ñublense,Cobresal,3,2,0,F,5
+2022,2022-07-24,Everton,Unión La Calera,0,1,0,F,1
+2022,2022-07-24,O'Higgins,U. de Chile,1,0,0,F,1
+2022,2022-07-24,U. Católica,Palestino,0,1,0,F,1
+2022,2022-07-26,Unión Española,Curicó Unido,1,3,0,F,4
+2022,2022-07-30,Antofagasta,Coquimbo Unido,2,1,0,F,3
+2022,2022-07-30,Deportes La Serena,Ñublense,3,0,0,F,3
+2022,2022-07-30,Huachipato,Unión Española,2,5,0,F,7
+2022,2022-07-30,Unión La Calera,Palestino,2,2,0,F,4
+2022,2022-07-31,Curicó Unido,Everton,0,4,0,F,4
+2022,2022-07-31,U. Católica,Cobresal,1,0,0,F,1
+2022,2022-07-31,U. de Chile,Colo-Colo,1,3,0,F,4
+2022,2022-08-01,Audax Italiano,O'Higgins,2,1,0,F,3
+2022,2022-08-06,Cobresal,Deportes La Serena,1,1,0,F,2
+2022,2022-08-06,Everton,U. Católica,1,1,0,F,2
+2022,2022-08-06,O'Higgins,Curicó Unido,0,0,0,F,0
+2022,2022-08-07,Palestino,Audax Italiano,3,3,0,F,6
+2022,2022-08-07,Unión Española,U. de Chile,1,1,0,F,2
+2022,2022-08-08,Colo-Colo,Antofagasta,1,0,0,F,1
+2022,2022-08-08,Huachipato,Unión La Calera,3,4,0,F,7
+2022,2022-08-08,Ñublense,Coquimbo Unido,2,1,0,F,3
+2022,2022-08-12,U. Católica,O'Higgins,2,2,0,F,4
+2022,2022-08-13,Audax Italiano,Everton,1,0,0,F,1
+2022,2022-08-13,Coquimbo Unido,Cobresal,3,1,0,F,4
+2022,2022-08-13,Curicó Unido,U. de Chile,3,1,0,F,4
+2022,2022-08-14,Colo-Colo,Palestino,1,0,0,F,1
+2022,2022-08-14,Deportes La Serena,Huachipato,0,1,0,F,1
+2022,2022-08-14,Unión La Calera,Antofagasta,1,1,0,F,2
+2022,2022-08-15,Ñublense,Unión Española,1,2,0,F,3
+2022,2022-08-27,Everton,Deportes La Serena,4,0,0,F,4
+2022,2022-08-27,Palestino,Curicó Unido,2,1,0,F,3
+2022,2022-08-27,U. de Chile,U. Católica,0,3,0,F,3
+2022,2022-08-28,Antofagasta,Ñublense,1,0,0,F,1
+2022,2022-08-28,Cobresal,Huachipato,2,0,0,F,2
+2022,2022-08-28,Coquimbo Unido,O'Higgins,0,1,0,F,1
+2022,2022-08-28,Unión La Calera,Colo-Colo,2,1,0,F,3
+2022,2022-08-29,Unión Española,Audax Italiano,2,3,0,F,5
+2022,2022-09-07,U. de Chile,Coquimbo Unido,0,0,0,F,0
+2022,2022-09-08,Audax Italiano,Cobresal,2,2,0,F,4
+2022,2022-09-09,Colo-Colo,Unión Española,4,0,0,F,4
+2022,2022-09-09,Curicó Unido,Unión La Calera,2,0,0,F,2
+2022,2022-09-10,Deportes La Serena,U. Católica,0,4,0,F,4
+2022,2022-09-10,Huachipato,Everton,1,1,0,F,2
+2022,2022-09-10,O'Higgins,Antofagasta,1,0,0,F,1
+2022,2022-09-10,Ñublense,Palestino,2,0,0,F,2
+2022,2022-09-13,Coquimbo Unido,Audax Italiano,0,1,0,F,1
+2022,2022-09-14,Cobresal,Colo-Colo,0,2,0,F,2
+2022,2022-09-14,Everton,Ñublense,1,1,0,F,2
+2022,2022-09-14,O'Higgins,Unión La Calera,2,2,0,F,4
+2022,2022-09-14,Unión Española,Deportes La Serena,0,1,0,F,1
+2022,2022-09-15,Antofagasta,Curicó Unido,0,0,0,F,0
+2022,2022-09-15,Palestino,U. de Chile,1,2,0,F,3
+2022,2022-09-15,U. Católica,Huachipato,1,0,0,F,1
+2022,2022-10-01,Huachipato,Antofagasta,1,0,0,F,1
+2022,2022-10-01,Palestino,Everton,1,4,0,F,5
+2022,2022-10-01,Unión La Calera,Coquimbo Unido,2,0,0,F,2
+2022,2022-10-02,Cobresal,Unión Española,2,0,0,F,2
+2022,2022-10-02,Curicó Unido,Deportes La Serena,1,0,0,F,1
+2022,2022-10-02,Ñublense,O'Higgins,2,2,0,F,4
+2022,2022-10-03,U. de Chile,Audax Italiano,2,3,0,F,5
+2022,2022-10-05,Colo-Colo,U. Católica,0,0,0,F,0
+2022,2022-10-08,Huachipato,Coquimbo Unido,0,1,0,F,1
+2022,2022-10-08,U. Católica,Ñublense,2,2,0,F,4
+2022,2022-10-09,Colo-Colo,Curicó Unido,1,1,0,F,2
+2022,2022-10-09,Deportes La Serena,U. de Chile,1,2,0,F,3
+2022,2022-10-09,Unión Española,O'Higgins,0,0,0,F,0
+2022,2022-10-10,Audax Italiano,Unión La Calera,0,2,0,F,2
+2022,2022-10-10,Everton,Cobresal,3,3,0,F,6
+2022,2022-10-15,Antofagasta,Palestino,0,3,0,F,3
+2022,2022-10-20,Unión Española,U. Católica,1,2,0,F,3
+2022,2022-10-22,O'Higgins,Cobresal,1,0,0,F,1
+2022,2022-10-22,Ñublense,Huachipato,2,0,0,F,2
+2022,2022-10-23,Antofagasta,Unión Española,2,0,0,F,2
+2022,2022-10-23,Coquimbo Unido,Colo-Colo,0,2,0,F,2
+2022,2022-10-23,Palestino,Deportes La Serena,5,0,0,F,5
+2022,2022-10-23,U. de Chile,Everton,1,1,0,F,2
+2022,2022-10-24,Unión La Calera,U. Católica,4,0,0,F,4
+2022,2022-10-25,Audax Italiano,Curicó Unido,1,1,0,F,2
+2022,2022-10-30,Cobresal,Palestino,1,0,0,F,1
+2022,2022-10-30,Colo-Colo,O'Higgins,2,0,0,F,2
+2022,2022-10-30,Deportes La Serena,Unión La Calera,2,1,0,F,3
+2022,2022-10-30,Everton,Antofagasta,3,0,0,F,3
+2022,2022-10-30,Huachipato,U. de Chile,4,0,0,F,4
+2022,2022-10-30,Unión Española,Coquimbo Unido,1,3,0,F,4
+2022,2022-10-31,Curicó Unido,Ñublense,1,2,0,F,3
+2022,2022-11-01,U. Católica,Audax Italiano,0,0,0,F,0
+2022,2022-11-05,O'Higgins,Everton,2,0,0,F,2
+2022,2022-11-05,Palestino,Huachipato,5,0,0,F,5
+2022,2022-11-05,U. de Chile,Cobresal,3,4,0,F,7
+2022,2022-11-06,Antofagasta,U. Católica,0,2,0,F,2
+2022,2022-11-06,Audax Italiano,Deportes La Serena,3,0,0,F,3
+2022,2022-11-06,Coquimbo Unido,Curicó Unido,1,1,0,F,2
+2022,2022-11-06,Unión La Calera,Unión Española,2,1,0,F,3
+2022,2022-11-06,Ñublense,Colo-Colo,1,1,0,F,2
+2023,2023-01-20,Magallanes,O'Higgins,0,1,0,F,1
+2023,2023-01-21,Palestino,Audax Italiano,1,1,0,F,2
+2023,2023-01-21,Unión Española,Ñublense,0,1,0,F,1
+2023,2023-01-22,Cobresal,Unión La Calera,3,1,0,F,4
+2023,2023-01-22,Deportes Copiapó,Colo-Colo,2,5,0,F,7
+2023,2023-01-22,Everton,U. Católica,0,3,0,F,3
+2023,2023-01-23,Curicó Unido,Coquimbo Unido,1,0,0,F,1
+2023,2023-01-23,U. de Chile,Huachipato,1,3,0,F,4
+2023,2023-01-27,Ñublense,Magallanes,3,2,0,F,5
+2023,2023-01-28,Coquimbo Unido,Palestino,1,1,0,F,2
+2023,2023-01-28,U. de Chile,Unión Española,1,0,0,F,1
+2023,2023-01-28,Unión La Calera,Everton,3,2,0,F,5
+2023,2023-01-29,Huachipato,Cobresal,2,1,0,F,3
+2023,2023-01-29,O'Higgins,Colo-Colo,5,1,0,F,6
+2023,2023-01-29,U. Católica,Curicó Unido,3,1,0,F,4
+2023,2023-01-30,Audax Italiano,Deportes Copiapó,3,0,0,F,3
+2023,2023-02-03,Coquimbo Unido,U. Católica,2,1,0,F,3
+2023,2023-02-04,Curicó Unido,Audax Italiano,2,1,0,F,3
+2023,2023-02-04,Magallanes,Unión La Calera,1,1,0,F,2
+2023,2023-02-05,Palestino,U. de Chile,2,0,0,F,2
+2023,2023-02-05,Unión Española,Everton,1,1,0,F,2
+2023,2023-02-06,Cobresal,Deportes Copiapó,1,0,0,F,1
+2023,2023-02-07,O'Higgins,Huachipato,0,1,0,F,1
+2023,2023-02-10,Audax Italiano,Unión Española,1,1,0,F,2
+2023,2023-02-11,Deportes Copiapó,Palestino,1,3,0,F,4
+2023,2023-02-11,U. de Chile,Magallanes,2,1,0,F,3
+2023,2023-02-11,Unión La Calera,Curicó Unido,3,2,0,F,5
+2023,2023-02-12,Everton,Coquimbo Unido,2,0,0,F,2
+2023,2023-02-12,U. Católica,Cobresal,3,3,0,F,6
+2023,2023-02-14,Colo-Colo,Ñublense,1,0,0,F,1
+2023,2023-02-17,Curicó Unido,Deportes Copiapó,1,2,0,F,3
+2023,2023-02-17,Unión Española,Magallanes,1,2,0,F,3
+2023,2023-02-18,Cobresal,Ñublense,1,1,0,F,2
+2023,2023-02-18,Coquimbo Unido,Huachipato,1,2,0,F,3
+2023,2023-02-19,Audax Italiano,U. Católica,1,2,0,F,3
+2023,2023-02-19,O'Higgins,U. de Chile,0,1,0,F,1
+2023,2023-02-20,Colo-Colo,Everton,1,1,0,F,2
+2023,2023-02-20,Palestino,Unión La Calera,1,1,0,F,2
+2023,2023-02-25,Curicó Unido,U. de Chile,1,3,0,F,4
+2023,2023-02-26,Magallanes,Cobresal,2,1,0,F,3
+2023,2023-02-26,U. Católica,Palestino,5,2,0,F,7
+2023,2023-02-26,Unión La Calera,Ñublense,1,1,0,F,2
+2023,2023-02-27,Colo-Colo,Coquimbo Unido,2,3,0,F,5
+2023,2023-02-28,Deportes Copiapó,O'Higgins,2,2,0,F,4
+2023,2023-02-28,Everton,Audax Italiano,3,1,0,F,4
+2023,2023-03-03,Coquimbo Unido,Audax Italiano,3,1,0,F,4
+2023,2023-03-03,Palestino,Huachipato,2,1,0,F,3
+2023,2023-03-03,U. de Chile,Unión La Calera,1,1,0,F,2
+2023,2023-03-04,O'Higgins,Curicó Unido,2,2,0,F,4
+2023,2023-03-04,Ñublense,U. Católica,1,2,0,F,3
+2023,2023-03-05,Colo-Colo,Magallanes,2,0,0,F,2
+2023,2023-03-05,Unión Española,Deportes Copiapó,3,0,0,F,3
+2023,2023-03-06,Cobresal,Everton,3,2,0,F,5
+2023,2023-03-11,Deportes Copiapó,Unión La Calera,0,0,0,F,0
+2023,2023-03-11,Everton,Ñublense,1,0,0,F,1
+2023,2023-03-12,Colo-Colo,U. de Chile,0,0,0,F,0
+2023,2023-03-12,Curicó Unido,Huachipato,1,3,0,F,4
+2023,2023-03-12,U. Católica,Unión Española,2,2,0,F,4
+2023,2023-03-14,Audax Italiano,O'Higgins,2,2,0,F,4
+2023,2023-03-14,Coquimbo Unido,Cobresal,0,3,0,F,3
+2023,2023-03-17,Ñublense,Curicó Unido,1,2,0,F,3
+2023,2023-03-18,Cobresal,Colo-Colo,3,1,0,F,4
+2023,2023-03-18,Huachipato,Everton,3,0,0,F,3
+2023,2023-03-18,O'Higgins,Coquimbo Unido,0,2,0,F,2
+2023,2023-03-19,U. de Chile,Deportes Copiapó,0,0,0,F,0
+2023,2023-03-19,Unión La Calera,Audax Italiano,0,0,0,F,0
+2023,2023-03-20,Magallanes,U. Católica,1,1,0,F,2
+2023,2023-03-20,Unión Española,Palestino,2,0,0,F,2
+2023,2023-04-01,Huachipato,Colo-Colo,0,1,0,F,1
+2023,2023-04-01,Palestino,Magallanes,3,2,0,F,5
+2023,2023-04-01,Ñublense,O'Higgins,2,1,0,F,3
+2023,2023-04-06,Huachipato,Unión Española,1,0,0,F,1
+2023,2023-04-14,Palestino,Cobresal,1,5,0,F,6
+2023,2023-04-15,Everton,Magallanes,2,0,0,F,2
+2023,2023-04-15,U. Católica,Colo-Colo,0,0,0,F,0
+2023,2023-04-15,Ñublense,Coquimbo Unido,1,3,0,F,4
+2023,2023-04-16,Audax Italiano,U. de Chile,1,2,0,F,3
+2023,2023-04-16,Deportes Copiapó,Huachipato,1,1,0,F,2
+2023,2023-04-17,Unión La Calera,O'Higgins,0,1,0,F,1
+2023,2023-04-18,Curicó Unido,Unión Española,0,1,0,F,1
+2023,2023-04-22,Everton,U. de Chile,1,2,0,F,3
+2023,2023-04-22,Huachipato,Unión La Calera,2,3,0,F,5
+2023,2023-04-23,Cobresal,Curicó Unido,2,0,0,F,2
+2023,2023-04-23,Colo-Colo,Palestino,3,1,0,F,4
+2023,2023-04-23,Magallanes,Deportes Copiapó,0,2,0,F,2
+2023,2023-04-23,U. Católica,O'Higgins,0,1,0,F,1
+2023,2023-04-24,Unión Española,Coquimbo Unido,2,0,0,F,2
+2023,2023-04-25,Ñublense,Audax Italiano,2,5,0,F,7
+2023,2023-04-29,Curicó Unido,Everton,2,3,0,F,5
+2023,2023-04-29,Palestino,Ñublense,1,2,0,F,3
+2023,2023-04-29,Unión La Calera,Colo-Colo,0,0,0,F,0
+2023,2023-04-30,Audax Italiano,Cobresal,1,0,0,F,1
+2023,2023-05-01,Deportes Copiapó,Coquimbo Unido,1,0,0,F,1
+2023,2023-05-01,O'Higgins,Unión Española,1,1,0,F,2
+2023,2023-05-09,Magallanes,Curicó Unido,1,2,0,F,3
+2023,2023-05-10,Colo-Colo,Audax Italiano,2,1,0,F,3
+2023,2023-05-10,Unión Española,Unión La Calera,3,2,0,F,5
+2023,2023-05-10,Ñublense,Deportes Copiapó,1,0,0,F,1
+2023,2023-05-11,Cobresal,O'Higgins,1,0,0,F,1
+2023,2023-05-11,Coquimbo Unido,U. de Chile,2,1,0,F,3
+2023,2023-05-11,U. Católica,Huachipato,1,2,0,F,3
+2023,2023-05-12,Everton,Palestino,2,2,0,F,4
+2023,2023-05-13,Magallanes,Audax Italiano,1,2,0,F,3
+2023,2023-05-14,Deportes Copiapó,U. Católica,1,4,0,F,5
+2023,2023-05-14,Huachipato,Ñublense,2,0,0,F,2
+2023,2023-05-14,Unión Española,Colo-Colo,1,1,0,F,2
+2023,2023-05-14,Unión La Calera,Coquimbo Unido,1,2,0,F,3
+2023,2023-05-15,Curicó Unido,Palestino,0,1,0,F,1
+2023,2023-05-16,O'Higgins,Everton,1,1,0,F,2
+2023,2023-05-16,U. de Chile,Cobresal,0,0,0,F,0
+2023,2023-05-19,Colo-Colo,Curicó Unido,0,1,0,F,1
+2023,2023-05-19,Palestino,O'Higgins,0,1,0,F,1
+2023,2023-05-20,Audax Italiano,Huachipato,1,0,0,F,1
+2023,2023-05-20,Coquimbo Unido,Magallanes,1,0,0,F,1
+2023,2023-05-20,Everton,Deportes Copiapó,2,1,0,F,3
+2023,2023-05-20,Ñublense,U. de Chile,1,1,0,F,2
+2023,2023-05-21,Cobresal,Unión Española,0,0,0,F,0
+2023,2023-05-21,U. Católica,Unión La Calera,1,1,0,F,2
+2023,2023-06-29,U. de Chile,U. Católica,3,0,0,F,3
+2023,2023-07-03,Huachipato,Magallanes,1,1,0,F,2
+2023,2023-07-07,Ñublense,Unión Española,0,1,0,F,1
+2023,2023-07-08,Audax Italiano,Palestino,0,3,0,F,3
+2023,2023-07-08,Huachipato,U. de Chile,1,2,0,F,3
+2023,2023-07-08,U. Católica,Everton,0,1,0,F,1
+2023,2023-07-09,Unión La Calera,Cobresal,1,1,0,F,2
+2023,2023-07-10,O'Higgins,Magallanes,1,2,0,F,3
+2023,2023-07-13,Coquimbo Unido,Curicó Unido,1,0,0,F,1
+2023,2023-07-14,Cobresal,Huachipato,2,0,0,F,2
+2023,2023-07-15,Colo-Colo,O'Higgins,2,0,0,F,2
+2023,2023-07-16,Deportes Copiapó,Audax Italiano,1,0,0,F,1
+2023,2023-07-16,Everton,Unión La Calera,1,2,0,F,3
+2023,2023-07-16,Magallanes,Ñublense,1,1,0,F,2
+2023,2023-07-17,Curicó Unido,U. Católica,2,0,0,F,2
+2023,2023-07-17,Palestino,Coquimbo Unido,1,1,0,F,2
+2023,2023-07-18,Unión Española,U. de Chile,3,0,0,F,3
+2023,2023-07-22,Deportes Copiapó,Cobresal,0,3,0,F,3
+2023,2023-07-22,Huachipato,O'Higgins,2,0,0,F,2
+2023,2023-07-22,Unión La Calera,Magallanes,2,1,0,F,3
+2023,2023-07-23,Everton,Unión Española,1,0,0,F,1
+2023,2023-07-23,U. de Chile,Palestino,0,1,0,F,1
+2023,2023-07-24,U. Católica,Coquimbo Unido,2,1,0,F,3
+2023,2023-07-25,Audax Italiano,Curicó Unido,3,0,0,F,3
+2023,2023-07-26,Ñublense,Colo-Colo,0,0,0,F,0
+2023,2023-07-29,Cobresal,U. Católica,2,2,0,F,4
+2023,2023-07-29,Colo-Colo,Huachipato,3,1,0,F,4
+2023,2023-07-29,O'Higgins,Ñublense,1,2,0,F,3
+2023,2023-07-30,Curicó Unido,Unión La Calera,0,3,0,F,3
+2023,2023-07-30,Magallanes,U. de Chile,2,1,0,F,3
+2023,2023-07-30,Palestino,Deportes Copiapó,2,0,0,F,2
+2023,2023-07-30,Unión Española,Audax Italiano,3,0,0,F,3
+2023,2023-07-31,Coquimbo Unido,Everton,0,2,0,F,2
+2023,2023-08-05,Huachipato,Coquimbo Unido,2,2,0,F,4
+2023,2023-08-05,Magallanes,Unión Española,1,0,0,F,1
+2023,2023-08-05,U. Católica,Audax Italiano,0,2,0,F,2
+2023,2023-08-06,Deportes Copiapó,Curicó Unido,1,1,0,F,2
+2023,2023-08-06,Everton,Colo-Colo,1,2,0,F,3
+2023,2023-08-06,Ñublense,Cobresal,1,2,0,F,3
+2023,2023-08-07,Unión La Calera,Palestino,2,3,0,F,5
+2023,2023-08-08,U. de Chile,O'Higgins,2,5,0,F,7
+2023,2023-08-11,Cobresal,Magallanes,3,1,0,F,4
+2023,2023-08-12,Coquimbo Unido,Colo-Colo,2,2,0,F,4
+2023,2023-08-12,O'Higgins,Deportes Copiapó,1,1,0,F,2
+2023,2023-08-13,Palestino,U. Católica,3,0,0,F,3
+2023,2023-08-13,Unión Española,Huachipato,0,1,0,F,1
+2023,2023-08-14,Audax Italiano,Everton,0,1,0,F,1
+2023,2023-08-15,U. de Chile,Curicó Unido,1,1,0,F,2
+2023,2023-08-15,Ñublense,Unión La Calera,1,1,0,F,2
+2023,2023-08-25,Audax Italiano,Coquimbo Unido,1,1,0,F,2
+2023,2023-08-26,Deportes Copiapó,Unión Española,4,3,0,F,7
+2023,2023-08-26,U. Católica,Ñublense,2,1,0,F,3
+2023,2023-08-26,Unión La Calera,U. de Chile,2,1,0,F,3
+2023,2023-08-29,Everton,Cobresal,2,2,0,F,4
+2023,2023-09-01,Unión Española,U. Católica,2,2,0,F,4
+2023,2023-09-02,U. de Chile,Colo-Colo,1,1,0,F,2
+2023,2023-09-02,Unión La Calera,Deportes Copiapó,1,1,0,F,2
+2023,2023-09-03,Cobresal,Coquimbo Unido,3,2,0,F,5
+2023,2023-09-03,Huachipato,Curicó Unido,3,0,0,F,3
+2023,2023-09-03,Magallanes,Palestino,2,0,0,F,2
+2023,2023-09-03,O'Higgins,Audax Italiano,2,1,0,F,3
+2023,2023-09-04,Ñublense,Everton,1,0,0,F,1
+2023,2023-09-13,Curicó Unido,O'Higgins,1,3,0,F,4
+2023,2023-09-15,Colo-Colo,Deportes Copiapó,1,1,0,F,2
+2023,2023-09-15,Huachipato,Palestino,2,2,0,F,4
+2023,2023-09-23,Colo-Colo,Cobresal,6,0,0,F,6
+2023,2023-09-23,Coquimbo Unido,O'Higgins,2,1,0,F,3
+2023,2023-09-23,Curicó Unido,Ñublense,0,3,0,F,3
+2023,2023-09-23,Palestino,Unión Española,2,1,0,F,3
+2023,2023-09-24,Deportes Copiapó,U. de Chile,3,1,0,F,4
+2023,2023-09-24,Everton,Huachipato,1,2,0,F,3
+2023,2023-09-24,U. Católica,Magallanes,1,0,0,F,1
+2023,2023-09-25,Audax Italiano,Unión La Calera,2,1,0,F,3
+2023,2023-09-30,Coquimbo Unido,Ñublense,1,3,0,F,4
+2023,2023-09-30,Huachipato,Deportes Copiapó,1,0,0,F,1
+2023,2023-09-30,Magallanes,Everton,1,4,0,F,5
+2023,2023-10-01,Cobresal,Palestino,2,1,0,F,3
+2023,2023-10-01,Colo-Colo,U. Católica,2,1,0,F,3
+2023,2023-10-01,O'Higgins,Unión La Calera,0,1,0,F,1
+2023,2023-10-01,Unión Española,Curicó Unido,2,2,0,F,4
+2023,2023-10-03,U. de Chile,Audax Italiano,2,0,0,F,2
+2023,2023-10-07,Curicó Unido,Cobresal,1,2,0,F,3
+2023,2023-10-07,O'Higgins,U. Católica,0,3,0,F,3
+2023,2023-10-07,Unión La Calera,Huachipato,2,4,0,F,6
+2023,2023-10-08,Coquimbo Unido,Unión Española,3,1,0,F,4
+2023,2023-10-08,Deportes Copiapó,Magallanes,2,1,0,F,3
+2023,2023-10-08,Palestino,Colo-Colo,1,0,0,F,1
+2023,2023-10-09,Audax Italiano,Ñublense,1,0,0,F,1
+2023,2023-11-06,U. de Chile,Everton,1,2,0,F,3
+2023,2023-11-07,Magallanes,Colo-Colo,1,2,0,F,3
+2023,2023-11-11,Cobresal,Audax Italiano,3,4,0,F,7
+2023,2023-11-11,U. Católica,U. de Chile,1,3,0,F,4
+2023,2023-11-12,Colo-Colo,Unión La Calera,2,0,0,F,2
+2023,2023-11-12,Everton,Curicó Unido,1,1,0,F,2
+2023,2023-11-12,Magallanes,Huachipato,1,1,0,F,2
+2023,2023-11-12,Ñublense,Palestino,1,1,0,F,2
+2023,2023-11-13,Coquimbo Unido,Deportes Copiapó,1,0,0,F,1
+2023,2023-11-13,Unión Española,O'Higgins,3,3,0,F,6
+2023,2023-11-23,Palestino,Everton,0,2,0,F,2
+2023,2023-11-24,U. de Chile,Coquimbo Unido,1,2,0,F,3
+2023,2023-11-25,Huachipato,U. Católica,1,1,0,F,2
+2023,2023-11-25,O'Higgins,Cobresal,0,0,0,F,0
+2023,2023-11-25,Unión La Calera,Unión Española,4,0,0,F,4
+2023,2023-11-26,Audax Italiano,Colo-Colo,0,1,0,F,1
+2023,2023-11-27,Curicó Unido,Magallanes,3,4,0,F,7
+2023,2023-11-27,Deportes Copiapó,Ñublense,1,1,0,F,2
+2023,2023-12-02,Audax Italiano,Magallanes,0,2,0,F,2
+2023,2023-12-02,Coquimbo Unido,Unión La Calera,1,2,0,F,3
+2023,2023-12-02,Palestino,Curicó Unido,4,0,0,F,4
+2023,2023-12-02,U. Católica,Deportes Copiapó,2,2,0,F,4
+2023,2023-12-03,Cobresal,U. de Chile,4,3,0,F,7
+2023,2023-12-03,Colo-Colo,Unión Española,0,2,0,F,2
+2023,2023-12-03,Everton,O'Higgins,0,2,0,F,2
+2023,2023-12-03,Ñublense,Huachipato,0,1,0,F,1
+2023,2023-12-08,Curicó Unido,Colo-Colo,0,1,0,F,1
+2023,2023-12-08,Huachipato,Audax Italiano,2,0,0,F,2
+2023,2023-12-08,Unión Española,Cobresal,1,0,0,F,1
+2023,2023-12-09,Deportes Copiapó,Everton,2,0,0,F,2
+2023,2023-12-09,Magallanes,Coquimbo Unido,2,3,0,F,5
+2023,2023-12-09,O'Higgins,Palestino,0,1,0,F,1
+2023,2023-12-09,U. de Chile,Ñublense,3,1,0,F,4
+2023,2023-12-09,Unión La Calera,U. Católica,0,3,0,F,3
+2024,2024-02-17,Unión Española,Colo-Colo,0,3,0,F,3
+2024,2024-02-17,Ñublense,Coquimbo Unido,0,0,0,F,0
+2024,2024-02-18,Deportes Copiapó,O'Higgins,1,3,0,F,4
+2024,2024-02-19,Cobreloa,Huachipato,1,1,0,F,2
+2024,2024-02-20,Audax Italiano,Deportes Iquique,2,3,0,F,5
+2024,2024-02-23,U. Católica,Ñublense,0,1,0,F,1
+2024,2024-02-24,Coquimbo Unido,Deportes Copiapó,3,1,0,F,4
+2024,2024-02-24,Palestino,Cobreloa,5,0,0,F,5
+2024,2024-02-24,U. de Chile,Audax Italiano,1,0,0,F,1
+2024,2024-02-25,Deportes Iquique,Everton,1,1,0,F,2
+2024,2024-02-25,Huachipato,Unión La Calera,0,1,0,F,1
+2024,2024-02-25,O'Higgins,Colo-Colo,1,0,0,F,1
+2024,2024-02-26,Cobresal,Unión Española,2,2,0,F,4
+2024,2024-03-02,Cobreloa,Cobresal,2,1,0,F,3
+2024,2024-03-02,O'Higgins,Everton,2,1,0,F,3
+2024,2024-03-02,Palestino,U. Católica,0,2,0,F,2
+2024,2024-03-03,Colo-Colo,Huachipato,2,0,0,F,2
+2024,2024-03-03,Unión Española,Coquimbo Unido,1,0,0,F,1
+2024,2024-03-03,Ñublense,Audax Italiano,1,2,0,F,3
+2024,2024-03-04,Deportes Copiapó,U. de Chile,1,3,0,F,4
+2024,2024-03-04,Unión La Calera,Deportes Iquique,1,3,0,F,4
+2024,2024-03-09,Cobresal,Huachipato,1,2,0,F,3
+2024,2024-03-10,Colo-Colo,U. de Chile,0,1,0,F,1
+2024,2024-03-10,Deportes Iquique,Coquimbo Unido,4,2,0,F,6
+2024,2024-03-10,O'Higgins,Palestino,0,1,0,F,1
+2024,2024-03-10,Unión Española,Audax Italiano,3,0,0,F,3
+2024,2024-03-11,U. Católica,Everton,1,4,0,F,5
+2024,2024-03-11,Ñublense,Deportes Copiapó,1,0,0,F,1
+2024,2024-03-12,Unión La Calera,Cobreloa,0,2,0,F,2
+2024,2024-03-16,Deportes Iquique,Cobresal,1,0,0,F,1
+2024,2024-03-16,Everton,Ñublense,3,2,0,F,5
+2024,2024-03-16,U. de Chile,O'Higgins,1,0,0,F,1
+2024,2024-03-17,Cobreloa,Unión Española,1,0,0,F,1
+2024,2024-03-17,Coquimbo Unido,Colo-Colo,0,0,0,F,0
+2024,2024-03-17,Huachipato,Deportes Copiapó,2,1,0,F,3
+2024,2024-03-17,Palestino,Unión La Calera,0,0,0,F,0
+2024,2024-03-18,U. Católica,Audax Italiano,0,0,0,F,0
+2024,2024-03-22,Unión La Calera,U. Católica,0,0,0,F,0
+2024,2024-03-23,Everton,Palestino,0,0,0,F,0
+2024,2024-03-25,U. de Chile,Cobresal,2,2,1,F,4
+2024,2024-03-28,Audax Italiano,Coquimbo Unido,0,1,0,F,1
+2024,2024-03-29,O'Higgins,Deportes Iquique,0,3,0,F,3
+2024,2024-03-30,Cobresal,Palestino,0,2,0,F,2
+2024,2024-03-30,Colo-Colo,Everton,4,1,0,F,5
+2024,2024-03-30,Huachipato,U. Católica,0,0,0,F,0
+2024,2024-03-31,Cobreloa,U. de Chile,1,3,0,F,4
+2024,2024-03-31,Deportes Copiapó,Unión La Calera,2,0,0,F,2
+2024,2024-04-01,Unión Española,Ñublense,5,3,0,F,8
+2024,2024-04-06,Deportes Copiapó,Deportes Iquique,3,0,0,F,3
+2024,2024-04-06,U. Católica,Cobresal,2,0,0,F,2
+2024,2024-04-06,Ñublense,Colo-Colo,3,0,0,F,3
+2024,2024-04-07,Coquimbo Unido,Cobreloa,2,1,0,F,3
+2024,2024-04-07,Everton,Audax Italiano,2,0,0,F,2
+2024,2024-04-07,Unión La Calera,O'Higgins,2,3,0,F,5
+2024,2024-04-08,Unión Española,U. de Chile,0,1,0,F,1
+2024,2024-04-13,Unión Española,Everton,4,2,0,F,6
+2024,2024-04-14,Deportes Iquique,U. Católica,2,3,0,F,5
+2024,2024-04-14,O'Higgins,Huachipato,0,0,0,F,0
+2024,2024-04-14,U. de Chile,Coquimbo Unido,1,1,0,F,2
+2024,2024-04-14,Ñublense,Palestino,0,2,0,F,2
+2024,2024-04-15,Audax Italiano,Unión La Calera,2,2,0,F,4
+2024,2024-04-16,Cobresal,Deportes Copiapó,3,0,0,F,3
+2024,2024-04-16,Colo-Colo,Cobreloa,0,2,0,F,2
+2024,2024-04-17,Palestino,Huachipato,2,0,0,F,2
+2024,2024-04-20,Cobresal,Ñublense,2,2,0,F,4
+2024,2024-04-20,U. Católica,Colo-Colo,0,1,0,F,1
+2024,2024-04-20,Unión La Calera,Everton,0,1,0,F,1
+2024,2024-04-21,Coquimbo Unido,O'Higgins,2,0,0,F,2
+2024,2024-04-21,Huachipato,Deportes Iquique,2,1,0,F,3
+2024,2024-04-21,Palestino,U. de Chile,2,2,0,F,4
+2024,2024-04-21,Unión Española,Deportes Copiapó,5,3,0,F,8
+2024,2024-04-22,Cobreloa,Audax Italiano,0,3,0,F,3
+2024,2024-04-27,Deportes Copiapó,U. Católica,0,1,0,F,1
+2024,2024-04-27,O'Higgins,Unión Española,2,2,0,F,4
+2024,2024-04-27,Ñublense,Cobreloa,6,0,0,F,6
+2024,2024-04-28,Everton,Coquimbo Unido,1,2,0,F,3
+2024,2024-04-28,Huachipato,U. de Chile,0,4,0,F,4
+2024,2024-04-29,Colo-Colo,Unión La Calera,3,1,0,F,4
+2024,2024-04-29,Deportes Iquique,Palestino,2,1,0,F,3
+2024,2024-04-30,Audax Italiano,Cobresal,0,1,0,F,1
+2024,2024-05-03,Palestino,Deportes Copiapó,3,1,0,F,4
+2024,2024-05-04,Cobresal,Colo-Colo,2,2,0,F,4
+2024,2024-05-04,Coquimbo Unido,Huachipato,3,1,0,F,4
+2024,2024-05-05,Cobreloa,Everton,1,2,0,F,3
+2024,2024-05-05,U. de Chile,Deportes Iquique,2,2,0,F,4
+2024,2024-05-05,Unión Española,U. Católica,1,2,0,F,3
+2024,2024-05-05,Unión La Calera,Ñublense,2,1,0,F,3
+2024,2024-05-06,O'Higgins,Audax Italiano,0,5,0,F,5
+2024,2024-05-11,Huachipato,Unión Española,2,2,0,F,4
+2024,2024-05-11,U. Católica,O'Higgins,3,2,0,F,5
+2024,2024-05-12,Audax Italiano,Colo-Colo,1,4,0,F,5
+2024,2024-05-12,Deportes Copiapó,Cobreloa,4,0,0,F,4
+2024,2024-05-12,Everton,Cobresal,3,3,0,F,6
+2024,2024-05-13,Deportes Iquique,Ñublense,2,1,0,F,3
+2024,2024-05-14,Unión La Calera,U. de Chile,1,3,0,F,4
+2024,2024-05-18,Cobreloa,Deportes Iquique,2,2,0,F,4
+2024,2024-05-18,Everton,Deportes Copiapó,1,0,0,F,1
+2024,2024-05-18,U. de Chile,U. Católica,1,2,0,F,3
+2024,2024-05-19,Colo-Colo,Palestino,2,0,0,F,2
+2024,2024-05-19,Ñublense,O'Higgins,2,2,0,F,4
+2024,2024-05-21,Cobresal,Coquimbo Unido,2,3,0,F,5
+2024,2024-05-21,Huachipato,Audax Italiano,0,1,0,F,1
+2024,2024-05-24,Palestino,Unión Española,0,1,0,F,1
+2024,2024-05-25,Deportes Iquique,Colo-Colo,0,3,0,F,3
+2024,2024-05-25,Huachipato,Everton,1,0,0,F,1
+2024,2024-05-25,U. Católica,Cobreloa,4,1,0,F,5
+2024,2024-05-25,Unión La Calera,Coquimbo Unido,1,2,0,F,3
+2024,2024-05-26,Deportes Copiapó,Audax Italiano,2,1,0,F,3
+2024,2024-05-26,O'Higgins,Cobresal,2,2,0,F,4
+2024,2024-05-26,U. de Chile,Ñublense,0,0,0,F,0
+2024,2024-06-01,Cobreloa,O'Higgins,0,4,0,F,4
+2024,2024-06-01,Unión Española,Deportes Iquique,4,3,0,F,7
+2024,2024-06-02,Audax Italiano,Palestino,1,2,0,F,3
+2024,2024-06-02,Cobresal,Unión La Calera,2,1,0,F,3
+2024,2024-06-02,Colo-Colo,Deportes Copiapó,0,1,0,F,1
+2024,2024-06-02,Everton,U. de Chile,1,2,0,F,3
+2024,2024-06-03,Coquimbo Unido,U. Católica,2,0,0,F,2
+2024,2024-06-06,Coquimbo Unido,Palestino,0,0,0,F,0
+2024,2024-06-08,Unión Española,Unión La Calera,0,1,0,F,1
+2024,2024-06-20,Ñublense,Huachipato,3,0,0,F,3
+2024,2024-07-20,Coquimbo Unido,Ñublense,1,0,0,F,1
+2024,2024-07-20,Huachipato,Cobreloa,1,1,0,F,2
+2024,2024-07-20,O'Higgins,Deportes Copiapó,2,0,0,F,2
+2024,2024-07-20,U. Católica,Unión La Calera,2,0,0,F,2
+2024,2024-07-21,Cobresal,U. de Chile,3,3,0,F,6
+2024,2024-07-21,Colo-Colo,Unión Española,2,1,0,F,3
+2024,2024-07-21,Deportes Iquique,Audax Italiano,2,1,0,F,3
+2024,2024-07-21,Palestino,Everton,1,4,0,F,5
+2024,2024-07-27,Colo-Colo,O'Higgins,2,1,0,F,3
+2024,2024-07-27,Deportes Copiapó,Coquimbo Unido,3,0,0,F,3
+2024,2024-07-27,Everton,Deportes Iquique,1,1,0,F,2
+2024,2024-07-27,Unión Española,Cobresal,2,1,0,F,3
+2024,2024-07-28,Audax Italiano,U. de Chile,1,0,0,F,1
+2024,2024-07-28,Ñublense,U. Católica,1,2,0,F,3
+2024,2024-07-29,Unión La Calera,Huachipato,2,1,0,F,3
+2024,2024-07-30,Cobreloa,Palestino,3,1,0,F,4
+2024,2024-08-03,Coquimbo Unido,Unión Española,2,2,0,F,4
+2024,2024-08-03,Everton,O'Higgins,1,1,0,F,2
+2024,2024-08-03,U. Católica,Palestino,1,1,0,F,2
+2024,2024-08-04,Audax Italiano,Ñublense,0,1,0,F,1
+2024,2024-08-04,Cobresal,Cobreloa,3,2,0,F,5
+2024,2024-08-04,Deportes Iquique,Unión La Calera,1,1,0,F,2
+2024,2024-08-04,U. de Chile,Deportes Copiapó,1,0,0,F,1
+2024,2024-08-09,Palestino,O'Higgins,4,1,0,F,5
+2024,2024-08-10,Cobreloa,Unión La Calera,2,0,0,F,2
+2024,2024-08-10,Deportes Copiapó,Ñublense,0,1,0,F,1
+2024,2024-08-10,Huachipato,Cobresal,0,0,0,F,0
+2024,2024-08-10,U. de Chile,Colo-Colo,0,0,0,F,0
+2024,2024-08-11,Audax Italiano,Unión Española,1,1,0,F,2
+2024,2024-08-11,Coquimbo Unido,Deportes Iquique,1,2,0,F,3
+2024,2024-08-11,Everton,U. Católica,0,0,0,F,0
+2024,2024-08-17,Colo-Colo,Coquimbo Unido,2,0,0,F,2
+2024,2024-08-17,Deportes Copiapó,Huachipato,0,2,0,F,2
+2024,2024-08-17,O'Higgins,U. de Chile,0,4,0,F,4
+2024,2024-08-17,Unión Española,Cobreloa,3,0,0,F,3
+2024,2024-08-18,Audax Italiano,U. Católica,2,1,0,F,3
+2024,2024-08-18,Cobresal,Deportes Iquique,2,1,0,F,3
+2024,2024-08-18,Unión La Calera,Palestino,2,1,0,F,3
+2024,2024-08-18,Ñublense,Everton,1,1,0,F,2
+2024,2024-08-23,Ñublense,Unión Española,0,0,0,F,0
+2024,2024-08-24,Coquimbo Unido,Audax Italiano,1,1,0,F,2
+2024,2024-08-24,Deportes Iquique,O'Higgins,1,3,0,F,4
+2024,2024-08-24,U. de Chile,Cobreloa,4,0,0,F,4
+2024,2024-08-24,Unión La Calera,Deportes Copiapó,3,3,0,F,6
+2024,2024-08-25,Everton,Colo-Colo,0,1,0,F,1
+2024,2024-08-25,Palestino,Cobresal,3,0,0,F,3
+2024,2024-08-25,U. Católica,Huachipato,4,0,0,F,4
+2024,2024-08-28,Cobreloa,Coquimbo Unido,1,0,0,F,1
+2024,2024-08-28,Cobresal,U. Católica,3,1,0,F,4
+2024,2024-08-28,Deportes Iquique,Deportes Copiapó,2,1,0,F,3
+2024,2024-08-28,U. de Chile,Unión Española,2,0,0,F,2
+2024,2024-08-29,Audax Italiano,Everton,1,2,0,F,3
+2024,2024-08-29,O'Higgins,Unión La Calera,1,1,0,F,2
+2024,2024-08-30,Colo-Colo,Ñublense,2,1,0,F,3
+2024,2024-08-30,Huachipato,Palestino,2,2,0,F,4
+2024,2024-08-31,Coquimbo Unido,U. de Chile,0,1,0,F,1
+2024,2024-08-31,U. Católica,Deportes Iquique,2,2,0,F,4
+2024,2024-09-01,Cobreloa,Colo-Colo,0,1,0,F,1
+2024,2024-09-01,Deportes Copiapó,Cobresal,2,2,0,F,4
+2024,2024-09-01,Everton,Unión Española,3,2,0,F,5
+2024,2024-09-01,Palestino,Ñublense,1,1,0,F,2
+2024,2024-09-02,Unión La Calera,Audax Italiano,2,1,0,F,3
+2024,2024-09-08,Huachipato,O'Higgins,1,0,0,F,1
+2024,2024-09-14,O'Higgins,Coquimbo Unido,1,1,0,F,2
+2024,2024-09-14,Ñublense,Cobresal,1,0,0,F,1
+2024,2024-09-15,Audax Italiano,Cobreloa,2,0,0,F,2
+2024,2024-09-15,Deportes Copiapó,Unión Española,2,3,0,F,5
+2024,2024-09-15,Deportes Iquique,Huachipato,3,1,0,F,4
+2024,2024-09-15,U. de Chile,Palestino,1,0,0,F,1
+2024,2024-09-24,Cobreloa,Ñublense,0,1,0,F,1
+2024,2024-09-24,Palestino,Deportes Iquique,2,0,0,F,2
+2024,2024-09-25,Cobresal,Audax Italiano,0,1,0,F,1
+2024,2024-09-25,Coquimbo Unido,Everton,2,2,0,F,4
+2024,2024-09-25,U. de Chile,Huachipato,2,1,0,F,3
+2024,2024-09-25,Unión Española,O'Higgins,0,1,0,F,1
+2024,2024-09-26,U. Católica,Deportes Copiapó,4,1,0,F,5
+2024,2024-09-28,Everton,Cobreloa,2,0,0,F,2
+2024,2024-09-29,Colo-Colo,Cobresal,2,0,0,F,2
+2024,2024-09-29,Deportes Copiapó,Palestino,2,1,0,F,3
+2024,2024-09-29,Deportes Iquique,U. de Chile,3,0,0,F,3
+2024,2024-09-29,Ñublense,Unión La Calera,0,1,0,F,1
+2024,2024-09-30,Huachipato,Coquimbo Unido,3,2,0,F,5
+2024,2024-09-30,U. Católica,Unión Española,0,2,0,F,2
+2024,2024-10-01,Audax Italiano,O'Higgins,2,0,0,F,2
+2024,2024-10-04,Colo-Colo,U. Católica,1,0,0,F,1
+2024,2024-10-05,Cobresal,Everton,2,1,0,F,3
+2024,2024-10-06,O'Higgins,U. Católica,0,2,0,F,2
+2024,2024-10-06,Palestino,Coquimbo Unido,2,0,0,F,2
+2024,2024-10-06,U. de Chile,Unión La Calera,1,0,0,F,1
+2024,2024-10-06,Unión Española,Huachipato,3,1,0,F,4
+2024,2024-10-06,Ñublense,Deportes Iquique,2,0,0,F,2
+2024,2024-10-07,Colo-Colo,Audax Italiano,2,1,0,F,3
+2024,2024-10-08,Cobreloa,Deportes Copiapó,4,1,0,F,5
+2024,2024-10-13,Everton,Unión La Calera,0,1,0,F,1
+2024,2024-10-13,Huachipato,Colo-Colo,1,2,0,F,3
+2024,2024-10-17,Unión La Calera,Colo-Colo,0,1,0,F,1
+2024,2024-10-19,O'Higgins,Ñublense,1,3,0,F,4
+2024,2024-10-19,U. Católica,U. de Chile,1,2,0,F,3
+2024,2024-10-20,Audax Italiano,Huachipato,0,2,0,F,2
+2024,2024-10-20,Coquimbo Unido,Cobresal,2,0,0,F,2
+2024,2024-10-20,Deportes Copiapó,Everton,3,5,0,F,8
+2024,2024-10-20,Deportes Iquique,Cobreloa,4,1,0,F,5
+2024,2024-10-20,Palestino,Colo-Colo,2,3,0,F,5
+2024,2024-10-20,Unión La Calera,Unión Española,0,2,0,F,2
+2024,2024-11-02,Audax Italiano,Deportes Copiapó,4,1,0,F,5
+2024,2024-11-02,Cobreloa,U. Católica,2,2,0,F,4
+2024,2024-11-02,Cobresal,O'Higgins,3,1,0,F,4
+2024,2024-11-02,Coquimbo Unido,Unión La Calera,0,0,0,F,0
+2024,2024-11-02,Everton,Huachipato,1,0,0,F,1
+2024,2024-11-02,Unión Española,Palestino,2,3,0,F,5
+2024,2024-11-03,Colo-Colo,Deportes Iquique,3,0,0,F,3
+2024,2024-11-03,Ñublense,U. de Chile,1,4,0,F,5
+2024,2024-11-09,Deportes Iquique,Unión Española,2,0,0,F,2
+2024,2024-11-09,U. Católica,Coquimbo Unido,1,2,0,F,3
+2024,2024-11-10,Deportes Copiapó,Colo-Colo,1,1,0,F,2
+2024,2024-11-10,Huachipato,Ñublense,1,0,0,F,1
+2024,2024-11-10,O'Higgins,Cobreloa,0,3,0,F,3
+2024,2024-11-10,Palestino,Audax Italiano,2,0,0,F,2
+2024,2024-11-10,U. de Chile,Everton,1,1,0,F,2
+2024,2024-11-10,Unión La Calera,Cobresal,3,0,0,F,3
+2025,2025-02-15,Deportes Iquique,Coquimbo Unido,0,3,0,F,3
+2025,2025-02-15,O'Higgins,Huachipato,0,0,0,F,0
+2025,2025-02-15,Palestino,Cobresal,2,1,0,F,3
+2025,2025-02-16,Deportes La Serena,Colo-Colo,1,3,0,F,4
+2025,2025-02-16,U. de Chile,Ñublense,5,0,0,F,5
+2025,2025-02-17,Deportes Limache,Everton,1,1,0,F,2
+2025,2025-02-17,U. Católica,Audax Italiano,3,1,0,F,4
+2025,2025-02-18,Unión La Calera,Unión Española,4,0,0,F,4
+2025,2025-02-21,Audax Italiano,Deportes Iquique,4,2,0,F,6
+2025,2025-02-21,Unión Española,Palestino,0,3,0,F,3
+2025,2025-02-22,Coquimbo Unido,U. Católica,1,0,0,F,1
+2025,2025-02-23,Cobresal,Deportes La Serena,3,1,0,F,4
+2025,2025-02-23,Huachipato,Everton,4,0,0,F,4
+2025,2025-02-23,Ñublense,Deportes Limache,1,1,0,F,2
+2025,2025-02-24,U. de Chile,Unión La Calera,1,0,0,F,1
+2025,2025-02-25,Colo-Colo,O'Higgins,0,1,0,F,1
+2025,2025-03-01,Deportes La Serena,Unión Española,1,0,0,F,1
+2025,2025-03-01,Deportes Limache,Coquimbo Unido,1,2,0,F,3
+2025,2025-03-01,Palestino,Audax Italiano,0,2,0,F,2
+2025,2025-03-01,U. Católica,Deportes Iquique,1,0,0,F,1
+2025,2025-03-02,Cobresal,U. de Chile,2,1,0,F,3
+2025,2025-03-02,Everton,Ñublense,1,2,0,F,3
+2025,2025-03-02,Huachipato,Colo-Colo,2,1,0,F,3
+2025,2025-03-03,Unión La Calera,O'Higgins,2,2,0,F,4
+2025,2025-03-08,Unión La Calera,Huachipato,1,0,0,F,1
+2025,2025-03-08,Ñublense,U. Católica,1,1,0,F,2
+2025,2025-03-09,Audax Italiano,Deportes Limache,3,1,0,F,4
+2025,2025-03-09,Coquimbo Unido,Cobresal,1,1,0,F,2
+2025,2025-03-09,Deportes Iquique,Palestino,1,3,0,F,4
+2025,2025-03-09,O'Higgins,Deportes La Serena,1,1,0,F,2
+2025,2025-03-10,Colo-Colo,Everton,2,0,0,F,2
+2025,2025-03-14,Audax Italiano,U. de Chile,1,1,0,F,2
+2025,2025-03-15,Deportes Limache,Huachipato,2,3,0,F,5
+2025,2025-03-16,Cobresal,O'Higgins,0,0,0,F,0
+2025,2025-03-16,Deportes La Serena,Unión La Calera,1,0,0,F,1
+2025,2025-03-16,Everton,Coquimbo Unido,0,0,0,F,0
+2025,2025-03-16,Palestino,Ñublense,2,0,0,F,2
+2025,2025-03-17,Deportes Iquique,Unión Española,0,4,0,F,4
+2025,2025-03-27,Colo-Colo,Palestino,1,1,0,F,2
+2025,2025-03-28,Everton,U. de Chile,2,0,0,F,2
+2025,2025-03-28,Unión Española,U. Católica,1,2,0,F,3
+2025,2025-03-29,O'Higgins,Deportes Limache,3,1,0,F,4
+2025,2025-03-29,Ñublense,Deportes Iquique,1,1,0,F,2
+2025,2025-03-30,Coquimbo Unido,Audax Italiano,2,1,0,F,3
+2025,2025-03-30,Huachipato,Deportes La Serena,3,1,0,F,4
+2025,2025-03-31,Unión La Calera,Cobresal,2,1,0,F,3
+2025,2025-04-12,Cobresal,U. Católica,1,1,0,F,2
+2025,2025-04-12,Coquimbo Unido,Huachipato,0,0,0,F,0
+2025,2025-04-13,Audax Italiano,O'Higgins,1,0,0,F,1
+2025,2025-04-13,Deportes La Serena,Everton,2,1,0,F,3
+2025,2025-04-14,Palestino,Unión La Calera,1,0,0,F,1
+2025,2025-04-15,Deportes Limache,Deportes Iquique,2,0,0,F,2
+2025,2025-04-15,Unión Española,Ñublense,3,0,0,F,3
+2025,2025-04-18,U. de Chile,Deportes La Serena,3,1,0,F,4
+2025,2025-04-19,Audax Italiano,Unión Española,2,0,0,F,2
+2025,2025-04-19,Huachipato,Cobresal,0,1,0,F,1
+2025,2025-04-19,U. Católica,Deportes Limache,2,1,0,F,3
+2025,2025-04-20,Everton,Unión La Calera,1,1,0,F,2
+2025,2025-04-20,O'Higgins,Palestino,1,0,0,F,1
+2025,2025-04-21,Ñublense,Coquimbo Unido,0,0,0,F,0
+2025,2025-04-26,Cobresal,Deportes Limache,3,1,0,F,4
+2025,2025-04-26,Colo-Colo,Coquimbo Unido,2,0,0,F,2
+2025,2025-04-26,U. Católica,Everton,6,0,0,F,6
+2025,2025-04-26,Unión La Calera,Audax Italiano,1,0,0,F,1
+2025,2025-04-26,Ñublense,Deportes La Serena,2,0,0,F,2
+2025,2025-04-27,Huachipato,Unión Española,2,1,0,F,3
+2025,2025-04-27,O'Higgins,Deportes Iquique,2,2,0,F,4
+2025,2025-04-27,Palestino,U. de Chile,2,3,0,F,5
+2025,2025-05-02,Deportes Limache,Colo-Colo,1,0,0,F,1
+2025,2025-05-03,Everton,Palestino,1,2,0,F,3
+2025,2025-05-03,U. de Chile,U. Católica,1,0,0,F,1
+2025,2025-05-03,Unión Española,Cobresal,0,1,0,F,1
+2025,2025-05-04,Audax Italiano,Deportes La Serena,2,1,0,F,3
+2025,2025-05-04,Coquimbo Unido,O'Higgins,2,0,0,F,2
+2025,2025-05-04,Deportes Iquique,Huachipato,3,0,0,F,3
+2025,2025-05-05,Ñublense,Unión La Calera,1,1,0,F,2
+2025,2025-05-17,Cobresal,Audax Italiano,0,1,0,F,1
+2025,2025-05-17,O'Higgins,U. Católica,2,0,0,F,2
+2025,2025-05-17,Unión La Calera,Coquimbo Unido,0,1,0,F,1
+2025,2025-05-18,Deportes Limache,Palestino,0,1,0,F,1
+2025,2025-05-19,U. de Chile,Huachipato,5,1,0,F,6
+2025,2025-05-19,Unión Española,Everton,0,3,0,F,3
+2025,2025-05-20,Colo-Colo,Ñublense,2,2,0,F,4
+2025,2025-05-20,Deportes La Serena,Deportes Iquique,2,1,0,F,3
+2025,2025-05-24,Colo-Colo,Unión Española,4,1,0,F,5
+2025,2025-05-24,Deportes Limache,U. de Chile,2,0,0,F,2
+2025,2025-05-24,Everton,Cobresal,2,2,0,F,4
+2025,2025-05-25,Coquimbo Unido,Palestino,0,0,0,F,0
+2025,2025-05-25,U. Católica,Deportes La Serena,1,3,0,F,4
+2025,2025-05-25,Ñublense,O'Higgins,0,1,0,F,1
+2025,2025-05-26,Deportes Iquique,Unión La Calera,0,1,0,F,1
+2025,2025-05-27,Audax Italiano,Huachipato,4,3,0,F,7
+2025,2025-05-31,Deportes La Serena,Coquimbo Unido,2,4,0,F,6
+2025,2025-05-31,Huachipato,Ñublense,0,1,0,F,1
+2025,2025-05-31,U. de Chile,O'Higgins,6,0,0,F,6
+2025,2025-06-01,Everton,Audax Italiano,1,1,0,F,2
+2025,2025-06-01,Palestino,U. Católica,1,1,0,F,2
+2025,2025-06-01,Unión La Calera,Colo-Colo,0,1,0,F,1
+2025,2025-06-02,Cobresal,Deportes Iquique,2,1,0,F,3
+2025,2025-06-03,Unión Española,Deportes Limache,2,2,0,F,4
+2025,2025-06-13,Deportes Iquique,Colo-Colo,2,2,0,F,4
+2025,2025-06-14,Deportes Limache,Unión La Calera,0,1,0,F,1
+2025,2025-06-14,Palestino,Deportes La Serena,2,1,0,F,3
+2025,2025-06-14,U. Católica,Huachipato,1,0,0,F,1
+2025,2025-06-15,Coquimbo Unido,U. de Chile,1,0,0,F,1
+2025,2025-06-15,O'Higgins,Unión Española,1,0,0,F,1
+2025,2025-06-16,Ñublense,Audax Italiano,2,3,0,F,5
+2025,2025-06-17,Colo-Colo,Cobresal,4,0,0,F,4
+2025,2025-06-17,Deportes Iquique,Everton,1,2,0,F,3
+2025,2025-06-20,Unión La Calera,U. Católica,1,1,0,F,2
+2025,2025-06-21,Huachipato,Palestino,2,2,0,F,4
+2025,2025-06-21,U. de Chile,Deportes Iquique,3,1,0,F,4
+2025,2025-06-21,Unión Española,Coquimbo Unido,0,2,0,F,2
+2025,2025-06-22,Audax Italiano,Colo-Colo,2,1,0,F,3
+2025,2025-06-22,Cobresal,Ñublense,1,1,0,F,2
+2025,2025-06-22,Deportes La Serena,Deportes Limache,1,1,0,F,2
+2025,2025-06-23,Everton,O'Higgins,0,1,0,F,1
+2025,2025-07-05,Unión Española,U. de Chile,0,2,0,F,2
+2025,2025-07-06,U. Católica,Colo-Colo,2,0,0,F,2
+2025,2025-07-12,U. de Chile,Colo-Colo,2,1,0,F,3
+2025,2025-07-18,Everton,Deportes Limache,0,0,0,F,0
+2025,2025-07-19,Colo-Colo,Deportes La Serena,2,1,0,F,3
+2025,2025-07-19,Coquimbo Unido,Deportes Iquique,4,1,0,F,5
+2025,2025-07-19,Unión Española,Unión La Calera,3,1,0,F,4
+2025,2025-07-20,Audax Italiano,U. Católica,1,1,0,F,2
+2025,2025-07-20,Ñublense,U. de Chile,2,2,0,F,4
+2025,2025-07-21,Huachipato,O'Higgins,2,1,0,F,3
+2025,2025-07-25,Deportes Limache,Ñublense,0,1,0,F,1
+2025,2025-07-26,Deportes La Serena,Cobresal,0,2,0,F,2
+2025,2025-07-26,Everton,Huachipato,4,1,0,F,5
+2025,2025-07-27,Deportes Iquique,Audax Italiano,1,0,0,F,1
+2025,2025-07-27,O'Higgins,Colo-Colo,1,1,0,F,2
+2025,2025-07-27,Palestino,Unión Española,1,0,0,F,1
+2025,2025-07-27,U. Católica,Coquimbo Unido,0,3,0,F,3
+2025,2025-07-28,Unión La Calera,U. de Chile,0,4,0,F,4
+2025,2025-08-01,Audax Italiano,Palestino,1,1,0,F,2
+2025,2025-08-02,Coquimbo Unido,Deportes Limache,2,1,0,F,3
+2025,2025-08-02,Deportes Iquique,U. Católica,2,2,0,F,4
+2025,2025-08-02,Unión Española,Deportes La Serena,1,0,0,F,1
+2025,2025-08-03,Colo-Colo,Huachipato,2,2,0,F,4
+2025,2025-08-03,O'Higgins,Unión La Calera,1,0,0,F,1
+2025,2025-08-03,Ñublense,Everton,1,0,0,F,1
+2025,2025-08-04,U. de Chile,Cobresal,0,1,0,F,1
+2025,2025-08-08,Palestino,Deportes Iquique,2,0,0,F,2
+2025,2025-08-09,Deportes La Serena,O'Higgins,3,3,0,F,6
+2025,2025-08-09,Huachipato,Unión La Calera,1,0,0,F,1
+2025,2025-08-09,U. de Chile,Unión Española,4,1,0,F,5
+2025,2025-08-10,Cobresal,Coquimbo Unido,1,2,0,F,3
+2025,2025-08-10,Everton,Colo-Colo,1,1,0,F,2
+2025,2025-08-11,Deportes Limache,Audax Italiano,4,0,0,F,4
+2025,2025-08-15,Unión Española,Deportes Iquique,2,2,0,F,4
+2025,2025-08-16,Colo-Colo,U. Católica,1,4,0,F,5
+2025,2025-08-16,O'Higgins,Cobresal,1,0,0,F,1
+2025,2025-08-16,Unión La Calera,Deportes La Serena,1,1,0,F,2
+2025,2025-08-16,Ñublense,Palestino,1,0,0,F,1
+2025,2025-08-17,Coquimbo Unido,Everton,2,1,0,F,3
+2025,2025-08-17,Huachipato,Deportes Limache,4,0,0,F,4
+2025,2025-08-17,U. de Chile,Audax Italiano,1,3,0,F,4
+2025,2025-08-22,Palestino,Colo-Colo,0,0,0,F,0
+2025,2025-08-23,Audax Italiano,Coquimbo Unido,0,1,0,F,1
+2025,2025-08-23,Cobresal,Unión La Calera,1,0,0,F,1
+2025,2025-08-23,Deportes Limache,O'Higgins,2,2,0,F,4
+2025,2025-08-24,Deportes Iquique,Ñublense,0,2,0,F,2
+2025,2025-08-24,Deportes La Serena,Huachipato,0,2,0,F,2
+2025,2025-08-24,U. Católica,Unión Española,2,0,0,F,2
+2025,2025-08-28,Everton,Deportes La Serena,3,1,0,F,4
+2025,2025-08-29,Unión La Calera,Palestino,1,2,0,F,3
+2025,2025-08-30,Huachipato,Coquimbo Unido,0,1,0,F,1
+2025,2025-08-30,O'Higgins,Audax Italiano,3,2,0,F,5
+2025,2025-08-30,U. Católica,Cobresal,2,1,0,F,3
+2025,2025-08-31,Colo-Colo,U. de Chile,1,0,0,F,1
+2025,2025-08-31,Deportes Iquique,Deportes Limache,2,1,0,F,3
+2025,2025-08-31,Ñublense,Unión Española,1,2,0,F,3
+2025,2025-09-07,Cobresal,Palestino,2,1,0,F,3
+2025,2025-09-12,Coquimbo Unido,Ñublense,2,1,0,F,3
+2025,2025-09-12,Unión La Calera,Everton,1,0,0,F,1
+2025,2025-09-13,Cobresal,Huachipato,3,2,0,F,5
+2025,2025-09-13,Deportes Limache,U. Católica,0,1,0,F,1
+2025,2025-09-13,Palestino,O'Higgins,1,2,0,F,3
+2025,2025-09-13,Unión Española,Audax Italiano,3,4,0,F,7
+2025,2025-09-26,Colo-Colo,Deportes Iquique,4,0,0,F,4
+2025,2025-09-28,Deportes La Serena,U. de Chile,1,1,0,F,2
+2025,2025-10-09,U. Católica,Ñublense,1,0,0,F,1
+2025,2025-10-12,Unión Española,Huachipato,4,2,0,F,6
+2025,2025-10-13,U. de Chile,Palestino,2,1,0,F,3
+2025,2025-10-17,Audax Italiano,Unión La Calera,4,3,0,F,7
+2025,2025-10-17,Deportes Iquique,O'Higgins,2,3,0,F,5
+2025,2025-10-18,Deportes La Serena,Ñublense,1,1,0,F,2
+2025,2025-10-18,Deportes Limache,Cobresal,2,0,0,F,2
+2025,2025-10-19,Coquimbo Unido,Colo-Colo,1,0,0,F,1
+2025,2025-10-19,Everton,U. Católica,0,3,0,F,3
+2025,2025-10-24,Palestino,Everton,2,1,0,F,3
+2025,2025-10-25,Deportes La Serena,Audax Italiano,2,1,0,F,3
+2025,2025-10-25,Huachipato,Deportes Iquique,1,1,0,F,2
+2025,2025-10-26,Cobresal,Unión Española,1,0,0,F,1
+2025,2025-10-26,O'Higgins,Coquimbo Unido,0,1,0,F,1
+2025,2025-10-26,U. Católica,U. de Chile,1,0,0,F,1
+2025,2025-10-26,Unión La Calera,Ñublense,3,0,0,F,3
+2025,2025-10-27,Colo-Colo,Deportes Limache,2,2,0,F,4
+2025,2025-10-31,Audax Italiano,Cobresal,1,2,0,F,3
+2025,2025-10-31,Deportes Iquique,Deportes La Serena,1,2,0,F,3
+2025,2025-11-01,Ñublense,Colo-Colo,0,1,0,F,1
+2025,2025-11-02,Coquimbo Unido,Unión La Calera,2,0,0,F,2
+2025,2025-11-02,Everton,Unión Española,0,0,0,F,0
+2025,2025-11-02,Huachipato,U. de Chile,1,0,0,F,1
+2025,2025-11-02,U. Católica,O'Higgins,0,2,0,F,2
+2025,2025-11-03,Palestino,Deportes Limache,2,1,0,F,3
+2025,2025-11-05,U. de Chile,Everton,2,0,0,F,2
+2025,2025-11-07,Unión La Calera,Deportes Iquique,1,2,0,F,3
+2025,2025-11-08,Deportes La Serena,U. Católica,0,1,0,F,1
+2025,2025-11-08,O'Higgins,Ñublense,4,2,0,F,6
+2025,2025-11-08,Palestino,Coquimbo Unido,1,2,0,F,3
+2025,2025-11-08,Unión Española,Colo-Colo,1,2,0,F,3
+2025,2025-11-09,Cobresal,Everton,1,2,0,F,3
+2025,2025-11-09,Huachipato,Audax Italiano,2,1,0,F,3
+2025,2025-11-09,U. de Chile,Deportes Limache,4,3,0,F,7
+2025,2025-11-21,Audax Italiano,Everton,2,0,0,F,2
+2025,2025-11-21,Deportes Iquique,Cobresal,2,1,0,F,3
+2025,2025-11-21,Deportes Limache,Unión Española,1,0,0,F,1
+2025,2025-11-22,Coquimbo Unido,Deportes La Serena,2,1,0,F,3
+2025,2025-11-22,U. Católica,Palestino,2,1,0,F,3
+2025,2025-11-23,Colo-Colo,Unión La Calera,4,1,0,F,5
+2025,2025-11-23,O'Higgins,U. de Chile,0,1,0,F,1
+2025,2025-11-24,Ñublense,Huachipato,0,1,0,F,1
+2025,2025-11-28,Cobresal,Colo-Colo,3,0,0,F,3
+2025,2025-11-29,Deportes La Serena,Palestino,0,3,0,F,3
+2025,2025-11-29,Huachipato,U. Católica,0,0,0,F,0
+2025,2025-11-30,Everton,Deportes Iquique,0,1,0,F,1
+2025,2025-11-30,Unión Española,O'Higgins,2,4,0,F,6
+2025,2025-11-30,Unión La Calera,Deportes Limache,0,1,0,F,1
+2025,2025-12-01,Audax Italiano,Ñublense,1,0,0,F,1
+2025,2025-12-02,U. de Chile,Coquimbo Unido,1,1,0,F,2
+2025,2025-12-05,Palestino,Huachipato,2,2,0,F,4
+2025,2025-12-06,Coquimbo Unido,Unión Española,4,2,0,F,6
+2025,2025-12-06,Deportes Iquique,U. de Chile,2,3,0,F,5
+2025,2025-12-06,Deportes Limache,Deportes La Serena,1,0,0,F,1
+2025,2025-12-06,O'Higgins,Everton,1,0,0,F,1
+2025,2025-12-06,U. Católica,Unión La Calera,2,1,0,F,3
+2025,2025-12-07,Colo-Colo,Audax Italiano,1,2,0,F,3
+2025,2025-12-07,Ñublense,Cobresal,5,0,0,F,5
+2026,2026-01-30,U. de Chile,Audax Italiano,0,0,0,F,0
+2026,2026-01-31,Cobresal,Huachipato,1,0,0,F,1
+2026,2026-01-31,Deportes Limache,Colo-Colo,3,1,0,F,4
+2026,2026-01-31,U. de Concepción,Coquimbo Unido,1,0,0,F,1
+2026,2026-02-01,Deportes La Serena,U. Católica,2,2,0,F,4
+2026,2026-02-01,Palestino,Ñublense,1,1,0,F,2
+2026,2026-02-02,Everton,Unión La Calera,3,0,0,ADJ,3
+2026,2026-02-02,O'Higgins,Deportes Concepción,2,1,0,F,3
+2026,2026-02-06,Audax Italiano,U. de Concepción,3,0,0,F,3
+2026,2026-02-07,Colo-Colo,Everton,2,0,0,F,2
+2026,2026-02-07,Coquimbo Unido,Palestino,3,1,0,F,4
+2026,2026-02-07,O'Higgins,Deportes La Serena,1,0,0,F,1
+2026,2026-02-08,Huachipato,U. de Chile,2,1,0,F,3
+2026,2026-02-08,U. Católica,Deportes Concepción,2,0,0,F,2
+2026,2026-02-08,Ñublense,Deportes Limache,1,1,0,F,2
+2026,2026-02-09,Unión La Calera,Cobresal,0,3,0,ADJ,3
+2026,2026-02-13,Everton,Huachipato,0,3,0,F,3
+2026,2026-02-13,Palestino,U. de Chile,0,0,0,F,0
+2026,2026-02-14,Cobresal,U. Católica,3,2,0,F,5
+2026,2026-02-14,Deportes La Serena,Coquimbo Unido,0,1,0,F,1
+2026,2026-02-14,Deportes Limache,O'Higgins,2,1,0,F,3
+2026,2026-02-15,Colo-Colo,Unión La Calera,1,0,0,F,1
+2026,2026-02-15,U. de Concepción,Deportes Concepción,2,1,0,F,3
+2026,2026-02-15,Ñublense,Audax Italiano,1,0,0,F,1
+2026,2026-02-20,Deportes Concepción,Cobresal,1,1,0,F,2
+2026,2026-02-20,Unión La Calera,Ñublense,0,1,0,F,1
+2026,2026-02-21,Huachipato,Palestino,2,1,0,F,3
+2026,2026-02-21,O'Higgins,Colo-Colo,0,1,0,F,1
+2026,2026-02-21,U. Católica,Coquimbo Unido,3,1,0,F,4
+2026,2026-02-22,Audax Italiano,Everton,1,0,0,F,1
+2026,2026-02-22,Deportes La Serena,U. de Concepción,1,1,0,F,2
+2026,2026-02-22,U. de Chile,Deportes Limache,2,2,0,F,4
+2026,2026-02-27,Cobresal,Deportes La Serena,0,1,0,F,1
+2026,2026-02-27,Unión La Calera,Audax Italiano,3,0,0,F,3
+2026,2026-02-28,Coquimbo Unido,Deportes Concepción,0,1,0,F,1
+2026,2026-02-28,Deportes Limache,Huachipato,3,0,0,F,3
+2026,2026-02-28,Palestino,O'Higgins,4,2,0,F,6
+2026,2026-03-01,Colo-Colo,U. de Chile,0,1,0,F,1
+2026,2026-03-01,U. de Concepción,Everton,0,3,0,F,3
+2026,2026-03-01,Ñublense,U. Católica,1,2,0,F,3
+2026,2026-03-06,Deportes Concepción,Ñublense,0,2,0,F,2
+2026,2026-03-06,Deportes La Serena,Unión La Calera,3,0,0,F,3
+2026,2026-03-07,Audax Italiano,Colo-Colo,0,1,0,F,1
+2026,2026-03-07,Everton,Deportes Limache,1,0,0,F,1
+2026,2026-03-07,Huachipato,Coquimbo Unido,1,3,0,F,4
+2026,2026-03-07,O'Higgins,U. Católica,1,0,0,F,1
+2026,2026-03-08,Palestino,Cobresal,4,2,0,F,6
+2026,2026-03-09,U. de Chile,U. de Concepción,1,1,0,F,2
+2026,2026-03-13,Audax Italiano,Deportes Concepción,3,0,0,F,3
+2026,2026-03-14,Coquimbo Unido,U. de Chile,0,1,0,F,1
+2026,2026-03-14,U. Católica,Everton,2,2,0,F,4
+2026,2026-03-15,Cobresal,Deportes Limache,2,5,0,F,7
+2026,2026-03-15,U. de Concepción,Palestino,1,0,0,F,1
+2026,2026-03-15,Ñublense,Deportes La Serena,2,2,0,F,4
+2026,2026-03-16,Colo-Colo,Huachipato,2,0,0,F,2
+2026,2026-03-16,Unión La Calera,O'Higgins,3,3,0,F,6
+2026,2026-04-02,U. Católica,Palestino,6,1,0,F,7
+2026,2026-04-03,Coquimbo Unido,Cobresal,3,2,0,F,5
+2026,2026-04-03,O'Higgins,Audax Italiano,2,1,0,F,3
+2026,2026-04-04,Deportes Limache,Unión La Calera,4,0,0,F,4
+2026,2026-04-04,Everton,Ñublense,0,0,0,F,0
+2026,2026-04-05,Deportes Concepción,Colo-Colo,0,1,0,F,1
+2026,2026-04-05,U. de Chile,Deportes La Serena,4,0,0,F,4
+2026,2026-04-06,Huachipato,U. de Concepción,5,1,0,F,6
+2026,2026-04-10,O'Higgins,Huachipato,0,2,0,F,2
+2026,2026-04-11,Audax Italiano,U. Católica,3,4,0,F,7
+2026,2026-04-11,Deportes La Serena,Everton,1,0,0,F,1
+2026,2026-04-11,Palestino,Deportes Limache,1,0,0,F,1
+2026,2026-04-12,U. de Concepción,Cobresal,1,0,0,F,1
+2026,2026-04-12,Ñublense,U. de Chile,1,0,0,F,1
+2026,2026-04-13,Unión La Calera,Deportes Concepción,1,0,0,F,1
+2026,2026-04-17,Deportes Limache,U. de Concepción,3,0,0,F,3
+2026,2026-04-18,Deportes Concepción,Deportes La Serena,3,3,0,F,6
+2026,2026-04-18,Everton,U. de Chile,0,0,0,F,0
+2026,2026-04-19,Cobresal,O'Higgins,2,3,0,F,5
+2026,2026-04-19,Colo-Colo,Palestino,0,1,0,F,1
+2026,2026-04-19,Coquimbo Unido,Ñublense,1,1,0,F,2
+2026,2026-04-19,Huachipato,Audax Italiano,3,2,0,F,5
+2026,2026-04-20,U. Católica,Unión La Calera,1,2,0,F,3
+2026,2026-04-23,Palestino,Deportes Concepción,0,1,0,F,1
+2026,2026-04-24,Audax Italiano,Deportes Limache,2,2,0,F,4
+2026,2026-04-24,Unión La Calera,Coquimbo Unido,1,2,0,F,3
+2026,2026-04-25,U. de Chile,U. Católica,1,0,0,F,1
+2026,2026-04-25,Ñublense,O'Higgins,0,2,0,F,2
+2026,2026-04-26,Deportes La Serena,Huachipato,0,0,0,F,0
+2026,2026-04-26,Everton,Cobresal,3,1,0,F,4
+2026,2026-04-26,U. de Concepción,Colo-Colo,1,2,0,F,3
+2026,2026-05-03,Colo-Colo,Coquimbo Unido,3,1,0,F,4
+2026,2026-05-15,Coquimbo Unido,Audax Italiano,3,0,0,F,3
+2026,2026-05-15,Palestino,Deportes La Serena,5,1,0,F,6
+2026,2026-05-16,Deportes Limache,U. Católica,0,2,0,F,2
+2026,2026-05-16,O'Higgins,U. de Concepción,0,1,0,F,1
+2026,2026-05-17,Cobresal,U. de Chile,1,0,0,F,1
+2026,2026-05-17,Colo-Colo,Ñublense,6,2,0,F,8
+2026,2026-05-17,Deportes Concepción,Everton,0,2,0,F,2
+2026,2026-05-17,Huachipato,Unión La Calera,3,1,0,F,4
+2026,2026-05-22,Everton,Coquimbo Unido,1,1,0,F,2
+2026,2026-05-23,Audax Italiano,Cobresal,2,1,0,F,3
+2026,2026-05-23,Unión La Calera,Palestino,1,2,0,F,3
+2026,2026-05-23,Ñublense,U. de Concepción,2,2,0,F,4
+2026,2026-05-24,Deportes Concepción,Huachipato,2,0,0,F,2
+2026,2026-05-24,Deportes La Serena,Deportes Limache,4,1,0,F,5
+2026,2026-05-24,U. Católica,Colo-Colo,1,2,0,F,3
+2026,2026-05-29,Cobresal,Ñublense,0,1,0,F,1
+2026,2026-05-29,U. de Concepción,Unión La Calera,0,0,0,F,0
+2026,2026-05-30,Deportes La Serena,Colo-Colo,2,4,0,F,6
+2026,2026-05-30,U. de Chile,Deportes Concepción,2,1,0,F,3
+2026,2026-05-31,Deportes Limache,Coquimbo Unido,2,3,0,F,5
+2026,2026-05-31,Huachipato,U. Católica,0,3,0,F,3
+2026,2026-05-31,O'Higgins,Everton,2,3,0,F,5
+2026,2026-05-31,Palestino,Audax Italiano,0,0,0,F,0
+2026,2026-06-12,Audax Italiano,Deportes La Serena,1,1,0,F,2
+2026,2026-06-13,Colo-Colo,Cobresal,3,0,0,F,3
+2026,2026-06-13,Coquimbo Unido,O'Higgins,0,0,0,F,0
+2026,2026-06-13,Everton,Palestino,1,2,0,F,3
+2026,2026-06-13,Ñublense,Huachipato,2,2,0,F,4
+2026,2026-06-14,Deportes Concepción,Deportes Limache,3,2,0,F,5
+2026,2026-06-14,U. Católica,U. de Concepción,5,1,0,F,6
+2026,2026-06-14,Unión La Calera,U. de Chile,2,2,0,F,4
+2026,2026-06-18,U. de Chile,O'Higgins,2,0,0,F,2
+2026,2026-07-24,Colo-Colo,Deportes Limache,3,1,0,F,4
+2026,2026-07-25,Huachipato,Cobresal,3,3,0,F,6
+2026,2026-07-25,U. Católica,Deportes La Serena,3,3,0,F,6
+2026,2026-07-26,Audax Italiano,U. de Chile,1,2,0,F,3
+2026,2026-07-26,Deportes Concepción,O'Higgins,2,0,0,F,2
+2026,2026-07-26,Ñublense,Palestino,2,0,0,F,2
+2026,2026-07-27,Unión La Calera,Everton,1,1,0,F,2
+2026,2026-07-31,U. de Concepción,Audax Italiano,0,1,0,F,1
+2026,2026-08-01,Cobresal,Unión La Calera,4,0,0,F,4
+2026,2026-08-01,Everton,Colo-Colo,3,4,0,F,7
+2026,2026-08-01,Palestino,Coquimbo Unido,2,1,0,F,3
+2026,2026-08-02,Deportes Concepción,U. Católica,3,0,0,F,3
+2026,2026-08-02,Deportes La Serena,O'Higgins,1,2,0,F,3
+2026,2026-08-02,U. de Chile,Huachipato,2,0,0,F,2
+2026,2026-08-07,U. Católica,Cobresal,2,0,0,F,2
+2026,2026-08-08,Coquimbo Unido,Deportes La Serena,1,1,0,F,2
+2026,2026-08-08,Huachipato,Everton,1,4,0,F,5
+2026,2026-08-09,Deportes Concepción,U. de Concepción,1,0,0,F,1
+2026,2026-08-09,O'Higgins,Deportes Limache,1,3,0,F,4
+2026,2026-08-09,U. de Chile,Palestino,2,1,0,F,3
+2026,2026-08-09,Unión La Calera,Colo-Colo,1,2,0,F,3
+2026,2026-08-10,Audax Italiano,Ñublense,2,2,0,F,4
+2026,2026-08-14,U. de Concepción,Deportes La Serena,0,2,0,F,2
+2026,2026-08-15,Deportes Limache,U. de Chile,1,3,0,F,4
+2026,2026-08-15,Everton,Audax Italiano,1,1,0,F,2
+2026,2026-08-16,Cobresal,Deportes Concepción,0,2,0,F,2
+2026,2026-08-16,Colo-Colo,O'Higgins,2,2,0,F,4
+2026,2026-08-16,Ñublense,Unión La Calera,2,1,0,F,3
+2026,2026-08-17,Palestino,Huachipato,5,1,0,F,6
+2026,2026-08-21,Audax Italiano,Unión La Calera,0,0,0,F,0
+2026,2026-08-22,Huachipato,Deportes Limache,1,3,0,F,4
+2026,2026-08-22,U. Católica,Ñublense,1,2,0,F,3
+2026,2026-08-23,Deportes Concepción,Coquimbo Unido,1,1,0,F,2
+2026,2026-08-23,Deportes La Serena,Cobresal,3,3,0,F,6
+2026,2026-08-23,O'Higgins,Palestino,0,1,0,F,1
+2026,2026-08-23,U. de Chile,Colo-Colo,1,2,0,F,3
+2026,2026-08-24,Everton,U. de Concepción,3,1,0,F,4
+2026,2026-08-26,Coquimbo Unido,U. Católica,1,2,0,F,3
+2026,2026-08-28,Cobresal,Palestino,2,0,0,F,2
+2026,2026-08-29,Deportes Limache,Everton,0,3,0,F,3
+2026,2026-08-29,Ñublense,Deportes Concepción,0,1,0,F,1
+2026,2026-08-30,Colo-Colo,Audax Italiano,5,1,0,F,6
+2026,2026-08-30,U. de Concepción,U. de Chile,2,1,0,F,3
+2026,2026-08-31,U. Católica,O'Higgins,3,2,0,F,5
+2026,2026-08-31,Unión La Calera,Deportes La Serena,0,1,0,F,1
+2026,2026-09-02,Coquimbo Unido,U. de Concepción,1,0,0,F,1
+2026,2026-09-02,Deportes Limache,Ñublense,2,0,0,F,2
+2026,2026-09-04,Deportes Concepción,Audax Italiano,0,1,0,F,1
+2026,2026-09-05,Everton,U. Católica,0,1,0,F,1
+2026,2026-09-05,U. de Chile,Coquimbo Unido,4,2,0,F,6
+2026,2026-09-06,Deportes La Serena,Ñublense,2,1,0,F,3
+2026,2026-09-06,Huachipato,Colo-Colo,0,0,0,F,0
+2026,2026-09-06,O'Higgins,Unión La Calera,2,1,0,F,3
+2026,2026-09-06,Palestino,U. de Concepción,2,1,0,F,3
+2026,2026-09-07,Deportes Limache,Cobresal,3,0,0,F,3
+2026,2026-09-12,Cobresal,Coquimbo Unido,3,2,0,F,5
+2026,2026-09-12,Palestino,U. Católica,2,3,0,F,5
+2026,2026-09-12,Ñublense,Everton,1,3,0,F,4
+2026,2026-09-13,Audax Italiano,O'Higgins,1,0,0,F,1
+2026,2026-09-13,Colo-Colo,Deportes Concepción,1,1,0,F,2
+2026,2026-09-13,Deportes La Serena,U. de Chile,0,3,0,F,3
+2026,2026-09-14,Unión La Calera,Deportes Limache,1,0,0,F,1
+2026,2026-09-16,Coquimbo Unido,Huachipato,0,1,0,F,1
+2026,2026-10-02,U. de Concepción,Huachipato,0,2,0,F,2
+2026,2026-10-10,Cobresal,U. de Concepción,1,1,0,F,2
+2026,2026-10-10,Huachipato,O'Higgins,2,0,0,F,2
+2026,2026-10-11,Coquimbo Unido,Colo-Colo,5,2,0,F,7
+2026,2026-10-11,Deportes Concepción,Unión La Calera,1,1,0,F,2
+2026,2026-10-11,Deportes Limache,Palestino,2,2,0,F,4
+2026,2026-10-11,Everton,Deportes La Serena,3,2,0,F,5
+2026,2026-10-12,U. de Chile,Ñublense,6,0,0,F,6
+2026,2026-10-23,Audax Italiano,Huachipato,1,1,0,F,2
+2026,2026-10-24,Deportes La Serena,Deportes Concepción,3,1,0,F,4
+2026,2026-10-24,O'Higgins,Cobresal,1,1,0,F,2
+2026,2026-10-25,Palestino,Colo-Colo,1,1,0,F,2
+2026,2026-10-25,U. de Concepción,Deportes Limache,0,1,0,F,1
+2026,2026-10-25,Unión La Calera,U. Católica,3,1,0,F,4
+2026,2026-10-25,Ñublense,Coquimbo Unido,2,1,0,F,3
+2026,2026-10-26,U. de Chile,Everton,4,1,0,F,5
+2026,2026-10-28,U. Católica,Audax Italiano,1,1,0,F,2
+2026,2026-10-30,Colo-Colo,U. de Concepción,6,1,0,F,7
+2026,2026-10-30,Coquimbo Unido,Unión La Calera,1,0,0,F,1
+2026,2026-10-31,O'Higgins,Ñublense,1,0,0,F,1
+2026,2026-11-01,Cobresal,Everton,2,2,0,F,4
+2026,2026-11-01,Huachipato,Deportes La Serena,0,0,0,F,0
+2026,2026-11-01,U. Católica,U. de Chile,1,0,0,F,1

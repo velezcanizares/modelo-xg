@@ -1,0 +1,47 @@
+# Datos de goles en Supabase
+
+Proyecto Supabase: **goles-chile** (región São Paulo), URL `https://hytahhpvixllmciwzybc.supabase.co`.
+Panel: https://supabase.com/dashboard/project/hytahhpvixllmciwzybc
+
+## Tablas
+
+| Tabla | Contenido | Clave |
+|---|---|---|
+| partidos | base principal (antes resultados_chile.csv) | fecha, local, visita |
+| fbref_calendario | calendario crudo de FBref por temporada, incluye partidos por jugar | se reemplaza por temporada |
+| jugadores_partido | estadísticas por jugador y partido (`--jugadores`) | se reemplaza por temporada |
+| equivalencia_equipos | nombres de fuente → nombre canónico | nombre_fuente |
+| estadios, estadio_habitual | estadios con coordenadas y el habitual de cada equipo | |
+| clima_partidos | estadio y clima Open-Meteo de cada partido | fecha, local, visita |
+| pronosticos_backtest, metricas_backtest | backtest walk-forward 2025 y 2026 | |
+
+Todas tienen RLS: cualquiera con la clave publicable puede **leer**; solo la clave **secreta** puede escribir.
+
+## Claves (nunca en el código)
+
+En el panel: Project Settings → API Keys.
+- Clave **publicable** (`sb_publishable_...`): para la app Streamlit (solo lectura).
+- Clave **secreta** (`sb_secret_...`): solo en tu Mac, para los scripts que escriben.
+
+En el Mac, agrega a `~/.zshrc` (o crea un archivo `.env` que no compartas):
+```
+export SUPABASE_URL="https://hytahhpvixllmciwzybc.supabase.co"
+export SUPABASE_KEY="sb_secret_..."
+```
+Para la app, en `estudio_goles/.streamlit/secrets.toml` (o en los secrets de Streamlit Cloud):
+```
+SUPABASE_URL = "https://hytahhpvixllmciwzybc.supabase.co"
+SUPABASE_KEY = "sb_publishable_..."
+```
+
+## Uso
+
+```
+pip install supabase
+cd "~/Documents/Modelo XG/supabase"
+python3 cargar_supabase.py          # carga inicial de todo (se puede repetir sin duplicar)
+cd ..
+python3 bajar_soccerdata.py         # descarga FBref y sube lo nuevo a Supabase
+python3 bajar_soccerdata.py --jugadores
+```
+Desde cualquier otro equipo basta `db_supabase.leer("partidos")` con la clave publicable.

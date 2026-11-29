@@ -1,0 +1,14 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+downloaded_files/
+cache_fbref/
+.atl/
+
+# Credenciales y respaldos locales de la base
+.env
+.streamlit/secrets.toml
+respaldos/

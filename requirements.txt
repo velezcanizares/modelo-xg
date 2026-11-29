@@ -1,0 +1,12 @@
+# Datos y base
+pandas
+pyarrow            # armar_base_chile.py lee games.parquet
+supabase
+# Descarga desde FBref
+soccerdata
+beautifulsoup4
+lxml
+curl_cffi          # opcional: bajar_jugadores_fbref.py
+seleniumbase       # opcional: bajar_jugadores_fbref.py
+# Pruebas
+pytest
