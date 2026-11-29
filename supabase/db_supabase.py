@@ -94,3 +94,11 @@ def reemplazar(tabla: str, df: pd.DataFrame, **filtros) -> int:
         q = q.eq(col, val)
     q.execute()
     return subir(tabla, df)
+
+
+def actualizar(tabla: str, valores: dict, **filtros) -> int:
+    """Actualiza las filas que cumplen los filtros (columna=valor) y devuelve cuántas cambiaron."""
+    q = _tabla(tabla).update(valores)
+    for col, val in filtros.items():
+        q = q.eq(col, val)
+    return len(q.execute().data)

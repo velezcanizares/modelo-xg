@@ -61,4 +61,21 @@ Para agregar un equipo o una variante de nombre:
 1. Agrega una fila a `equivalencia_equipos.csv` (`nombre_fuente,nombre`).
 2. Carga la semilla a la base con `cargar_supabase.py`.
 
-Pendiente: la migración `homologar_supabase.py` (T3), que todavía no existe. Las tablas ya cargadas en Supabase con nombres no canónicos se corrigen con esa migración, no con estos scripts.
+### Migración de nombres
+
+Las tablas ya cargadas con nombres no canónicos se corrigen con `homologar_supabase.py`, no con los scripts de carga.
+
+Desde la carpeta del proyecto, con la clave secreta solo en la terminal (nunca en el código):
+```
+export SUPABASE_URL="https://hytahhpvixllmciwzybc.supabase.co"
+export SUPABASE_KEY="sb_secret_..."
+python3 supabase/homologar_supabase.py --simular    # 1.º: muestra qué cambiaría, no escribe en Supabase
+python3 supabase/homologar_supabase.py --aplicar    # 2.º: sube la semilla y actualiza los nombres
+```
+
+- Sin ninguna opción el script se comporta como `--simular`.
+- Lee `partidos`, `fbref_calendario`, `jugadores_partido`, `clima_partidos`, `pronosticos_backtest` y `estadio_habitual`. Una tabla que no existe se informa y se omite.
+- Antes de planificar guarda un respaldo CSV de cada tabla leída en `./respaldos/<AAAAMMDD-HHMMSS>/`. La carpeta `respaldos/` está en `.gitignore`, así que los respaldos no se suben a git.
+- Si hay nombres sin equivalencia, imprime `Equipos sin equivalencia: [...]` y sale con código 1.
+- Si al homologar dos filas quedarían con la misma clave (`partidos` y `clima_partidos`: fecha, local, visita; `estadio_habitual`: equipo, desde), imprime `Colisión de clave en <tabla>: <clave>` por cada una, sale con código 1 y no escribe nada.
+- Con `--aplicar`, al final vuelve a leer las tablas: si queda algún nombre fuera del catálogo lo lista y sale con código 1; si no queda ninguno imprime `Verificación: sin nombres fuera del catálogo`.

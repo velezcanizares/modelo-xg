@@ -11,6 +11,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Agentes del equipo en `.pi/agents/`: `implementador` (Sonnet 5.5) y `explorador` (Haiku 5.5) (T0).
 - Suite de pruebas con pytest en `tests/` (T0).
 - `equipos.py`: único módulo que normaliza nombres de equipos, con `cargar_equivalencias`, `normalizar`, `homologar` y la excepción `EquipoSinEquivalencia` (T1).
+- Migración `supabase/homologar_supabase.py` (T3): respalda cada tabla con nombres de equipo en `respaldos/<AAAAMMDD-HHMMSS>/` (CSV) antes de planificar; `--simular` (por defecto) muestra `tabla.columna: crudo -> canónico (n filas)` y no escribe en Supabase; `--aplicar` sube la semilla a `equivalencia_equipos` y actualiza los nombres no canónicos; antes de escribir detecta colisiones de clave (`Colisión de clave en <tabla>: <clave>`, código 1); al final vuelve a leer y verifica (`Verificación: sin nombres fuera del catálogo`, o código 1 con la lista de sobrantes); omite con aviso las tablas que no existen (T3).
+- `db_supabase.actualizar(tabla, valores, **filtros)`: actualiza las filas que cumplen los filtros y devuelve cuántas cambiaron (T3).
 
 ### Cambiado
 - `equivalencia_equipos.csv` es la semilla completa del catálogo: 53 filas, con todas las variantes de `armar_base_chile.py` y `completar_base_chile.py` y una fila por cada nombre canónico que apunta a sí mismo (T1).
@@ -24,4 +26,4 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Diccionarios duplicados `EQUIVALENCIA` (en `armar_base_chile.py`) y `EQUIVALENCIA_EXTRA` (en `completar_base_chile.py`), junto con las funciones `sin_tildes` y `normalizar` de `completar_base_chile.py` (T1).
 
 ### Pendiente
-- Migración `supabase/homologar_supabase.py` sobre las tablas existentes en Supabase (T3).
+- Ejecución de `homologar_supabase.py` contra Supabase (T4): la hace el usuario con su clave secreta, primero `--simular` y después `--aplicar`.
