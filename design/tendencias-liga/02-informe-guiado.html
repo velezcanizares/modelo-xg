@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tendencias de la liga · Informe guiado</title>
+<style>
+:root{--ac:#0b5cad;--ac-soft:#e6f0fa;--tx:#1d2733;--mu:#4b5666;--gr:#5f6b7a;--gl:#8a96a5;--bd:#d7dde4;--bg:#f6f8fa;--wh:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.skip{position:absolute;left:8px;top:-60px;background:var(--wh);padding:8px 12px;border:2px solid var(--ac);z-index:9}
+.skip:focus{top:8px}
+header.top{background:var(--wh);border-bottom:1px solid var(--bd);padding:28px 24px 20px}
+.top-in{max-width:1200px;margin:0 auto}
+h1{margin:0 0 4px;font-size:2rem;line-height:1.2}
+.lead{margin:0 0 18px;color:var(--mu);max-width:70ch}
+.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;min-width:160px}
+.f label{font-size:.82rem;font-weight:600;color:var(--mu)}
+.f select{font:inherit;padding:8px 10px;border:1px solid #8793a1;border-radius:6px;background:var(--wh);color:var(--tx)}
+.meta{margin:14px 0 0;font-size:.88rem;color:var(--mu)}
+.meta strong{color:var(--tx)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+section.q{background:var(--wh);border:1px solid var(--bd);border-radius:12px;padding:24px 24px 20px;margin:0 0 24px}
+section.q h2{margin:0 0 8px;font-size:1.35rem;line-height:1.3}
+.num{display:inline-block;min-width:1.7em;height:1.7em;line-height:1.7em;text-align:center;border-radius:50%;background:var(--ac);color:#fff;font-size:.85rem;margin-right:8px;vertical-align:2px}
+.ans{margin:0 0 14px;font-size:1.08rem}
+.ans b{color:var(--ac)}
+figure{margin:0 0 10px}
+figcaption{font-size:.85rem;color:var(--mu);margin-bottom:4px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+svg text{font-family:inherit;fill:var(--tx)}
+svg .mu{fill:var(--mu)}
+.pt:focus{outline:none}.pt:focus-visible circle,.pt:focus-visible rect{stroke:#000;stroke-width:3}
+.pt:hover circle,.pt:hover rect{stroke:#000;stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--mu);margin:0 0 6px;padding:0;list-style:none}
+.legend span.k{display:inline-block;vertical-align:middle;margin-right:6px}
+details{border:1px solid var(--bd);border-radius:8px;background:var(--bg);margin-top:10px}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--ac)}
+details>div{padding:0 14px 12px;color:var(--tx);font-size:.95rem}
+details>div p{margin:0 0 6px}
+.bet{border-left:4px solid var(--ac);padding-left:10px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th button{font:inherit;font-weight:700;background:none;border:0;color:var(--tx);cursor:pointer;padding:2px 4px;text-align:inherit}
+tr.sel td{background:var(--ac-soft);font-weight:700}
+.tw{overflow-x:auto}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:var(--mu)}
+@media (max-width:900px){h1{font-size:1.6rem}section.q{padding:16px}.filters{gap:12px}.f{flex-basis:calc(50% - 12px)}}
+@media (max-width:700px){svg text{font-size:14px}}
+@media (max-width:520px){.f{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#informe">Saltar al informe</a>
+<header class="top">
+ <div class="top-in">
+  <h1>Tendencias de la liga</h1>
+  <p class="lead">Un informe corto para responder si en la Primera División de Chile se marcan más goles que antes y cuánto pesa jugar de local, con datos de partidos ya jugados.</p>
+  <form class="filters" role="search" aria-label="Filtros del informe" onsubmit="return false">
+   <div class="f"><label for="f-temp">Temporada</label><select id="f-temp"><option>2026</option><option disabled>2025</option></select></div>
+   <div class="f"><label for="f-jor">Jornadas</label><select id="f-jor"><option>1–26</option><option disabled>1–13</option><option disabled>14–26</option></select></div>
+   <div class="f"><label for="f-eq">Equipo a resaltar</label><select id="f-eq"></select></div>
+   <div class="f"><label for="f-vent">Ventana de forma</label><select id="f-vent"><option>Últimos 5</option><option>Últimos 10</option><option>Ponderada</option></select></div>
+  </form>
+  <p class="meta"><strong>Datos hasta el 01-11-2026</strong> · <span id="np"></span> partidos</p>
+ </div>
+</header>
+<main id="informe">
+ <section class="q" aria-labelledby="h1s"><h2 id="h1s"><span class="num" aria-hidden="true">1</span>¿Se están marcando más goles que antes?</h2><p class="ans" id="a1"></p><figure><figcaption>Goles por partido, por temporada</figcaption><div id="c1"></div></figure>
+  <details><summary>¿Cómo leer este gráfico?</summary><div><p>Cada punto es el promedio de goles por partido de una temporada; la línea punteada es el promedio 2020–2025.</p><p class="bet"><b>Para apostar:</b> si la temporada actual está sobre la línea, las líneas de más goles tienden a pagar menos, porque el mercado ya lo sabe.</p></div></details></section>
+
+ <section class="q" aria-labelledby="h2s"><h2 id="h2s"><span class="num" aria-hidden="true">2</span>¿Qué tan seguido se pasan las líneas de 1.5, 2.5 y 3.5?</h2><p class="ans" id="a2"></p><figure><figcaption>% de partidos que superan cada línea, 2026 frente al histórico 2020–2025</figcaption><div id="c2"></div></figure>
+  <details><summary>¿Cómo leer este gráfico?</summary><div><p>Cada par de barras compara 2026 (azul, liso) con el histórico (gris, rayado). «Ambos marcan» es el % de partidos donde los dos equipos anotan.</p><p class="bet"><b>Para apostar:</b> si la barra de más de 2.5 está sobre 50 %, en esta liga el «más» ocurre más veces de las que no; compárala con la cuota que ofrece la casa.</p></div></details></section>
+
+ <section class="q" aria-labelledby="h3s"><h2 id="h3s"><span class="num" aria-hidden="true">3</span>¿Cómo viene la temporada fecha a fecha?</h2><p class="ans" id="a3"></p><figure><figcaption>Goles por partido en cada jornada de 2026</figcaption><div id="c3"></div></figure>
+  <details><summary>¿Cómo leer este gráfico?</summary><div><p>La línea fina une cada jornada (solo 6–8 partidos, por eso salta); la línea gruesa promedia las últimas 3 jornadas y muestra la tendencia.</p><p class="bet"><b>Para apostar:</b> una media móvil que sube indica una racha de goles, pero con tan pocos partidos por fecha conviene no apoyarse en una sola jornada.</p></div></details></section>
+
+ <section class="q" aria-labelledby="h4s"><h2 id="h4s"><span class="num" aria-hidden="true">4</span>¿Cuántos goles suele tener un partido?</h2><p class="ans" id="a4"></p><figure><figcaption>% de partidos según goles totales (6+ = seis o más)</figcaption><div id="c4"></div></figure>
+  <details><summary>¿Cómo leer este gráfico?</summary><div><p>Cada grupo muestra qué parte de los partidos terminó con 0, 1, 2… goles en total. Sumando barras se obtiene cualquier línea.</p><p class="bet"><b>Para apostar:</b> sumar las barras de 3 o más goles da el % de «más de 2.5»; si 2026 pesa más en los extremos, hay más partidos de goleada.</p></div></details></section>
+
+ <section class="q" aria-labelledby="h5s"><h2 id="h5s"><span class="num" aria-hidden="true">5</span>¿Cuánto pesa jugar de local?</h2><p class="ans" id="a5"></p>
+  <figure><figcaption>Resultado de los partidos (% local, empate, visita)</figcaption><ul class="legend" aria-hidden="true"><li><span class="k"><svg width="14" height="14"><rect width="14" height="14" fill="#0b5cad"/></svg></span>Local</li><li><span class="k"><svg width="14" height="14"><rect width="14" height="14" fill="#c9d1da" stroke="#5f6b7a"/></svg></span>Empate</li><li><span class="k"><svg width="14" height="14"><rect width="14" height="14" fill="url(#p-hist)"/></svg></span>Visita</li></ul><div id="c5a"></div></figure>
+  <figure><figcaption>Goles por partido de local y de visita</figcaption><div id="c5b"></div></figure>
+  <details><summary>¿Cómo leer este gráfico?</summary><div><p>Arriba, cada fila reparte el 100 % de los partidos entre victoria local, empate y victoria visita. Abajo se comparan los goles promedio de cada lado.</p><p class="bet"><b>Para apostar:</b> una ventaja local grande hace más fiables las cuotas a favor del dueño de casa y el «más de goles del local».</p></div></details></section>
+
+ <section class="q" aria-labelledby="h6s"><h2 id="h6s"><span class="num" aria-hidden="true">6</span>¿Qué equipos juegan partidos con más goles?</h2><p class="ans" id="a6"></p><figure><figcaption>% de partidos con más de 2.5 goles, 2026 (el equipo resaltado va en azul con ◆)</figcaption><div id="c6"></div></figure>
+  <details><summary>¿Cómo leer este gráfico?</summary><div><p>Cada barra es el % de partidos de ese equipo (como local o visita) con 3 o más goles; la línea punteada marca el histórico de la liga.</p><p class="bet"><b>Para apostar:</b> los equipos arriba de la lista suelen dar partidos abiertos; los de abajo, partidos cerrados. Revisa también quién enfrentan.</p></div></details>
+  <details><summary>Ver tabla completa</summary><div class="tw"><table id="tbl"><caption class="vh">Estadísticas por equipo, temporada 2026. Los encabezados ordenan la tabla.</caption><thead></thead><tbody></tbody></table></div></details></section>
+</main>
+<footer><p><strong>Fuente:</strong> resultados_chile.csv, la misma data cargada en Supabase, Primera División de Chile, hasta el 01-11-2026. Todos los porcentajes se calculan sobre partidos jugados. El histórico agrupa las temporadas 2020–2025 (1.539 partidos).</p></footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="p-hist" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e8ecf0"/><rect width="3" height="6" fill="#8a96a5"/></pattern></defs></svg>
+
+<script>
+const D = {"fuente": "resultados_chile.csv (misma data cargada en Supabase), hasta 2026-11-01", "por_temporada": {"2020": {"partidos": 307, "goles_pp": 2.58, "over15": 73.0, "over25": 49.8, "over35": 26.1, "btts": 54.7, "local": 43.6, "empate": 29.0, "visita": 27.4, "goles_local_pp": 1.44, "goles_visita_pp": 1.14}, "2021": {"partidos": 272, "goles_pp": 2.51, "over15": 72.8, "over25": 46.3, "over35": 23.2, "btts": 52.2, "local": 42.3, "empate": 26.8, "visita": 30.9, "goles_local_pp": 1.34, "goles_visita_pp": 1.17}, "2022": {"partidos": 240, "goles_pp": 2.57, "over15": 71.2, "over25": 47.5, "over35": 28.7, "btts": 50.8, "local": 45.8, "empate": 28.3, "visita": 25.8, "goles_local_pp": 1.49, "goles_visita_pp": 1.08}, "2023": {"partidos": 240, "goles_pp": 2.72, "over15": 77.5, "over25": 52.5, "over35": 25.8, "btts": 58.3, "local": 40.4, "empate": 24.6, "visita": 35.0, "goles_local_pp": 1.42, "goles_visita_pp": 1.3}, "2024": {"partidos": 240, "goles_pp": 2.76, "over15": 75.0, "over25": 54.6, "over35": 31.2, "btts": 50.8, "local": 45.8, "empate": 21.7, "visita": 32.5, "goles_local_pp": 1.53, "goles_visita_pp": 1.23}, "2025": {"partidos": 240, "goles_pp": 2.65, "over15": 71.2, "over25": 50.8, "over35": 27.1, "btts": 52.1, "local": 50.8, "empate": 20.8, "visita": 28.3, "goles_local_pp": 1.55, "goles_visita_pp": 1.1}, "2026": {"partidos": 206, "goles_pp": 2.86, "over15": 73.3, "over25": 54.4, "over35": 32.0, "btts": 53.4, "local": 47.1, "empate": 22.8, "visita": 30.1, "goles_local_pp": 1.67, "goles_visita_pp": 1.19}}, "historico_2020_2025": {"partidos": 1539, "goles_pp": 2.63, "over15": 73.4, "over25": 50.2, "over35": 26.9, "btts": 53.2, "local": 44.7, "empate": 25.4, "visita": 29.9, "goles_local_pp": 1.46, "goles_visita_pp": 1.17}, "distribucion_goles_2026": {"0": 11, "1": 44, "2": 39, "3": 46, "4": 30, "5": 14, "6": 22}, "distribucion_goles_historico": {"0": 6.8, "1": 19.8, "2": 23.3, "3": 23.3, "4": 14.7, "5": 7.7, "6": 4.4}, "por_jornada_2026": [{"jornada": 1, "partidos": 8, "goles_pp": 2.25, "over25": 50.0, "btts": 50.0}, {"jornada": 2, "partidos": 8, "goles_pp": 2.5, "over25": 50.0, "btts": 37.5}, {"jornada": 3, "partidos": 8, "goles_pp": 2.12, "over25": 50.0, "btts": 37.5}, {"jornada": 4, "partidos": 8, "goles_pp": 2.25, "over25": 37.5, "btts": 62.5}, {"jornada": 5, "partidos": 8, "goles_pp": 2.62, "over25": 62.5, "btts": 25.0}, {"jornada": 6, "partidos": 8, "goles_pp": 2.5, "over25": 37.5, "btts": 37.5}, {"jornada": 7, "partidos": 8, "goles_pp": 3.5, "over25": 62.5, "btts": 50.0}, {"jornada": 8, "partidos": 8, "goles_pp": 3.75, "over25": 75.0, "btts": 50.0}, {"jornada": 9, "partidos": 8, "goles_pp": 2.25, "over25": 25.0, "btts": 25.0}, {"jornada": 10, "partidos": 8, "goles_pp": 3.12, "over25": 62.5, "btts": 62.5}, {"jornada": 11, "partidos": 8, "goles_pp": 2.25, "over25": 50.0, "btts": 50.0}, {"jornada": 12, "partidos": 8, "goles_pp": 3.38, "over25": 50.0, "btts": 37.5}, {"jornada": 13, "partidos": 8, "goles_pp": 3.0, "over25": 62.5, "btts": 75.0}, {"jornada": 14, "partidos": 8, "goles_pp": 2.88, "over25": 62.5, "btts": 50.0}, {"jornada": 15, "partidos": 8, "goles_pp": 3.38, "over25": 75.0, "btts": 75.0}, {"jornada": 16, "partidos": 8, "goles_pp": 3.25, "over25": 50.0, "btts": 62.5}, {"jornada": 17, "partidos": 8, "goles_pp": 3.12, "over25": 62.5, "btts": 37.5}, {"jornada": 18, "partidos": 8, "goles_pp": 3.0, "over25": 62.5, "btts": 75.0}, {"jornada": 19, "partidos": 8, "goles_pp": 3.25, "over25": 62.5, "btts": 75.0}, {"jornada": 20, "partidos": 8, "goles_pp": 2.88, "over25": 62.5, "btts": 75.0}, {"jornada": 21, "partidos": 8, "goles_pp": 2.75, "over25": 50.0, "btts": 37.5}, {"jornada": 22, "partidos": 8, "goles_pp": 2.5, "over25": 62.5, "btts": 50.0}, {"jornada": 23, "partidos": 8, "goles_pp": 2.88, "over25": 50.0, "btts": 50.0}, {"jornada": 24, "partidos": 8, "goles_pp": 3.75, "over25": 50.0, "btts": 75.0}, {"jornada": 25, "partidos": 8, "goles_pp": 2.88, "over25": 50.0, "btts": 87.5}, {"jornada": 26, "partidos": 6, "goles_pp": 2.33, "over25": 33.3, "btts": 33.3}], "equipos_2026": [{"equipo": "Deportes Limache", "pj": 25, "gf_pp": 1.84, "gc_pp": 1.48, "over25": 72.0, "btts": 56.0, "valla_invicta": 24.0, "over25_local": 83.3, "over25_visita": 61.5}, {"equipo": "U. Católica", "pj": 26, "gf_pp": 2.04, "gc_pp": 1.42, "over25": 69.2, "btts": 65.4, "valla_invicta": 23.1, "over25_local": 69.2, "over25_visita": 69.2}, {"equipo": "Unión La Calera", "pj": 26, "gf_pp": 0.88, "gc_pp": 1.65, "over25": 61.5, "btts": 46.2, "valla_invicta": 19.2, "over25_local": 61.5, "over25_visita": 61.5}, {"equipo": "Cobresal", "pj": 26, "gf_pp": 1.46, "gc_pp": 1.85, "over25": 57.7, "btts": 53.8, "valla_invicta": 19.2, "over25_local": 46.2, "over25_visita": 69.2}, {"equipo": "Colo-Colo", "pj": 26, "gf_pp": 2.19, "gc_pp": 1.12, "over25": 57.7, "btts": 61.5, "valla_invicta": 30.8, "over25_local": 53.8, "over25_visita": 61.5}, {"equipo": "Deportes La Serena", "pj": 26, "gf_pp": 1.5, "gc_pp": 1.62, "over25": 57.7, "btts": 57.7, "valla_invicta": 26.9, "over25_local": 69.2, "over25_visita": 46.2}, {"equipo": "Everton", "pj": 26, "gf_pp": 1.65, "gc_pp": 1.27, "over25": 57.7, "btts": 53.8, "valla_invicta": 26.9, "over25_local": 53.8, "over25_visita": 61.5}, {"equipo": "Palestino", "pj": 25, "gf_pp": 1.56, "gc_pp": 1.44, "over25": 56.0, "btts": 64.0, "valla_invicta": 20.0, "over25_local": 53.8, "over25_visita": 58.3}, {"equipo": "Coquimbo Unido", "pj": 26, "gf_pp": 1.46, "gc_pp": 1.38, "over25": 53.8, "btts": 65.4, "valla_invicta": 19.2, "over25_local": 38.5, "over25_visita": 69.2}, {"equipo": "Huachipato", "pj": 26, "gf_pp": 1.35, "gc_pp": 1.54, "over25": 53.8, "btts": 46.2, "valla_invicta": 30.8, "over25_local": 76.9, "over25_visita": 30.8}, {"equipo": "U. de Chile", "pj": 26, "gf_pp": 1.73, "gc_pp": 0.81, "over25": 53.8, "btts": 46.2, "valla_invicta": 42.3, "over25_local": 61.5, "over25_visita": 46.2}, {"equipo": "Audax Italiano", "pj": 25, "gf_pp": 1.12, "gc_pp": 1.32, "over25": 48.0, "btts": 48.0, "valla_invicta": 36.0, "over25_local": 53.8, "over25_visita": 41.7}, {"equipo": "O'Higgins", "pj": 26, "gf_pp": 1.15, "gc_pp": 1.5, "over25": 46.2, "btts": 50.0, "valla_invicta": 19.2, "over25_local": 38.5, "over25_visita": 53.8}, {"equipo": "U. de Concepción", "pj": 26, "gf_pp": 0.73, "gc_pp": 1.81, "over25": 46.2, "btts": 46.2, "valla_invicta": 19.2, "over25_local": 33.3, "over25_visita": 57.1}, {"equipo": "Ñublense", "pj": 26, "gf_pp": 1.15, "gc_pp": 1.5, "over25": 46.2, "btts": 53.8, "valla_invicta": 26.9, "over25_local": 53.8, "over25_visita": 38.5}, {"equipo": "Deportes Concepción", "pj": 25, "gf_pp": 1.08, "gc_pp": 1.2, "over25": 32.0, "btts": 40.0, "valla_invicta": 32.0, "over25_local": 23.1, "over25_visita": 41.7}]};
+const AC='#0b5cad', GR='#5f6b7a';
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+const pct=(n,d=1)=>fmt(n,d)+' %';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=D.historico_2020_2025, S=D.por_temporada, S26=S['2026'];
+const years=Object.keys(S);
+const W=800;
+const scale=(d0,d1,r0,r1)=>v=>r0+(v-d0)/(d1-d0)*(r1-r0);
+function wrap(h,label,inner){return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`}
+function vtable(cap,head,rows){return `<table class="vh"><caption>${esc(cap)}</caption><thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`}
+function yaxis(y,t0,t1,step,L,R,unit,dec){let s='';for(let v=t0;v<=t1+1e-9;v+=step){s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="#e1e6ec"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" class="mu">${fmt(v,dec)}${unit}</text>`}return s}
+function refLine(y,v,L,R,label){return `<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="${GR}" stroke-width="2" stroke-dasharray="6 4"/><text x="${L+6}" y="${y(v)-6}" text-anchor="start" font-size="12" class="mu">${esc(label)}</text>`}
+function legend(items){return `<ul class="legend" aria-hidden="true">${items.join('')}</ul>`}
+const lgLine=(c,dash,t)=>`<li><span class="k"><svg width="26" height="10"><line x1="0" x2="26" y1="5" y2="5" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="5 3"':''}/></svg></span>${t}</li>`;
+const lgBox=(f,t)=>`<li><span class="k"><svg width="14" height="14"><rect width="14" height="14" fill="${f}" stroke="${GR}"/></svg></span>${t}</li>`;
+
+/* grouped bars generic */
+function grouped(cats,series,o){ // series:[{name,vals,fill,stroke}]
+ const H_=o.h||340,L=54,R=W-16,T=24,B=H_-44,y=scale(o.max,0,T,B),gw=(R-L)/cats.length,bw=Math.min(52,(gw-24)/series.length);
+ let s=yaxis(y,0,o.max,o.step,L,R,o.unit,o.dec??0);
+ cats.forEach((c,i)=>{const cx=L+gw*(i+.5);
+  series.forEach((se,j)=>{const x=cx-bw*series.length/2+j*bw,v=se.vals[i],yy=y(v);
+   const tip=`${c} · ${se.name}: ${fmt(v,o.vd??1)}${o.unit}`;
+   s+=`<g class="pt" tabindex="0" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title><rect x="${x+1}" y="${yy}" width="${bw-2}" height="${B-yy}" fill="${se.fill}" stroke="${se.stroke}" stroke-width="1.5"/><text x="${x+bw/2}" y="${yy-5}" text-anchor="middle" font-size="12" font-weight="600">${fmt(v,o.vd??1)}</text></g>`});
+  s+=`<text x="${cx}" y="${B+20}" text-anchor="middle" font-size="13">${esc(c)}</text>`});
+ return s+`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#8a96a5"/>`}
+const FA={fill:AC,stroke:AC}, FH={fill:'url(#p-hist)',stroke:GR};
+
+/* 1 */
+(function(){
+ const dif=S26.goles_pp-H.goles_pp;
+ $('a1').innerHTML=`En 2026 se marcan <b>${fmt(S26.goles_pp,2)} goles por partido</b>, ${fmt(Math.abs(dif),2)} ${dif>=0?'más':'menos'} que el promedio 2020–2025 (${fmt(H.goles_pp,2)}).`;
+ const L=54,R=W-24,T=24,B=296,y=scale(2.4,3.0,B,T),x=i=>L+(R-L)*(i+.5)/years.length;
+ let s=yaxis(y,2.4,3.0,.2,L,R,'',1)+refLine(y,H.goles_pp,L,R,'Histórico 2020–2025: '+fmt(H.goles_pp,2));
+ s+=`<polyline fill="none" stroke="${AC}" stroke-width="3" points="${years.map((a,i)=>x(i)+','+y(S[a].goles_pp)).join(' ')}"/>`;
+ years.forEach((a,i)=>{const v=S[a].goles_pp,tip=`Temporada ${a}: ${fmt(v,2)} goles por partido (${S[a].partidos} partidos)`;
+  s+=`<g class="pt" tabindex="0" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title><circle cx="${x(i)}" cy="${y(v)}" r="${a==='2026'?8:6}" fill="${a==='2026'?AC:'#fff'}" stroke="${AC}" stroke-width="3"/><text x="${x(i)}" y="${y(v)+(v>=H.goles_pp?-14:24)}" text-anchor="middle" font-size="13" font-weight="600">${fmt(v,2)}</text></g><text x="${x(i)}" y="${B+22}" text-anchor="middle" font-size="13">${a}</text>`});
+ $('c1').innerHTML=wrap(330,'Goles por partido por temporada: '+years.map(a=>a+' '+fmt(S[a].goles_pp,2)).join(', ')+'. Histórico '+fmt(H.goles_pp,2),s)+vtable('Goles por partido por temporada',['Temporada','Goles por partido'],years.map(a=>[a,fmt(S[a].goles_pp,2)]));
+})();
+
+/* 2 */
+(function(){
+ const k=[['over15','Más de 1.5'],['over25','Más de 2.5'],['over35','Más de 3.5'],['btts','Ambos marcan']];
+ const top=[...k].sort((a,b)=>S26[b[0]]-S26[a[0]])[0];
+ const d25=S26.over25-H.over25;
+ $('a2').innerHTML=`En 2026, <b>${pct(S26.over25)} de los partidos pasan la línea de 2.5</b> (histórico ${pct(H.over25)}, ${fmt(Math.abs(d25),1)} puntos ${d25>=0?'más':'menos'}) y ${pct(S26.over35)} pasa la de 3.5.`;
+ const cats=k.map(a=>a[1]);
+ $('c2').innerHTML=legend([lgBox(AC,'2026'),lgBox('url(#p-hist)','Histórico 2020–2025')])+wrap(340,'Barras agrupadas, 2026 frente a histórico: '+k.map(a=>`${a[1]} ${pct(S26[a[0]])} contra ${pct(H[a[0]])}`).join('; '),grouped(cats,[{name:'2026',vals:k.map(a=>S26[a[0]]),...FA},{name:'Histórico',vals:k.map(a=>H[a[0]]),...FH}],{max:100,step:20,unit:' %'}))+vtable('Porcentaje por mercado',['Mercado','2026','Histórico'],k.map(a=>[a[1],pct(S26[a[0]]),pct(H[a[0]])]));
+})();
+
+/* 3 */
+(function(){
+ const J=D.por_jornada_2026,ma=J.map((j,i)=>{const w=J.slice(Math.max(0,i-2),i+1);return w.reduce((a,b)=>a+b.goles_pp,0)/w.length});
+ const best=J.reduce((a,b)=>b.goles_pp>a.goles_pp?b:a),last=ma[ma.length-1];
+ $('a3').innerHTML=`Las últimas 3 jornadas promedian <b>${fmt(last,2)} goles por partido</b>, ${last>=S26.goles_pp?'sobre':'bajo'} el promedio de la temporada (${fmt(S26.goles_pp,2)}); la jornada con más goles fue la ${best.jornada} (${fmt(best.goles_pp,2)}).`;
+ const L=54,R=W-24,T=24,B=296,y=scale(1.5,4,B,T),x=i=>L+(R-L)*(i+.5)/J.length;
+ let s=yaxis(y,1.5,4,.5,L,R,'',1)+refLine(y,H.goles_pp,L,R,'Histórico '+fmt(H.goles_pp,2));
+ s+=`<polyline fill="none" stroke="${GR}" stroke-width="1.5" points="${J.map((j,i)=>x(i)+','+y(j.goles_pp)).join(' ')}"/>`;
+ s+=`<polyline fill="none" stroke="${AC}" stroke-width="4" points="${ma.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+ J.forEach((j,i)=>{const tip=`Jornada ${j.jornada}: ${fmt(j.goles_pp,2)} goles por partido (${j.partidos} partidos); media móvil de 3: ${fmt(ma[i],2)}`;
+  s+=`<g class="pt" tabindex="0" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title><circle cx="${x(i)}" cy="${y(j.goles_pp)}" r="4.5" fill="#fff" stroke="${GR}" stroke-width="2"/></g>`;
+  if(i%5===0||i===J.length-1)s+=`<text x="${x(i)}" y="${B+22}" text-anchor="middle" font-size="13">J${j.jornada}</text>`});
+  $('c3').innerHTML=legend([lgLine(GR,false,'Goles por jornada'),lgLine(AC,false,'Media móvil de 3 jornadas'),lgLine(GR,true,'Histórico')])+wrap(330,`Goles por partido por jornada 2026 con media móvil de 3. Máximo jornada ${best.jornada}: ${fmt(best.goles_pp,2)}. Última media móvil ${fmt(last,2)}`,s)+vtable('Goles por jornada 2026',['Jornada','Goles por partido','Media móvil 3'],J.map((j,i)=>[String(j.jornada),fmt(j.goles_pp,2),fmt(ma[i],2)]));
+})();
+
+/* 4 */
+(function(){
+ const ks=Object.keys(D.distribucion_goles_2026),tot=ks.reduce((a,k)=>a+D.distribucion_goles_2026[k],0);
+ const p26=ks.map(k=>D.distribucion_goles_2026[k]/tot*100),ph=ks.map(k=>D.distribucion_goles_historico[k]);
+ const mx=p26.indexOf(Math.max(...p26));
+ const g4=p26.slice(4).reduce((a,b)=>a+b,0),h4=ph.slice(4).reduce((a,b)=>a+b,0);
+ $('a4').innerHTML=`Lo más común en 2026 es que un partido termine con <b>${ks[mx]} goles (${pct(p26[mx])})</b>; ${pct(g4)} de los partidos llega a 4 goles o más, frente a ${pct(h4)} en el histórico.`;
+ const cats=ks.map(k=>k==='6'?'6+':k);
+ $('c4').innerHTML=legend([lgBox(AC,'2026'),lgBox('url(#p-hist)','Histórico 2020–2025')])+wrap(320,'Distribución de goles por partido, 2026 frente a histórico: '+cats.map((c,i)=>`${c} goles ${pct(p26[i])} contra ${pct(ph[i])}`).join('; '),grouped(cats,[{name:'2026',vals:p26,...FA},{name:'Histórico',vals:ph,...FH}],{max:30,step:10,unit:' %',h:320}))+vtable('Distribución de goles por partido',['Goles','2026','Histórico'],cats.map((c,i)=>[c,pct(p26[i]),pct(ph[i])]));
+})();
+
+/* 5 */
+(function(){
+ const dl=S26.local-H.local;
+ $('a5').innerHTML=`En 2026 gana el local <b>${pct(S26.local)}</b> de los partidos y el visitante ${pct(S26.visita)} (histórico: ${pct(H.local)} y ${pct(H.visita)}); el local anota ${fmt(S26.goles_local_pp,2)} goles y la visita ${fmt(S26.goles_visita_pp,2)}.`;
+ const rows=[...years.map(a=>[a,S[a]]),['Histórico',H]].map(r=>r),L=86,R=W-16,rh=34,T=8,x=scale(0,100,L,R);
+ let s='';
+ rows.forEach(([n,r],i)=>{const yy=T+i*rh;let x0=L;
+  [['Local',r.local,AC,'#fff',AC],['Empate',r.empate,'#c9d1da','#1d2733',GR],['Visita',r.visita,'url(#p-hist)','#1d2733',GR]].forEach(([nm,v,f,tc,st])=>{const w=x(v)-L,tip=`${n} · ${nm}: ${pct(v)}`;
+   s+=`<g class="pt" tabindex="0" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title><rect x="${x0}" y="${yy}" width="${w}" height="${rh-6}" fill="${f}" stroke="${st}"/>${nm==='Visita'?`<rect x="${x0+w/2-24}" y="${yy+4}" width="48" height="${rh-14}" rx="3" fill="#fff"/>`:''}<text x="${x0+w/2}" y="${yy+(rh-6)/2+5}" text-anchor="middle" font-size="12" font-weight="700" style="fill:${nm==='Visita'?'#1d2733':tc}">${fmt(v,1)}</text></g>`;x0+=w});
+  s+=`<text x="${L-8}" y="${yy+(rh-6)/2+5}" text-anchor="end" font-size="13" ${n==='2026'?'font-weight="700"':''}>${n}</text>`});
+ const h=T+rows.length*rh+4;
+ $('c5a').innerHTML=wrap(h,'Resultados por temporada, local/empate/visita: '+rows.map(([n,r])=>`${n}: ${pct(r.local)}, ${pct(r.empate)}, ${pct(r.visita)}`).join('; '),s)+vtable('Resultados por temporada',['Temporada','Local','Empate','Visita'],rows.map(([n,r])=>[n,pct(r.local),pct(r.empate),pct(r.visita)]));
+ const cats=rows.map(r=>r[0]);
+ $('c5b').innerHTML=legend([lgBox(AC,'Goles del local'),lgBox('url(#p-hist)','Goles de la visita')])+wrap(320,'Goles por partido de local y visita: '+rows.map(([n,r])=>`${n}: ${fmt(r.goles_local_pp,2)} y ${fmt(r.goles_visita_pp,2)}`).join('; '),grouped(cats,[{name:'Local',vals:rows.map(r=>r[1].goles_local_pp),...FA},{name:'Visita',vals:rows.map(r=>r[1].goles_visita_pp),...FH}],{max:2,step:.5,unit:'',dec:1,vd:2,h:320}))+vtable('Goles por partido',['Temporada','Local','Visita'],rows.map(([n,r])=>[n,fmt(r.goles_local_pp,2),fmt(r.goles_visita_pp,2)]));
+})();
+
+/* 6 + select */
+const teams=D.equipos_2026;
+const sel=$('f-eq');
+teams.map(t=>t.equipo).sort((a,b)=>a.localeCompare(b,'es')).forEach(n=>{const o=document.createElement('option');o.textContent=n;if(n==='U. de Chile')o.selected=true;sel.appendChild(o)});
+$('np').textContent=S26.partidos;
+let sortKey='over25',sortDir=-1;
+function rank(){
+ const t=[...teams].sort((a,b)=>b.over25-a.over25||a.equipo.localeCompare(b.equipo,'es')),me=sel.value,pos=t.findIndex(x=>x.equipo===me)+1,m=t[pos-1];
+ $('a6').innerHTML=`${esc(t[0].equipo)} lidera con <b>${pct(t[0].over25)}</b> de partidos con más de 2.5 goles y ${esc(t[t.length-1].equipo)} cierra con ${pct(t[t.length-1].over25)}; ${esc(me)} está en el puesto ${pos} de ${t.length} (${pct(m.over25)}).`;
+ const L=150,R=W-60,T=8,rh=26,x=scale(0,100,L,R);let s='';
+ [0,25,50,75,100].forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${T+rh*t.length}" stroke="#e1e6ec"/><text x="${x(v)}" y="${T+rh*t.length+18}" text-anchor="middle" font-size="12" class="mu">${v} %</text>`);
+ t.forEach((e,i)=>{const yy=T+i*rh,on=e.equipo===me,tip=`${e.equipo}: ${pct(e.over25)} de partidos con más de 2.5 goles (${e.pj} PJ)`;
+  s+=`<g class="pt" tabindex="0" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title><rect x="${L}" y="${yy+3}" width="${x(e.over25)-L}" height="${rh-8}" fill="${on?AC:'#8a96a5'}"/><text x="${L-8}" y="${yy+rh/2+4}" text-anchor="end" font-size="13" ${on?`font-weight="700" style="fill:${AC}"`:''}>${on?'◆ ':''}${esc(e.equipo)}</text><text x="${x(e.over25)+6}" y="${yy+rh/2+4}" font-size="12" font-weight="${on?700:500}" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round">${fmt(e.over25,1)}${on?' ◀ seleccionado':''}</text></g>`});
+ s+=`<line x1="${x(H.over25)}" x2="${x(H.over25)}" y1="${T}" y2="${T+rh*t.length}" stroke="${GR}" stroke-width="2" stroke-dasharray="6 4"/>`;
+ $('c6').innerHTML=legend([lgBox(AC,'Equipo resaltado ◆'),lgBox('#8a96a5','Otros equipos'),lgLine(GR,true,'Histórico liga '+pct(H.over25))])+wrap(T+rh*t.length+30,'Ranking de equipos por % de partidos con más de 2.5 goles, 2026: '+t.map(e=>`${e.equipo} ${pct(e.over25)}`).join(', '),s);
+ table();
+}
+const cols=[['equipo','Equipo',0],['pj','PJ',0],['gf_pp','GF/PJ',2],['gc_pp','GC/PJ',2],['over25_local','% Más 2.5 local',1],['over25_visita','% Más 2.5 visita',1],['btts','% Ambos marcan',1],['valla_invicta','% Valla invicta',1]];
+function table(){
+ const t=[...teams].sort((a,b)=>sortKey==='equipo'?sortDir*a.equipo.localeCompare(b.equipo,'es'):sortDir*(a[sortKey]-b[sortKey])||a.equipo.localeCompare(b.equipo,'es'));
+ document.querySelector('#tbl thead').innerHTML='<tr>'+cols.map(c=>`<th scope="col" aria-sort="${sortKey===c[0]?(sortDir>0?'ascending':'descending'):'none'}"><button type="button" data-k="${c[0]}">${c[1]}${sortKey===c[0]?(sortDir>0?' ▲':' ▼'):''}</button></th>`).join('')+'</tr>';
+ document.querySelector('#tbl tbody').innerHTML=t.map(e=>`<tr class="${e.equipo===sel.value?'sel':''}">${cols.map(c=>`<td>${c[0]==='equipo'?(e.equipo===sel.value?'◆ ':'')+esc(e.equipo):c[2]?fmt(e[c[0]],c[2]):e[c[0]]}</td>`).join('')}</tr>`).join('');
+}
+document.querySelector('#tbl thead').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==='equipo'?1:-1}table();document.querySelector(`#tbl thead button[data-k="${k}"]`).focus()});
+sel.addEventListener('change',rank);
+rank();
+</script>
+</body>
+</html>

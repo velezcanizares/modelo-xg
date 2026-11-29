@@ -1,0 +1,10 @@
+{
+  "title": "Tendencias de la liga (v1: goles y localía)",
+  "brief": "Pantalla Streamlit de tendencias de goles y localía de la Primera División de Chile, para analizar mercados de apuestas (más/menos 1.5/2.5/3.5, ambos marcan). Datos reales hasta el 01-11-2026; filtros: temporada, jornadas, equipo resaltado, ventana de forma.",
+  "feature": "odd/tasks/app-estadisticas.md",
+  "artboards": [
+    { "file": "01-panel-analitico.html", "title": "Panel analítico", "tradeoff": "Todo a la vista y fácil de comparar; denso para quien no es analista", "width": 1440, "height": 1100 },
+    { "file": "02-informe-guiado.html", "title": "Informe guiado", "tradeoff": "Se entiende sin experiencia: cada gráfico responde una pregunta; más scroll y menos comparación cruzada", "width": 1440, "height": 1600 },
+    { "file": "03-por-mercado.html", "title": "Por mercado", "tradeoff": "Sigue cómo decide un apostador (primero el mercado y la línea); cuesta ver todos los mercados juntos", "width": 1440, "height": 1000 }
+  ]
+}

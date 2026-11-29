@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tendencias de la liga · Panel analítico</title>
+<style>
+:root{--ac:#0b5cad;--ac-soft:#e6f0fa;--tx:#1f2430;--mut:#4d5565;--bd:#d9dde5;--bg:#f6f7f9;--card:#fff;--ok:#1b6e3c;--bad:#a12b2b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tx);background:var(--bg);font-size:14px;line-height:1.45}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px;z-index:9}.skip:focus{left:8px}
+.app{display:flex;min-height:100vh}
+aside{width:280px;flex:none;background:#eef0f4;border-right:1px solid var(--bd);padding:20px 18px}
+aside h2{font-size:16px;margin:0 0 14px}
+.brand{font-weight:700;font-size:13px;color:var(--ac);margin-bottom:18px;letter-spacing:.02em}
+.field{margin-bottom:16px;border:0;padding:0}
+.field label,.field legend{display:block;font-size:13px;font-weight:600;margin-bottom:5px;padding:0}
+select,input[type=number]{width:100%;font:inherit;padding:7px 8px;border:1px solid #9aa2b1;border-radius:6px;background:#fff;color:var(--tx)}
+.range{display:flex;gap:8px}.range div{flex:1}.range label{font-weight:400!important;color:var(--mut)}
+.seg{display:flex;flex-direction:column;gap:6px}
+.seg label{display:flex;align-items:center;gap:8px;font-weight:400;border:1px solid #9aa2b1;border-radius:6px;padding:7px 9px;background:#fff;cursor:pointer;margin:0}
+.seg input{accent-color:var(--ac)}
+.seg label:has(input:checked){border-color:var(--ac);background:var(--ac-soft);font-weight:600}
+.seg label:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:2px}
+.note{font-size:12.5px;color:var(--mut);border-top:1px solid var(--bd);padding-top:12px;margin:8px 0 0}
+main{flex:1;min-width:0;padding:22px 28px 28px}
+header h1{font-size:30px;margin:0 0 2px}
+header p{margin:0 0 16px;color:var(--mut)}
+h2.sec{font-size:17px;margin:22px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.kpi.wide{grid-column:1/-1}
+.kpi h3{font-size:12.5px;font-weight:600;color:var(--mut);margin:0}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.2}
+.kpi .d{font-size:12.5px;color:var(--mut)}
+.d b{font-weight:700}.d .up{color:var(--ok)}.d .dn{color:var(--bad)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;min-width:0}
+.card h3{font-size:15px;margin:0}.card .sub{font-size:12.5px;color:var(--mut);margin:0 0 6px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit;fill:#333a48;font-size:11px}
+svg .pt:focus{outline:none}svg .pt:focus-visible{stroke:#000;stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:4px;color:var(--tx)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.tabs{display:flex;gap:4px;margin:0 0 8px;border-bottom:1px solid var(--bd)}
+.tabs button{font:inherit;border:0;background:none;padding:7px 12px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ac);font-weight:700;border-color:var(--ac)}
+.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px}
+.hint{display:none;font-size:12.5px;color:var(--mut);margin:0 0 6px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid #e8ebf0;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{background:#f1f3f7;font-weight:600;padding:0}
+th button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;cursor:pointer;font-weight:600;font-size:13px}
+th button:hover{background:#e4e8ef}th button:focus-visible{outline:3px solid var(--ac);outline-offset:-3px}
+th:first-child button{text-align:left}th button{text-align:right}
+tr.sel td{background:var(--ac-soft);font-weight:700}
+tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--ac)}
+details{margin-top:14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}
+summary{cursor:pointer;font-weight:600}
+footer{margin-top:18px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--bd);padding-top:10px}
+@media(max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}#kpis>.kpi:last-child{grid-column:1/-1}.app{flex-direction:column}aside{width:auto;border-right:0;border-bottom:1px solid var(--bd)}
+main{padding:16px}.grid{grid-template-columns:1fr}.tri{grid-template-columns:1fr}.hint{display:block}header h1{font-size:24px}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="app">
+<aside aria-label="Filtros">
+<div class="brand">⚽ Modelo XG · Primera División</div>
+<nav aria-label="Vistas de la app"><ul style="list-style:none;padding:0;margin:0 0 18px;font-size:13px">
+<li style="padding:4px 0;color:var(--mut)">Previa de un partido</li>
+<li style="padding:4px 0;color:var(--mut)">Ficha de equipo</li>
+<li style="padding:4px 8px;font-weight:700;border-left:4px solid var(--ac);background:var(--ac-soft)" aria-current="page">Tendencias de la liga</li>
+<li style="padding:4px 0;color:var(--mut)">Confiabilidad del modelo</li></ul></nav>
+<h2>Filtros</h2>
+<form onsubmit="return false">
+<div class="field"><label for="f-temp">Temporada</label>
+<select id="f-temp"><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option></select></div>
+<fieldset class="field"><legend>Rango de jornadas (1–26)</legend>
+<div class="range"><div><label for="f-ini">Desde</label><input id="f-ini" type="number" min="1" max="26" value="1"></div>
+<div><label for="f-fin">Hasta</label><input id="f-fin" type="number" min="1" max="26" value="26"></div></div></fieldset>
+<div class="field"><label for="f-eq">Equipo a resaltar</label><select id="f-eq"></select></div>
+<fieldset class="field"><legend>Ventana de forma</legend><div class="seg">
+<label><input type="radio" name="vent" value="5"> Últimos 5</label>
+<label><input type="radio" name="vent" value="10" checked> Últimos 10</label>
+<label><input type="radio" name="vent" value="rec"> Ponderada por recencia</label></div></fieldset>
+</form>
+<p class="note" id="nota"></p>
+</aside>
+<main id="contenido">
+<header><h1>Tendencias de la liga</h1>
+<p id="subt"></p></header>
+<section aria-labelledby="h-kpi"><h2 class="sec" id="h-kpi" style="margin-top:0">Resumen 2026 vs histórico 2020–2025</h2>
+<div class="kpis" id="kpis"></div>
+<div class="kpis" style="margin-top:12px"><div class="kpi wide"><h3>Resultado: gana local / empate / gana visita</h3><div class="tri" id="kpi1x2"></div></div></div></section>
+<section aria-labelledby="h-gr"><h2 class="sec" id="h-gr">Gráficos</h2>
+<div class="grid">
+<article class="card"><h3>Evolución por temporada, 2020–2026</h3><p class="sub">% de partidos que cumplen cada mercado</p><div id="ch-a"></div></article>
+<article class="card"><h3>Goles por partido por jornada, 2026</h3><p class="sub">Barras, media móvil de 3 jornadas y promedio histórico 2020–2025</p><div id="ch-b"></div></article>
+<article class="card"><h3>Distribución de goles por partido, 2026</h3><p class="sub">% de partidos con 0 a 6 o más goles, frente al histórico</p><div id="ch-c"></div></article>
+<article class="card"><h3>Localía por temporada</h3><p class="sub">% de partidos: gana local, empate, gana visita</p><div id="ch-d"></div></article>
+</div></section>
+<section aria-labelledby="h-tb"><h2 class="sec" id="h-tb">Equipos 2026</h2>
+<p class="hint">↔ Desliza la tabla horizontalmente para ver todas las columnas.</p>
+<div class="tbl-wrap" tabindex="0" role="region" aria-labelledby="h-tb"><table id="tbl"></table></div>
+<p class="sub" style="font-size:12.5px;color:var(--mut)">Haz clic en un encabezado para ordenar. El equipo resaltado aparece con ▶ y en negrita.</p></section>
+<details><summary>Cómo leer esta pantalla</summary><p>Todos los porcentajes son sobre partidos jugados. «pp» son puntos porcentuales de diferencia contra el histórico 2020–2025. Más de 2.5 significa 3 goles o más en el partido.</p></details>
+<footer>Los porcentajes se calculan sobre partidos jugados, no sobre los programados. Fuente: FBref, almacenado en Supabase. Datos hasta el 01-11-2026.</footer>
+</main></div>
+<script>
+const DATA={"fuente":"resultados_chile.csv (misma data cargada en Supabase), hasta 2026-11-01","por_temporada":{"2020":{"partidos":307,"goles_pp":2.58,"over15":73.0,"over25":49.8,"over35":26.1,"btts":54.7,"local":43.6,"empate":29.0,"visita":27.4,"goles_local_pp":1.44,"goles_visita_pp":1.14},"2021":{"partidos":272,"goles_pp":2.51,"over15":72.8,"over25":46.3,"over35":23.2,"btts":52.2,"local":42.3,"empate":26.8,"visita":30.9,"goles_local_pp":1.34,"goles_visita_pp":1.17},"2022":{"partidos":240,"goles_pp":2.57,"over15":71.2,"over25":47.5,"over35":28.7,"btts":50.8,"local":45.8,"empate":28.3,"visita":25.8,"goles_local_pp":1.49,"goles_visita_pp":1.08},"2023":{"partidos":240,"goles_pp":2.72,"over15":77.5,"over25":52.5,"over35":25.8,"btts":58.3,"local":40.4,"empate":24.6,"visita":35.0,"goles_local_pp":1.42,"goles_visita_pp":1.3},"2024":{"partidos":240,"goles_pp":2.76,"over15":75.0,"over25":54.6,"over35":31.2,"btts":50.8,"local":45.8,"empate":21.7,"visita":32.5,"goles_local_pp":1.53,"goles_visita_pp":1.23},"2025":{"partidos":240,"goles_pp":2.65,"over15":71.2,"over25":50.8,"over35":27.1,"btts":52.1,"local":50.8,"empate":20.8,"visita":28.3,"goles_local_pp":1.55,"goles_visita_pp":1.1},"2026":{"partidos":206,"goles_pp":2.86,"over15":73.3,"over25":54.4,"over35":32.0,"btts":53.4,"local":47.1,"empate":22.8,"visita":30.1,"goles_local_pp":1.67,"goles_visita_pp":1.19}},"historico_2020_2025":{"partidos":1539,"goles_pp":2.63,"over15":73.4,"over25":50.2,"over35":26.9,"btts":53.2,"local":44.7,"empate":25.4,"visita":29.9,"goles_local_pp":1.46,"goles_visita_pp":1.17},"distribucion_goles_2026":{"0":11,"1":44,"2":39,"3":46,"4":30,"5":14,"6":22},"distribucion_goles_historico":{"0":6.8,"1":19.8,"2":23.3,"3":23.3,"4":14.7,"5":7.7,"6":4.4},"por_jornada_2026":[{"jornada":1,"partidos":8,"goles_pp":2.25,"over25":50.0,"btts":50.0},{"jornada":2,"partidos":8,"goles_pp":2.5,"over25":50.0,"btts":37.5},{"jornada":3,"partidos":8,"goles_pp":2.12,"over25":50.0,"btts":37.5},{"jornada":4,"partidos":8,"goles_pp":2.25,"over25":37.5,"btts":62.5},{"jornada":5,"partidos":8,"goles_pp":2.62,"over25":62.5,"btts":25.0},{"jornada":6,"partidos":8,"goles_pp":2.5,"over25":37.5,"btts":37.5},{"jornada":7,"partidos":8,"goles_pp":3.5,"over25":62.5,"btts":50.0},{"jornada":8,"partidos":8,"goles_pp":3.75,"over25":75.0,"btts":50.0},{"jornada":9,"partidos":8,"goles_pp":2.25,"over25":25.0,"btts":25.0},{"jornada":10,"partidos":8,"goles_pp":3.12,"over25":62.5,"btts":62.5},{"jornada":11,"partidos":8,"goles_pp":2.25,"over25":50.0,"btts":50.0},{"jornada":12,"partidos":8,"goles_pp":3.38,"over25":50.0,"btts":37.5},{"jornada":13,"partidos":8,"goles_pp":3.0,"over25":62.5,"btts":75.0},{"jornada":14,"partidos":8,"goles_pp":2.88,"over25":62.5,"btts":50.0},{"jornada":15,"partidos":8,"goles_pp":3.38,"over25":75.0,"btts":75.0},{"jornada":16,"partidos":8,"goles_pp":3.25,"over25":50.0,"btts":62.5},{"jornada":17,"partidos":8,"goles_pp":3.12,"over25":62.5,"btts":37.5},{"jornada":18,"partidos":8,"goles_pp":3.0,"over25":62.5,"btts":75.0},{"jornada":19,"partidos":8,"goles_pp":3.25,"over25":62.5,"btts":75.0},{"jornada":20,"partidos":8,"goles_pp":2.88,"over25":62.5,"btts":75.0},{"jornada":21,"partidos":8,"goles_pp":2.75,"over25":50.0,"btts":37.5},{"jornada":22,"partidos":8,"goles_pp":2.5,"over25":62.5,"btts":50.0},{"jornada":23,"partidos":8,"goles_pp":2.88,"over25":50.0,"btts":50.0},{"jornada":24,"partidos":8,"goles_pp":3.75,"over25":50.0,"btts":75.0},{"jornada":25,"partidos":8,"goles_pp":2.88,"over25":50.0,"btts":87.5},{"jornada":26,"partidos":6,"goles_pp":2.33,"over25":33.3,"btts":33.3}],"equipos_2026":[{"equipo":"Deportes Limache","pj":25,"gf_pp":1.84,"gc_pp":1.48,"over25":72.0,"btts":56.0,"valla_invicta":24.0,"over25_local":83.3,"over25_visita":61.5},{"equipo":"U. Católica","pj":26,"gf_pp":2.04,"gc_pp":1.42,"over25":69.2,"btts":65.4,"valla_invicta":23.1,"over25_local":69.2,"over25_visita":69.2},{"equipo":"Unión La Calera","pj":26,"gf_pp":0.88,"gc_pp":1.65,"over25":61.5,"btts":46.2,"valla_invicta":19.2,"over25_local":61.5,"over25_visita":61.5},{"equipo":"Cobresal","pj":26,"gf_pp":1.46,"gc_pp":1.85,"over25":57.7,"btts":53.8,"valla_invicta":19.2,"over25_local":46.2,"over25_visita":69.2},{"equipo":"Colo-Colo","pj":26,"gf_pp":2.19,"gc_pp":1.12,"over25":57.7,"btts":61.5,"valla_invicta":30.8,"over25_local":53.8,"over25_visita":61.5},{"equipo":"Deportes La Serena","pj":26,"gf_pp":1.5,"gc_pp":1.62,"over25":57.7,"btts":57.7,"valla_invicta":26.9,"over25_local":69.2,"over25_visita":46.2},{"equipo":"Everton","pj":26,"gf_pp":1.65,"gc_pp":1.27,"over25":57.7,"btts":53.8,"valla_invicta":26.9,"over25_local":53.8,"over25_visita":61.5},{"equipo":"Palestino","pj":25,"gf_pp":1.56,"gc_pp":1.44,"over25":56.0,"btts":64.0,"valla_invicta":20.0,"over25_local":53.8,"over25_visita":58.3},{"equipo":"Coquimbo Unido","pj":26,"gf_pp":1.46,"gc_pp":1.38,"over25":53.8,"btts":65.4,"valla_invicta":19.2,"over25_local":38.5,"over25_visita":69.2},{"equipo":"Huachipato","pj":26,"gf_pp":1.35,"gc_pp":1.54,"over25":53.8,"btts":46.2,"valla_invicta":30.8,"over25_local":76.9,"over25_visita":30.8},{"equipo":"U. de Chile","pj":26,"gf_pp":1.73,"gc_pp":0.81,"over25":53.8,"btts":46.2,"valla_invicta":42.3,"over25_local":61.5,"over25_visita":46.2},{"equipo":"Audax Italiano","pj":25,"gf_pp":1.12,"gc_pp":1.32,"over25":48.0,"btts":48.0,"valla_invicta":36.0,"over25_local":53.8,"over25_visita":41.7},{"equipo":"O'Higgins","pj":26,"gf_pp":1.15,"gc_pp":1.5,"over25":46.2,"btts":50.0,"valla_invicta":19.2,"over25_local":38.5,"over25_visita":53.8},{"equipo":"U. de Concepción","pj":26,"gf_pp":0.73,"gc_pp":1.81,"over25":46.2,"btts":46.2,"valla_invicta":19.2,"over25_local":33.3,"over25_visita":57.1},{"equipo":"Ñublense","pj":26,"gf_pp":1.15,"gc_pp":1.5,"over25":46.2,"btts":53.8,"valla_invicta":26.9,"over25_local":53.8,"over25_visita":38.5},{"equipo":"Deportes Concepción","pj":25,"gf_pp":1.08,"gc_pp":1.2,"over25":32.0,"btts":40.0,"valla_invicta":32.0,"over25_local":23.1,"over25_visita":41.7}]};
+const NS='http://www.w3.org/2000/svg';
+const AC='#0b5cad',INK='#1f2430',GR='#6b7385';
+const f=(n,d=1)=>Number(n).toFixed(d).replace('.',',');
+const sg=(n,d)=>(n>0?'+':n<0?'−':'±')+f(Math.abs(n),d);
+const S=DATA.por_temporada,H=DATA.historico_2020_2025,S26=S['2026'];
+function el(t,a={},p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tx(p,x,y,s,a={}){const e=el('text',Object.assign({x,y},a),p);e.textContent=s;return e}
+function ttl(e,s){const t=el('title',{},e);t.textContent=s}
+function mk(p,type,x,y,r,fill,stroke,tip){let e;
+ if(type==='c')e=el('circle',{cx:x,cy:y,r:r},p);
+ else if(type==='s')e=el('rect',{x:x-r,y:y-r,width:2*r,height:2*r},p);
+ else if(type==='t')e=el('path',{d:`M${x},${y-r-1}L${x+r+1},${y+r}L${x-r-1},${y+r}Z`},p);
+ else e=el('path',{d:`M${x},${y-r-1}L${x+r+1},${y}L${x},${y+r+1}L${x-r-1},${y}Z`},p);
+ e.setAttribute('fill',fill);e.setAttribute('stroke',stroke);e.setAttribute('stroke-width',1.5);
+ if(tip){e.setAttribute('tabindex',0);e.setAttribute('class','pt');ttl(e,tip)}return e}
+function frame(w,h,role,label){const s=el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':label});return s}
+function yaxis(s,m,y0,y1,ymin,ymax,step,unit,w){
+ for(let v=ymin;v<=ymax+1e-9;v+=step){const y=y1-(v-ymin)/(ymax-ymin)*(y1-y0);
+  el('line',{x1:m,x2:w-10,y1:y,y2:y,stroke:'#e3e6ec'},s);
+  tx(s,m-6,y+4,f(v,step<1?1:0)+unit,{'text-anchor':'end'})}}
+function sr(table,cap,head,rows){const t=document.createElement('table');t.className='sr-only';
+ t.innerHTML=`<caption>${cap}</caption><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ t.removeAttribute('class');t.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';return t}
+function legend(items){const d=document.createElement('div');d.className='legend';
+ d.innerHTML=items.map(i=>`<span>${i}</span>`).join('');return d}
+function sw(dash,m,col=INK,fill=col){const mm={c:'<circle cx="14" cy="7" r="4"',s:'<rect x="10" y="3" width="8" height="8"',t:'<path d="M14 2L19 11H9Z"',d:'<path d="M14 1L20 7L14 13L8 7Z"'}[m];
+ return `<svg width="28" height="14" viewBox="0 0 28 14" aria-hidden="true" style="width:28px;display:inline"><line x1="0" x2="28" y1="7" y2="7" stroke="${col}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''}/>${mm} fill="${fill}" stroke="${col}" stroke-width="1.5"/></svg>`}
+
+/* ---- sidebar / header ---- */
+const eqs=DATA.equipos_2026.map(e=>e.equipo).sort((a,b)=>a.localeCompare(b,'es'));
+let sel='U. de Chile';
+const fe=document.getElementById('f-eq');
+fe.innerHTML=eqs.map(e=>`<option${e===sel?' selected':''}>${e}</option>`).join('');
+fe.onchange=()=>{sel=fe.value;renderTable()};
+document.getElementById('nota').textContent=`Datos hasta el 01-11-2026 · ${S26.partidos} partidos jugados en 2026`;
+document.getElementById('subt').textContent=`Temporada 2026 · jornadas 1 a 26 · ${S26.partidos} partidos jugados · comparado con 1.539 partidos del histórico 2020–2025`;
+
+/* ---- KPIs ---- */
+function kpi(t,k,u,d){const v=S26[k],h=H[k],dl=v-h;
+ return `<div class="kpi"><h3>${t}</h3><div class="v">${f(v,d)}${u}</div><div class="d"><b>${dl>0?'▲':dl<0?'▼':'■'} ${sg(dl,d===2?2:1)}${u==='%'?' pp':' goles'}</b> vs histórico (${f(h,d)}${u})</div></div>`}
+document.getElementById('kpis').innerHTML=
+ kpi('Goles por partido','goles_pp',' goles',2).replace(/ goles<\/div>/,'</div>')+
+ kpi('Más de 1.5','over15','%',1)+kpi('Más de 2.5','over25','%',1)+kpi('Más de 3.5','over35','%',1)+kpi('Ambos marcan','btts','%',1);
+document.getElementById('kpis').firstChild.querySelector('.v').innerHTML=f(S26.goles_pp,2)+' <small style="font-size:13px;font-weight:400">goles</small>';
+document.getElementById('kpi1x2').innerHTML=[['Gana local','local'],['Empate','empate'],['Gana visita','visita']].map(([t,k])=>{const dl=S26[k]-H[k];
+ return `<div><div class="d" style="color:var(--tx);font-weight:600">${t}</div><div class="v">${f(S26[k])}%</div><div class="d"><b>${dl>0?'▲':'▼'} ${sg(dl,1)} pp</b> vs histórico (${f(H[k])}%)</div></div>`}).join('');
+
+/* ---- (a) evolución ---- */
+(function(){const W=560,Hh=300,m=44,y0=16,y1=Hh-40,yrs=Object.keys(S);
+ const ser=[['over15','Más de 1.5','','c'],['over25','Más de 2.5','6 3','s'],['over35','Más de 3.5','2 3','t'],['btts','Ambos marcan','9 3 2 3','d']];
+ const cols=[AC,INK,GR,AC];
+ const s=frame(W,Hh,'img','Líneas por temporada 2020 a 2026 de los porcentajes de más de 1.5, más de 2.5, más de 3.5 y ambos marcan. En 2026: más de 1.5 '+f(S26.over15)+'%, más de 2.5 '+f(S26.over25)+'%, más de 3.5 '+f(S26.over35)+'%, ambos marcan '+f(S26.btts)+'%. Hay tabla de datos debajo.');
+ yaxis(s,m,y0,y1,20,80,10,'%',W);
+ const X=i=>m+14+i*(W-m-70)/(yrs.length-1),Y=v=>y1-(v-20)/60*(y1-y0);
+ yrs.forEach((y,i)=>tx(s,X(i),Hh-20,y,{'text-anchor':'middle'}));
+ tx(s,m+(W-m)/2,Hh-4,'Temporada',{'text-anchor':'middle'});
+ ser.forEach(([k,n,da,mt],j)=>{
+  el('polyline',{points:yrs.map((y,i)=>X(i)+','+Y(S[y][k])).join(' '),fill:'none',stroke:cols[j],'stroke-width':2.2,'stroke-dasharray':da},s);
+  yrs.forEach((y,i)=>mk(s,mt,X(i),Y(S[y][k]),4,j===3?'#fff':cols[j],cols[j],`${n} · ${y}: ${f(S[y][k])}% de ${S[y].partidos} partidos`));
+  const ly=Y(S['2026'][k]);tx(s,X(6)+10,ly+(k==='btts'?13:k==='over25'?-2:k==='over35'?-2:4),f(S['2026'][k])+'%',{'font-weight':700});});
+ const box=document.getElementById('ch-a');box.appendChild(s);
+ box.appendChild(legend(ser.map((a,j)=>sw(a[2],a[3],cols[j],j===3?'#fff':cols[j])+a[1])));
+ box.appendChild(sr(0,'Datos: porcentajes por temporada',['Temporada','Más de 1.5 %','Más de 2.5 %','Más de 3.5 %','Ambos marcan %'],yrs.map(y=>[y,...ser.map(a=>f(S[y][a[0]]))])))})();
+
+/* ---- (b) por jornada ---- */
+(function(){const J=DATA.por_jornada_2026,W=560,Hh=300,m=48,y0=16,y1=Hh-40,max=4.5;
+ const ma=J.map((_,i)=>{const a=J.slice(Math.max(0,i-2),i+1);return a.reduce((t,x)=>t+x.goles_pp,0)/a.length});
+ const s=frame(W,Hh,'img','Barras de goles por partido en cada una de las 26 jornadas de 2026, con media móvil de 3 jornadas y referencia histórica de '+f(H.goles_pp,2)+' goles. Máximo: '+f(3.75,2)+' goles en las jornadas 8 y 24; mínimo: '+f(2.12,2)+' en la jornada 3. Hay tabla de datos debajo.');
+ yaxis(s,m,y0,y1,0,4,1,'',W);const bw=(W-m-12)/26,X=i=>m+4+i*bw,Y=v=>y1-v/max*(y1-y0)*(max/4>1?1:1);
+ const Yy=v=>y1-v/4*(y1-y0);
+ J.forEach((j,i)=>{const r=el('rect',{x:X(i)+2,y:Yy(j.goles_pp),width:bw-4,height:y1-Yy(j.goles_pp),fill:'#9cc0e6',stroke:'#4a86c5',tabindex:0,class:'pt'},s);
+  ttl(r,`Jornada ${j.jornada}: ${f(j.goles_pp,2)} goles por partido (${j.partidos} partidos), media móvil ${f(ma[i],2)}`);
+  if(i%2===0||i===25)tx(s,X(i)+bw/2,y1+14,j.jornada,{'text-anchor':'middle'})});
+ tx(s,m+(W-m)/2,Hh-4,'Jornada',{'text-anchor':'middle'});tx(s,12,(y0+y1)/2,'Goles por partido',{'text-anchor':'middle',transform:`rotate(-90 12 ${(y0+y1)/2})`});
+ el('line',{x1:m,x2:W-10,y1:Yy(H.goles_pp),y2:Yy(H.goles_pp),stroke:INK,'stroke-width':1.8,'stroke-dasharray':'6 4'},s);
+ 
+ el('polyline',{points:ma.map((v,i)=>(X(i)+bw/2)+','+Yy(v)).join(' '),fill:'none',stroke:AC,'stroke-width':2.6},s);
+ ma.forEach((v,i)=>mk(s,'c',X(i)+bw/2,Yy(v),2.6,'#fff',AC,null));
+ const box=document.getElementById('ch-b');box.appendChild(s);
+ box.appendChild(legend(['<svg width="16" height="12" aria-hidden="true" style="width:16px;display:inline"><rect width="16" height="12" fill="#9cc0e6" stroke="#4a86c5"/></svg>Goles por partido en la jornada',sw('','c',AC,'#fff')+'Media móvil 3 jornadas',sw('6 4','',INK)+'Histórico 2020–2025 ('+f(H.goles_pp,2)+')']));
+ box.appendChild(sr(0,'Datos: goles por partido por jornada 2026',['Jornada','Partidos','Goles por partido','Media móvil 3 jornadas'],J.map((j,i)=>[j.jornada,j.partidos,f(j.goles_pp,2),f(ma[i],2)])))})();
+
+/* ---- (c) distribución ---- */
+(function(){const D=DATA.distribucion_goles_2026,Hs=DATA.distribucion_goles_historico,W=560,Hh=300,m=44,y0=16,y1=Hh-40,N=S26.partidos;
+ const ks=Object.keys(D),pc=ks.map(k=>D[k]/N*100);
+ const s=frame(W,Hh,'img','Distribución de goles por partido en 2026 frente al histórico: '+ks.map((k,i)=>(k==='6'?'6 o más':k)+' goles '+f(pc[i])+'% contra '+f(Hs[k])+'%').join('; ')+'. Hay tabla de datos debajo.');
+ const dfc=el('defs',{},s),pc2=el('pattern',{id:'rayasc',width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},dfc);el('rect',{width:5,height:5,fill:'#fff'},pc2);el('line',{x1:0,y1:0,x2:0,y2:5,stroke:'#8b93a3','stroke-width':1.5},pc2);
+ yaxis(s,m,y0,y1,0,32,8,'%',W);const bw=(W-m-12)/7,Y=v=>y1-v/32*(y1-y0);
+ ks.forEach((k,i)=>{const cx=m+6+i*bw+bw/2,lb=k==='6'?'6+':k;
+  const bwid=bw*.4,xa=cx-bwid-1,xb=cx+1;
+  const r=el('rect',{x:xa,y:Y(pc[i]),width:bwid,height:y1-Y(pc[i]),fill:'#9cc0e6',stroke:'#4a86c5',tabindex:0,class:'pt'},s);
+  ttl(r,`${lb} goles en 2026: ${f(pc[i])}% (${D[k]} de ${N} partidos). Histórico: ${f(Hs[k])}%`);
+  const q=el('rect',{x:xb,y:Y(Hs[k]),width:bwid,height:y1-Y(Hs[k]),fill:'url(#rayasc)',stroke:INK,'stroke-width':1.5,'stroke-dasharray':'4 2',tabindex:0,class:'pt'},s);
+  ttl(q,`${lb} goles, histórico 2020–2025: ${f(Hs[k])}%`);
+  tx(s,xa+bwid/2,Y(pc[i])-4,f(pc[i]),{'text-anchor':'middle','font-weight':700,'font-size':10.5});
+  tx(s,xb+bwid/2,Y(Hs[k])-4,f(Hs[k]),{'text-anchor':'middle','font-size':10.5,style:'fill:#4d5565'});
+  tx(s,cx,y1+15,lb,{'text-anchor':'middle'})});
+ tx(s,m+(W-m)/2,Hh-4,'Goles en el partido (6+ = seis o más)',{'text-anchor':'middle'});
+ const box=document.getElementById('ch-c');box.appendChild(s);
+ box.appendChild(legend(['<svg width="16" height="12" aria-hidden="true" style="width:16px;display:inline"><rect width="16" height="12" fill="#9cc0e6" stroke="#4a86c5"/></svg>2026 (% de partidos)','<svg width="16" height="12" aria-hidden="true" style="width:16px;display:inline"><rect x="1" y="1" width="14" height="10" fill="#e6e9ef" stroke="#1f2430" stroke-dasharray="3 2"/></svg>Histórico 2020–2025 (%)']));
+ box.appendChild(sr(0,'Datos: distribución de goles por partido',['Goles','Partidos 2026','% 2026','% histórico'],ks.map((k,i)=>[k==='6'?'6 o más':k,D[k],f(pc[i]),f(Hs[k])])))})();
+
+/* ---- (d) localía ---- */
+(function(){const yrs=Object.keys(S),W=560,Hh=300,m=44,y0=16,y1=Hh-40;
+ const s=frame(W,Hh,'img','Barras apiladas al 100% por temporada con % local, empate y visita. En 2026: local '+f(S26.local)+'%, empate '+f(S26.empate)+'%, visita '+f(S26.visita)+'%. Hay tabla de datos debajo.');
+ yaxis(s,m,y0,y1,0,100,25,'%',W);const bw=(W-m-12)/yrs.length,Y=v=>y1-v/100*(y1-y0);
+ const defs=el('defs',{},s);const pat=el('pattern',{id:'rayas',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);
+ el('rect',{width:6,height:6,fill:'#e6e9ef'},pat);el('line',{x1:0,y1:0,x2:0,y2:6,stroke:'#8b93a3','stroke-width':2},pat);
+ const st=[['local','Local',AC,'#fff'],['empate','Empate','url(#rayas)',INK],['visita','Visita','#5b6475','#fff']];
+ yrs.forEach((y,i)=>{let acc=0;const x=m+6+i*bw+bw*.14,w=bw*.72;
+  st.forEach(([k,n,fill,tc])=>{const v=S[y][k],r=el('rect',{x,y:Y(acc+v),width:w,height:Y(acc)-Y(acc+v),fill,stroke:'#fff',tabindex:0,class:'pt'},s);
+   ttl(r,`${y} · ${n}: ${f(v)}% de ${S[y].partidos} partidos`);
+   const lab=tx(s,x+w/2,(Y(acc)+Y(acc+v))/2+4,f(v),{'text-anchor':'middle','font-weight':700,fill:tc});
+   if(k==='empate'){const bg=el('rect',{x:x+w/2-14,y:(Y(acc)+Y(acc+v))/2-8,width:28,height:15,fill:'#fff',rx:3},s);s.insertBefore(bg,lab)}
+   else lab.setAttribute('style','fill:'+tc);
+   acc+=v});
+  tx(s,x+w/2,y1+15,y,{'text-anchor':'middle'})});
+ tx(s,m+(W-m)/2,Hh-4,'Temporada (valores en %)',{'text-anchor':'middle'});
+ const box=document.getElementById('ch-d');box.appendChild(s);
+ box.appendChild(legend(['<svg width="14" height="14" aria-hidden="true" style="width:14px;display:inline"><rect width="14" height="14" fill="'+AC+'"/></svg>Gana local','<svg width="14" height="14" aria-hidden="true" style="width:14px;display:inline"><rect width="14" height="14" fill="#e6e9ef" stroke="#8b93a3"/><path d="M0 14L14 0" stroke="#8b93a3" stroke-width="2"/></svg>Empate','<svg width="14" height="14" aria-hidden="true" style="width:14px;display:inline"><rect width="14" height="14" fill="#5b6475"/></svg>Gana visita']));
+ box.appendChild(sr(0,'Datos: localía por temporada',['Temporada','Local %','Empate %','Visita %'],yrs.map(y=>[y,f(S[y].local),f(S[y].empate),f(S[y].visita)])))})();
+
+/* ---- tabla ---- */
+const cols=[['equipo','Equipo',0],['pj','PJ',0],['gf_pp','GF/PJ',2],['gc_pp','GC/PJ',2],['over25','% Más 2.5',1],['over25_local','% Más 2.5 local',1],['over25_visita','% Más 2.5 visita',1],['btts','% Ambos marcan',1],['valla_invicta','% Valla invicta',1]];
+let sk='over25',sd='desc';
+function renderTable(){const rows=[...DATA.equipos_2026].sort((a,b)=>{let r=sk==='equipo'?a.equipo.localeCompare(b.equipo,'es'):a[sk]-b[sk];if(r===0)r=a.equipo.localeCompare(b.equipo,'es');return sd==='asc'?r:(sk==='equipo'?-r:-(a[sk]-b[sk])||a.equipo.localeCompare(b.equipo,'es'))});
+ const t=document.getElementById('tbl');
+ t.innerHTML=`<caption class="sr-only">Estadísticas por equipo, temporada 2026. Ordenada por ${cols.find(c=>c[0]===sk)[1]}, ${sd==='asc'?'ascendente':'descendente'}.</caption><thead><tr>${cols.map(c=>`<th scope="col" aria-sort="${c[0]===sk?(sd==='asc'?'ascending':'descending'):'none'}"><button type="button" data-k="${c[0]}">${c[1]}${c[0]===sk?(sd==='asc'?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${r.equipo===sel?' class="sel" aria-current="true"':''}>${cols.map((c,i)=>{const v=r[c[0]];return `<td>${i===0?(r.equipo===sel?'▶ ':'')+v+(r.equipo===sel?'<span class="sr-only"> (equipo resaltado)</span>':''):f(v,c[2])}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ t.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k===sk)sd=sd==='asc'?'desc':'asc';else{sk=k;sd=k==='equipo'?'asc':'desc'}renderTable();document.querySelector(`#tbl button[data-k="${k}"]`).focus()})}
+renderTable();
+</script>
+</body>
+</html>

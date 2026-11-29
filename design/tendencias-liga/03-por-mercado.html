@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tendencias de la liga · Por mercado</title>
+<!-- Boceto 03 "Por mercado". Mapeo Streamlit: filtros = st.columns + selectbox/select_slider; tabs = st.tabs; línea = st.segmented_control / st.radio(horizontal); métricas = st.metric(delta=...); gráficos = Plotly; tablas = st.dataframe. -->
+<style>
+:root{--ink:#1b2430;--muted:#556070;--line:#dde2ea;--bg:#f5f7fa;--card:#fff;--accent:#1d5fa8;--accent-soft:#e6eef8;--grey:#7d8aa0;--grey-soft:#c9d1dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 24px 40px}
+h1{font-size:28px;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.stamp{color:var(--muted);font-size:14px;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:14px 0 18px}
+.filters label,.filters legend{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:3px;padding:0}
+.filters fieldset{border:0;margin:0;padding:0;min-width:0}
+.filters .pair{display:flex;gap:6px;align-items:center}
+select{font:inherit;color:var(--ink);background:#fff;border:1px solid #98a3b3;border-radius:6px;padding:6px 28px 6px 10px;min-height:36px}
+.hint{font-size:12px;color:var(--muted);align-self:center;max-width:260px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+[role=tablist]{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+[role=tab]{font:inherit;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 18px;cursor:pointer;flex:none}
+[role=tab]:hover{color:var(--ink);background:var(--accent-soft)}
+[role=tab][aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+[role=tabpanel]{padding-top:18px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.stack{display:grid;gap:18px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.seg{border:0;margin:0 0 14px;padding:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg legend{float:left;font-weight:600;margin-right:12px;padding:0}
+.seg .opts{display:inline-flex;border:1px solid #98a3b3;border-radius:8px;overflow:hidden;background:#fff}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:7px 18px;cursor:pointer;font-weight:600;color:var(--ink);border-right:1px solid #98a3b3}
+.seg label:last-child{border-right:0}
+.seg input:checked+label{background:var(--accent);color:#fff}
+.seg input:checked+label::before{content:"✓ "}
+.seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:-3px}
+.big{font-size:48px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.metric-label{color:var(--muted);font-size:14px;margin:0 0 2px}
+.delta{font-weight:600;margin:4px 0 0}
+.delta small{font-weight:400;color:var(--muted);font-size:13px}
+.metrics3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.metrics3 .big{font-size:34px}
+.metrics2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.ax{fill:var(--muted);font-size:11px}.lab{fill:var(--ink);font-size:11px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink);margin:6px 0 8px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend svg{width:22px;height:14px;flex:none}
+.pt{cursor:default}
+.pt:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.pt:hover .hov{opacity:.9}
+.note{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 14px;border-radius:6px;margin:0}
+details{margin-top:8px;font-size:13px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:6px}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.dist{margin-top:18px}
+footer{margin-top:22px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#tip{position:fixed;z-index:10;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;pointer-events:none;display:none;max-width:260px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.top{align-items:flex-start}.big{font-size:40px}.metrics3{grid-template-columns:1fr}.wrap{padding:14px}}
+@media (prefers-reduced-motion:no-preference){[role=tab],.seg label{transition:background .15s,color .15s}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="top">
+  <div><h1>Tendencias de la liga</h1><p class="sub">Primera División de Chile · goles y localía</p></div>
+  <p class="stamp">Datos hasta el 01-11-2026 · 206 partidos</p>
+ </div>
+ <form class="filters" aria-label="Filtros de tendencias" onsubmit="return false">
+  <div><label for="f-temp">Temporada</label><select id="f-temp"><option>2026</option></select></div>
+  <fieldset><legend>Jornadas</legend>
+   <div class="pair"><label class="sr" for="f-desde">Desde la jornada</label><select id="f-desde"></select><span aria-hidden="true">–</span><label class="sr" for="f-hasta">Hasta la jornada</label><select id="f-hasta"></select></div>
+  </fieldset>
+  <div><label for="f-equipo">Equipo a resaltar</label><select id="f-equipo"></select></div>
+  <div><label for="f-vent">Ventana de forma</label><select id="f-vent"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="p">Ponderada</option></select></div>
+  <p class="hint">En este boceto, jornadas y ventana actúan sobre «Goles por jornada»; el equipo resalta en los rankings.</p>
+ </form>
+</header>
+<main>
+ <div role="tablist" aria-label="Mercado" id="tabs">
+  <button role="tab" id="tab-over" aria-controls="p-over" aria-selected="true" tabindex="0">Más/menos goles</button>
+  <button role="tab" id="tab-btts" aria-controls="p-btts" aria-selected="false" tabindex="-1">Ambos marcan</button>
+  <button role="tab" id="tab-loc" aria-controls="p-loc" aria-selected="false" tabindex="-1">Localía</button>
+ </div>
+
+ <section role="tabpanel" id="p-over" aria-labelledby="tab-over" tabindex="0">
+  <h2 class="sr">Más/menos goles</h2>
+  <fieldset class="seg"><legend>Línea de goles</legend>
+   <div class="opts">
+    <input type="radio" name="linea" id="l15" value="1.5"><label for="l15">Más de 1,5</label>
+    <input type="radio" name="linea" id="l25" value="2.5" checked><label for="l25">Más de 2,5</label>
+    <input type="radio" name="linea" id="l35" value="3.5"><label for="l35">Más de 3,5</label>
+   </div>
+  </fieldset>
+  <div id="over-body"></div>
+ </section>
+ <section role="tabpanel" id="p-btts" aria-labelledby="tab-btts" tabindex="0" hidden><h2 class="sr">Ambos marcan</h2><div id="btts-body"></div></section>
+ <section role="tabpanel" id="p-loc" aria-labelledby="tab-loc" tabindex="0" hidden><h2 class="sr">Localía</h2><div id="loc-body"></div></section>
+
+ <section class="card dist" aria-labelledby="h-dist">
+  <h2 id="h-dist">Distribución de goles por partido</h2>
+  <p class="sub">Porcentaje de partidos según goles totales: 2026 frente al histórico 2020–2025. Aplica a todos los mercados.</p>
+  <div id="dist-body"></div>
+ </section>
+</main>
+<footer>
+ <p style="margin:0 0 4px"><strong>Fuente:</strong> resultados_chile.csv (misma data cargada en Supabase) y fuentes/fbref_chile_2026.csv, hasta el 01-11-2026.</p>
+ <p style="margin:0">Todos los porcentajes se calculan sobre partidos jugados. Histórico = temporadas 2020–2025 (1.539 partidos). «6+» agrupa 6 o más goles.</p>
+</footer>
+</div>
+<div id="tip" aria-hidden="true"></div>
+<div class="sr" role="status" aria-live="polite" id="estado"></div>
+
+<script>
+const D = {"fuente": "resultados_chile.csv (misma data cargada en Supabase), hasta 2026-11-01", "por_temporada": {"2020": {"partidos": 307, "goles_pp": 2.58, "over15": 73.0, "over25": 49.8, "over35": 26.1, "btts": 54.7, "local": 43.6, "empate": 29.0, "visita": 27.4, "goles_local_pp": 1.44, "goles_visita_pp": 1.14}, "2021": {"partidos": 272, "goles_pp": 2.51, "over15": 72.8, "over25": 46.3, "over35": 23.2, "btts": 52.2, "local": 42.3, "empate": 26.8, "visita": 30.9, "goles_local_pp": 1.34, "goles_visita_pp": 1.17}, "2022": {"partidos": 240, "goles_pp": 2.57, "over15": 71.2, "over25": 47.5, "over35": 28.7, "btts": 50.8, "local": 45.8, "empate": 28.3, "visita": 25.8, "goles_local_pp": 1.49, "goles_visita_pp": 1.08}, "2023": {"partidos": 240, "goles_pp": 2.72, "over15": 77.5, "over25": 52.5, "over35": 25.8, "btts": 58.3, "local": 40.4, "empate": 24.6, "visita": 35.0, "goles_local_pp": 1.42, "goles_visita_pp": 1.3}, "2024": {"partidos": 240, "goles_pp": 2.76, "over15": 75.0, "over25": 54.6, "over35": 31.2, "btts": 50.8, "local": 45.8, "empate": 21.7, "visita": 32.5, "goles_local_pp": 1.53, "goles_visita_pp": 1.23}, "2025": {"partidos": 240, "goles_pp": 2.65, "over15": 71.2, "over25": 50.8, "over35": 27.1, "btts": 52.1, "local": 50.8, "empate": 20.8, "visita": 28.3, "goles_local_pp": 1.55, "goles_visita_pp": 1.1}, "2026": {"partidos": 206, "goles_pp": 2.86, "over15": 73.3, "over25": 54.4, "over35": 32.0, "btts": 53.4, "local": 47.1, "empate": 22.8, "visita": 30.1, "goles_local_pp": 1.67, "goles_visita_pp": 1.19}}, "historico_2020_2025": {"partidos": 1539, "goles_pp": 2.63, "over15": 73.4, "over25": 50.2, "over35": 26.9, "btts": 53.2, "local": 44.7, "empate": 25.4, "visita": 29.9, "goles_local_pp": 1.46, "goles_visita_pp": 1.17}, "distribucion_goles_2026": {"0": 11, "1": 44, "2": 39, "3": 46, "4": 30, "5": 14, "6": 22}, "distribucion_goles_historico": {"0": 6.8, "1": 19.8, "2": 23.3, "3": 23.3, "4": 14.7, "5": 7.7, "6": 4.4}, "por_jornada_2026": [{"jornada": 1, "partidos": 8, "goles_pp": 2.25, "over25": 50.0, "btts": 50.0}, {"jornada": 2, "partidos": 8, "goles_pp": 2.5, "over25": 50.0, "btts": 37.5}, {"jornada": 3, "partidos": 8, "goles_pp": 2.12, "over25": 50.0, "btts": 37.5}, {"jornada": 4, "partidos": 8, "goles_pp": 2.25, "over25": 37.5, "btts": 62.5}, {"jornada": 5, "partidos": 8, "goles_pp": 2.62, "over25": 62.5, "btts": 25.0}, {"jornada": 6, "partidos": 8, "goles_pp": 2.5, "over25": 37.5, "btts": 37.5}, {"jornada": 7, "partidos": 8, "goles_pp": 3.5, "over25": 62.5, "btts": 50.0}, {"jornada": 8, "partidos": 8, "goles_pp": 3.75, "over25": 75.0, "btts": 50.0}, {"jornada": 9, "partidos": 8, "goles_pp": 2.25, "over25": 25.0, "btts": 25.0}, {"jornada": 10, "partidos": 8, "goles_pp": 3.12, "over25": 62.5, "btts": 62.5}, {"jornada": 11, "partidos": 8, "goles_pp": 2.25, "over25": 50.0, "btts": 50.0}, {"jornada": 12, "partidos": 8, "goles_pp": 3.38, "over25": 50.0, "btts": 37.5}, {"jornada": 13, "partidos": 8, "goles_pp": 3.0, "over25": 62.5, "btts": 75.0}, {"jornada": 14, "partidos": 8, "goles_pp": 2.88, "over25": 62.5, "btts": 50.0}, {"jornada": 15, "partidos": 8, "goles_pp": 3.38, "over25": 75.0, "btts": 75.0}, {"jornada": 16, "partidos": 8, "goles_pp": 3.25, "over25": 50.0, "btts": 62.5}, {"jornada": 17, "partidos": 8, "goles_pp": 3.12, "over25": 62.5, "btts": 37.5}, {"jornada": 18, "partidos": 8, "goles_pp": 3.0, "over25": 62.5, "btts": 75.0}, {"jornada": 19, "partidos": 8, "goles_pp": 3.25, "over25": 62.5, "btts": 75.0}, {"jornada": 20, "partidos": 8, "goles_pp": 2.88, "over25": 62.5, "btts": 75.0}, {"jornada": 21, "partidos": 8, "goles_pp": 2.75, "over25": 50.0, "btts": 37.5}, {"jornada": 22, "partidos": 8, "goles_pp": 2.5, "over25": 62.5, "btts": 50.0}, {"jornada": 23, "partidos": 8, "goles_pp": 2.88, "over25": 50.0, "btts": 50.0}, {"jornada": 24, "partidos": 8, "goles_pp": 3.75, "over25": 50.0, "btts": 75.0}, {"jornada": 25, "partidos": 8, "goles_pp": 2.88, "over25": 50.0, "btts": 87.5}, {"jornada": 26, "partidos": 6, "goles_pp": 2.33, "over25": 33.3, "btts": 33.3}], "equipos_2026": [{"equipo": "Deportes Limache", "pj": 25, "gf_pp": 1.84, "gc_pp": 1.48, "over25": 72.0, "btts": 56.0, "valla_invicta": 24.0, "over25_local": 83.3, "over25_visita": 61.5}, {"equipo": "U. Católica", "pj": 26, "gf_pp": 2.04, "gc_pp": 1.42, "over25": 69.2, "btts": 65.4, "valla_invicta": 23.1, "over25_local": 69.2, "over25_visita": 69.2}, {"equipo": "Unión La Calera", "pj": 26, "gf_pp": 0.88, "gc_pp": 1.65, "over25": 61.5, "btts": 46.2, "valla_invicta": 19.2, "over25_local": 61.5, "over25_visita": 61.5}, {"equipo": "Cobresal", "pj": 26, "gf_pp": 1.46, "gc_pp": 1.85, "over25": 57.7, "btts": 53.8, "valla_invicta": 19.2, "over25_local": 46.2, "over25_visita": 69.2}, {"equipo": "Colo-Colo", "pj": 26, "gf_pp": 2.19, "gc_pp": 1.12, "over25": 57.7, "btts": 61.5, "valla_invicta": 30.8, "over25_local": 53.8, "over25_visita": 61.5}, {"equipo": "Deportes La Serena", "pj": 26, "gf_pp": 1.5, "gc_pp": 1.62, "over25": 57.7, "btts": 57.7, "valla_invicta": 26.9, "over25_local": 69.2, "over25_visita": 46.2}, {"equipo": "Everton", "pj": 26, "gf_pp": 1.65, "gc_pp": 1.27, "over25": 57.7, "btts": 53.8, "valla_invicta": 26.9, "over25_local": 53.8, "over25_visita": 61.5}, {"equipo": "Palestino", "pj": 25, "gf_pp": 1.56, "gc_pp": 1.44, "over25": 56.0, "btts": 64.0, "valla_invicta": 20.0, "over25_local": 53.8, "over25_visita": 58.3}, {"equipo": "Coquimbo Unido", "pj": 26, "gf_pp": 1.46, "gc_pp": 1.38, "over25": 53.8, "btts": 65.4, "valla_invicta": 19.2, "over25_local": 38.5, "over25_visita": 69.2}, {"equipo": "Huachipato", "pj": 26, "gf_pp": 1.35, "gc_pp": 1.54, "over25": 53.8, "btts": 46.2, "valla_invicta": 30.8, "over25_local": 76.9, "over25_visita": 30.8}, {"equipo": "U. de Chile", "pj": 26, "gf_pp": 1.73, "gc_pp": 0.81, "over25": 53.8, "btts": 46.2, "valla_invicta": 42.3, "over25_local": 61.5, "over25_visita": 46.2}, {"equipo": "Audax Italiano", "pj": 25, "gf_pp": 1.12, "gc_pp": 1.32, "over25": 48.0, "btts": 48.0, "valla_invicta": 36.0, "over25_local": 53.8, "over25_visita": 41.7}, {"equipo": "O'Higgins", "pj": 26, "gf_pp": 1.15, "gc_pp": 1.5, "over25": 46.2, "btts": 50.0, "valla_invicta": 19.2, "over25_local": 38.5, "over25_visita": 53.8}, {"equipo": "U. de Concepción", "pj": 26, "gf_pp": 0.73, "gc_pp": 1.81, "over25": 46.2, "btts": 46.2, "valla_invicta": 19.2, "over25_local": 33.3, "over25_visita": 57.1}, {"equipo": "Ñublense", "pj": 26, "gf_pp": 1.15, "gc_pp": 1.5, "over25": 46.2, "btts": 53.8, "valla_invicta": 26.9, "over25_local": 53.8, "over25_visita": 38.5}, {"equipo": "Deportes Concepción", "pj": 25, "gf_pp": 1.08, "gc_pp": 1.2, "over25": 32.0, "btts": 40.0, "valla_invicta": 32.0, "over25_local": 23.1, "over25_visita": 41.7}]};
+const NB='\u00a0';
+const f=(n,d=1)=>n.toFixed(d).replace('.',',');
+const pct=(n,d=1)=>f(n,d)+NB+'%';
+const sgn=(n,d=1)=>{const r=Math.round(Math.abs(n)*Math.pow(10,d))/Math.pow(10,d);return (r===0?'±':n>0?'+':'−')+f(r,d)};
+const arrow=n=>{const r=Math.round(n*10)/10;return r>0?'▲':r<0?'▼':'●'};
+const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const H=D.historico_2020_2025, S=D.por_temporada, Y=Object.keys(S);
+const S26=S['2026'];
+const ST={tab:'over',line:'2.5',team:'U. de Chile',from:1,to:26,win:'5'};
+const LK={'1.5':'over15','2.5':'over25','3.5':'over35'};
+const lf=l=>l.replace('.',',');
+const INK='#1b2430',ACC='#1d5fa8',GREY='#7d8aa0',SOFT='#c9d1dc';
+
+/* ---------- helpers SVG ---------- */
+const A=o=>Object.entries(o).map(([k,v])=>` ${k}="${v}"`).join('');
+function mk(shape,x,y,r,fill,stroke,sw=2){
+ if(shape==='square')return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+ if(shape==='diamond')return `<path d="M${x} ${y-r-1}L${x+r+1} ${y}L${x} ${y+r+1}L${x-r-1} ${y}Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+ return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+}
+function pt(tip,inner){return `<g class="pt" tabindex="0" data-tip="${tip}" aria-label="${tip}"><title>${tip}</title>${inner}</g>`}
+function table(head,rows){return `<details><summary>Ver tabla de datos</summary><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row" style="text-align:left;font-weight:600;color:inherit">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></details>`}
+function leg(items){return `<ul class="legend">${items.map(([g,t])=>`<li><svg viewBox="0 0 22 14" aria-hidden="true">${g}</svg>${t}</li>`).join('')}</ul>`}
+const gLine=(dash)=>`<path d="M1 7H21" stroke="${INK}" stroke-width="2" ${dash?'stroke-dasharray="4 3"':''}/>`;
+function fig(title,cap,svg,tbl,legendHtml=''){return `<figure><h3>${title}</h3>${legendHtml}${svg}<figcaption>${cap}</figcaption>${tbl}</figure>`}
+
+function niceAxis(vals,step){const mn=Math.min(...vals),mx=Math.max(...vals);return {lo:Math.floor((mn-step*.6)/step)*step,hi:Math.ceil((mx+step*.6)/step)*step,step}}
+
+/* línea por temporada. series: [{name,vals,shape,dash,dy,tipFn}] */
+function lineChart(o){
+ const W=560,Hh=240,L=46,R=14,T=14,B=28,n=o.cats.length;
+ const {lo,hi,step}=niceAxis(o.series.flatMap(s=>s.vals).concat(o.hline?[o.hline.v]:[]),o.step);
+ const X=i=>L+(i+.5)*(W-L-R)/n, Yy=v=>T+(hi-v)/(hi-lo)*(Hh-T-B);
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="${o.aria}">`;
+ for(let v=lo;v<=hi+1e-9;v+=step){s+=`<line x1="${L}" x2="${W-R}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="#e3e7ed"/><text class="ax" x="${L-6}" y="${Yy(v)+4}" text-anchor="end">${f(v,o.yd??0)}</text>`}
+ o.cats.forEach((c,i)=>{s+=`<text class="ax" x="${X(i)}" y="${Hh-8}" text-anchor="middle" ${i===n-1?'font-weight="700" style="fill:#1b2430"':''}>${c}</text>`});
+ if(o.hline)s+=`<line x1="${L}" x2="${W-R}" y1="${Yy(o.hline.v)}" y2="${Yy(o.hline.v)}" stroke="${GREY}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ o.series.forEach(se=>{
+  s+=`<path d="${se.vals.map((v,i)=>(i?'L':'M')+X(i)+' '+Yy(v)).join('')}" fill="none" stroke="${se.color||INK}" stroke-width="2" ${se.dash?'stroke-dasharray="6 4"':''}/>`;
+  se.vals.forEach((v,i)=>{
+   const last=i===n-1, tip=se.tip(i);
+   s+=pt(tip,`<rect x="${X(i)-14}" y="${Yy(v)-14}" width="28" height="28" fill="transparent"/>`+mk(se.shape||'circle',X(i),Yy(v),last?6:4,last?(se.color||ACC):'#fff',se.color||INK,2)+
+    `<text class="lab" x="${X(i)}" y="${Yy(v)+(se.dy||((se.vals.length>1&&(i===0||se.vals[i-1]>=v)&&(i===n-1||se.vals[i+1]>=v)&&se.vals.length>2)?19:-11))}" text-anchor="middle" ${last?`style="fill:${ACC}" font-weight="800"`:''}>${f(v,o.vd??1)}</text>`);
+  });
+ });
+ return s+'</svg>';
+}
+
+/* ---------- Más/menos goles ---------- */
+function metricCard(label,val,hist,n,key){
+ const dlt=val-hist;
+ return `<div class="card"><p class="metric-label">${label}</p><div class="big">${pct(val)}</div>
+ <p class="delta">${arrow(dlt)} ${sgn(dlt)}${NB}pp <small>frente al histórico 2020–2025 (${pct(hist)})</small></p>
+ <p class="sub" style="font-size:13px">2026 · n${NB}=${NB}${n} partidos</p></div>`;
+}
+function seasonCard(key,title,aria,ctx){
+ const vals=Y.map(y=>S[y][key]);
+ const svg=lineChart({cats:Y,series:[{name:'Temporada',vals,tip:i=>`${Y[i]}: ${pct(vals[i])} (${S[Y[i]].partidos} partidos)`}],hline:{v:H[key]},step:5,aria,yd:0});
+ const best=Y[vals.indexOf(Math.max(...vals))];
+ return `<div class="card">${fig(title,`2026 va ${pct(vals[6])}; la temporada más alta fue ${best} (${pct(Math.max(...vals))}).`,svg,
+  table(['Temporada','%','Partidos'],Y.map((y,i)=>[y,pct(vals[i]),S[y].partidos]),),
+  leg([[gLine(false)+`<circle cx="11" cy="7" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/>`,'Temporada'],[`<path d="M1 7H21" stroke="${GREY}" stroke-width="1.6" stroke-dasharray="5 4"/>`,`Histórico 2020–2025 (${pct(H[key])})`]]))}</div>`;
+}
+function movAvg(vals){
+ if(ST.win==='p'){let e=vals[0];return vals.map((v,i)=>{if(i)e=.35*v+.65*e;return e})}
+ const w=+ST.win;return vals.map((v,i)=>{const sl=vals.slice(Math.max(0,i-w+1),i+1);return sl.reduce((a,b)=>a+b,0)/sl.length});
+}
+function jornadaCard(){
+ const J=D.por_jornada_2026, all=J.map(j=>j.goles_pp), ma=movAvg(all);
+ const idx=J.map((j,i)=>i).filter(i=>J[i].jornada>=ST.from&&J[i].jornada<=ST.to);
+ const W=560,Hh=252,L=36,R=14,T=14,B=40,n=idx.length;
+ if(!n)return `<div class="card"><h3>Goles por jornada 2026</h3><p class="note">Rango de jornadas vacío: elige «Desde» menor o igual que «Hasta».</p></div>`;
+ const hi=4.5,Yy=v=>T+(hi-v)/hi*(Hh-T-B),bw=(W-L-R)/n,X=k=>L+(k+.5)*bw;
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Goles por partido en cada jornada 2026, con media móvil">`;
+ for(let v=0;v<=4.5;v+=1.5)s+=`<line x1="${L}" x2="${W-R}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="#e3e7ed"/><text class="ax" x="${L-6}" y="${Yy(v)+4}" text-anchor="end">${f(v,1)}</text>`;
+ s+=`<line x1="${L}" x2="${W-R}" y1="${Yy(H.goles_pp)}" y2="${Yy(H.goles_pp)}" stroke="${GREY}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ idx.forEach((i,k)=>{const j=J[i],tip=`Jornada ${j.jornada}: ${f(j.goles_pp,2)} goles por partido (${j.partidos} partidos) · media móvil ${f(ma[i],2)}`;
+  s+=pt(tip,`<rect x="${X(k)-bw*.36}" y="${Yy(j.goles_pp)}" width="${bw*.72}" height="${Yy(0)-Yy(j.goles_pp)}" fill="${SOFT}" stroke="${GREY}"/>`+`<rect x="${X(k)-bw/2}" y="${T}" width="${bw}" height="${Hh-T-B}" fill="transparent"/>`);
+  if(n<=14||k%2===0||j.jornada===ST.to)s+=`<text class="ax" x="${X(k)}" y="${Hh-24}" text-anchor="middle">${j.jornada}</text>`});
+ s+=`<path d="${idx.map((i,k)=>(k?'L':'M')+X(k)+' '+Yy(ma[i])).join('')}" fill="none" stroke="${ACC}" stroke-width="3"/>`;
+ const li=idx[n-1];s+=mk('circle',X(n-1),Yy(ma[li]),5,ACC,'#fff',2)+`<text class="lab" x="${X(n-1)}" y="${Yy(ma[li])-10}" text-anchor="end" style="fill:${ACC}">${f(ma[li],2)}</text>`;
+ s+=`<text class="ax" x="${(L+W-R)/2}" y="${Hh-4}" text-anchor="middle" style="font-size:11px">Jornada</text></svg>`;
+ const vent=ST.win==='p'?'ponderada (más peso a lo reciente)':`últimos ${ST.win} jornadas`;
+ const rows=idx.map(i=>[ 'J'+J[i].jornada,f(J[i].goles_pp,2),f(ma[i],2)]);
+ const avg=idx.reduce((a,i)=>a+J[i].goles_pp,0)/n;
+ return `<div class="card">${fig('Goles por jornada 2026',`Media del rango: ${f(avg,2)} goles por partido. Media móvil ${vent}; las primeras jornadas usan menos datos.`,s,table(['Jornada','Goles por partido','Media móvil'],rows),
+  leg([[`<rect x="3" y="2" width="16" height="10" fill="${SOFT}" stroke="${GREY}"/>`,'Goles por partido'],[`<path d="M1 7H21" stroke="${ACC}" stroke-width="3"/>`,'Media móvil'],[`<path d="M1 7H21" stroke="${GREY}" stroke-width="1.6" stroke-dasharray="5 4"/>`,`Histórico (${f(H.goles_pp,2)})`]]))}</div>`;
+}
+
+/* ranking de equipos */
+function rankCard(o){
+ const rows=[...D.equipos_2026].sort((a,b)=>b[o.key]-a[o.key]);
+ const W=700,rh=26,T=44,L=150,R=84,Hh=T+rows.length*rh+8,max=o.max,X=v=>L+v/max*(W-L-R);
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="${o.aria}">`;
+ for(let v=0;v<=max;v+=20)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T-8}" y2="${Hh-6}" stroke="#e3e7ed"/><text class="ax" x="${X(v)}" y="${T-14}" text-anchor="middle">${v}${v===0?'':'%'}</text>`;
+ s+=`<text class="ax" x="${W-4}" y="${T-14}" text-anchor="end" font-weight="700">${o.head}</text>`;
+ s+=`<line x1="${X(o.ref)}" x2="${X(o.ref)}" y1="${T-8}" y2="${Hh-6}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ rows.forEach((r,i)=>{
+  const y=T+i*rh,c=y+rh/2,sel=r.equipo===ST.team;
+  const tip=o.tip(r);
+  s+=pt(tip,(sel?`<rect x="2" y="${y+1}" width="${W-4}" height="${rh-2}" rx="4" fill="${ACC}" fill-opacity=".12" stroke="${ACC}"/>`:'')+
+   `<rect x="${L}" y="${c-7}" width="${X(r[o.key])-L}" height="14" fill="${sel?ACC:GREY}"/>`+
+   `<text x="${L-8}" y="${c+4}" text-anchor="end" style="font-size:12.5px;fill:${INK}" font-weight="${sel?800:500}">${sel?'★ ':''}${r.equipo}</text>`+
+   o.sec.map(m=>mk(m.shape,X(r[m.key]),c,5,'#fff',INK,2)).join('')+
+   `<text x="${W-4}" y="${c+4}" text-anchor="end" style="font-size:12.5px;fill:${INK}" font-weight="${sel?800:600}">${f(r[o.key])}</text>`);
+ });
+ s+='</svg>';
+ const lg=leg([[`<rect x="2" y="3" width="18" height="8" fill="${GREY}"/>`,o.legTotal],[`<rect x="2" y="3" width="18" height="8" fill="${ACC}"/>`,`Equipo resaltado (★ ${ST.team})`],...o.sec.map(m=>[mk(m.shape,11,7,4,'#fff',INK,2),m.label]),[`<path d="M1 7H21" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 4"/>`,o.refLabel]]);
+ const t=rows.find(r=>r.equipo===ST.team);
+ const cap=t?`${t.equipo}: ${o.sum(t)}. Pasa el cursor o enfoca una fila para ver el detalle.`:'';
+ return `<div class="card">${fig(o.title,cap,s,table(o.thead,rows.map(o.trow)),lg)}</div>`;
+}
+
+function overBody(){
+ const k=LK[ST.line],l=lf(ST.line),dl=l;
+ const left=`<div class="stack">${metricCard(`% de partidos con más de ${l} goles`,S26[k],H[k],S26.partidos)}${seasonCard(k,`Evolución por temporada · más de ${l}`,`Porcentaje de partidos con más de ${l} goles por temporada 2020 a 2026`)}${jornadaCard()}</div>`;
+ let right;
+ if(ST.line==='2.5'){
+  right=rankCard({key:'over25',max:100,ref:S26.over25,refLabel:`Liga 2026 (${pct(S26.over25)})`,head:'Total %',title:'Ranking por equipo · más de 2,5 en 2026',aria:'Ranking de equipos por porcentaje de partidos con más de 2,5 goles, con marcador de local y de visita',
+   legTotal:'% más de 2,5 (total)',sec:[{key:'over25_local',shape:'circle',label:'Como local'},{key:'over25_visita',shape:'square',label:'Como visita'}],
+   tip:r=>`${r.equipo}: ${pct(r.over25)} total · local ${pct(r.over25_local)} · visita ${pct(r.over25_visita)} (${r.pj} partidos)`,
+   sum:t=>`${pct(t.over25)} total, local ${pct(t.over25_local)}, visita ${pct(t.over25_visita)}`,
+   thead:['Equipo','PJ','% total','% local','% visita'],trow:r=>[r.equipo,r.pj,f(r.over25),f(r.over25_local),f(r.over25_visita)]});
+ } else {
+  right=`<div class="card"><h3>Ranking por equipo · más de ${l} en 2026</h3><p class="note"><strong>Por equipo solo disponible para la línea 2,5 en este boceto.</strong><br>Cambia a «Más de 2,5» para ver el ranking con local y visita.</p></div>`;
+ }
+ document.getElementById('over-body').innerHTML=`<div class="cols">${left}${right}</div>`;
+}
+
+/* ---------- Ambos marcan ---------- */
+function bttsBody(){
+ const left=`<div class="stack">${metricCard('% de partidos con ambos equipos marcando',S26.btts,H.btts,S26.partidos)}${seasonCard('btts','Evolución por temporada · ambos marcan','Porcentaje de partidos con ambos equipos marcando por temporada 2020 a 2026')}</div>`;
+ const right=rankCard({key:'btts',max:100,ref:S26.btts,refLabel:`Liga 2026 (${pct(S26.btts)})`,head:'Ambos %',title:'Ranking por equipo · ambos marcan en 2026',aria:'Ranking de equipos por porcentaje de partidos con ambos marcando, con marcador de valla invicta',
+  legTotal:'% ambos marcan',sec:[{key:'valla_invicta',shape:'diamond',label:'% valla invicta'}],
+  tip:r=>`${r.equipo}: ambos marcan ${pct(r.btts)} · valla invicta ${pct(r.valla_invicta)} (${r.pj} partidos)`,
+  sum:t=>`ambos marcan ${pct(t.btts)}, valla invicta ${pct(t.valla_invicta)}`,
+  thead:['Equipo','PJ','% ambos marcan','% valla invicta'],trow:r=>[r.equipo,r.pj,f(r.btts),f(r.valla_invicta)]});
+ document.getElementById('btts-body').innerHTML=`<div class="cols">${left}${right}</div>`;
+}
+
+/* ---------- Localía ---------- */
+function locMetric(label,k,mark){const d=S26[k]-H[k];return `<div class="card"><p class="metric-label">${label}</p><div class="big">${pct(S26[k])}</div><p class="delta">${arrow(d)} ${sgn(d)}${NB}pp <small>vs histórico ${pct(H[k])}</small></p></div>`}
+function stackedCard(){
+ const rowsD=[...Y.map(y=>({n:y,d:S[y],p:S[y].partidos})),{n:'Hist.',d:H,p:H.partidos}];
+ const W=640,rh=34,T=8,L=56,R=10,Hh=T+rowsD.length*rh+24,bw=W-L-R;
+ const cols=[['local','L','Local',ACC,'#fff'],['empate','E','Empate',SOFT,INK],['visita','V','Visita','#3b4656','#fff']];
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Porcentaje de victorias locales, empates y victorias visitantes por temporada">`;
+ rowsD.forEach((r,i)=>{const y=T+i*rh+(i===rowsD.length-1?6:0);let x=L;
+  s+=`<text x="${L-8}" y="${y+rh/2+1}" text-anchor="end" style="font-size:12.5px;fill:${INK}" font-weight="${r.n==='2026'?800:500}">${r.n}</text>`;
+  const tip=`${r.n==='Hist.'?'Histórico 2020–2025':r.n}: local ${pct(r.d.local)} · empate ${pct(r.d.empate)} · visita ${pct(r.d.visita)} (${r.p} partidos)`;
+  let g='';cols.forEach(([k,ab,nm,bg,fg])=>{const w=r.d[k]/100*bw;g+=`<rect x="${x}" y="${y}" width="${w}" height="${rh-8}" fill="${bg}" stroke="#fff" stroke-width="1.5"/><text x="${x+w/2}" y="${y+(rh-8)/2+4}" text-anchor="middle" style="font-size:11.5px;fill:${fg}" font-weight="700">${ab} ${f(r.d[k])}</text>`;x+=w});
+  s+=pt(tip,g)});
+ s+='</svg>';
+ return `<div class="card">${fig('Resultado por temporada','En 2026 el local gana '+pct(S26.local)+'; el pico fue 2025 con '+pct(S['2025'].local)+'.',s,
+  table(['Temporada','% local','% empate','% visita'],[...Y.map(y=>[y,f(S[y].local),f(S[y].empate),f(S[y].visita)]),['Histórico',f(H.local),f(H.empate),f(H.visita)]]),
+  leg([[`<rect x="2" y="2" width="18" height="10" fill="${ACC}"/>`,'L · Local'],[`<rect x="2" y="2" width="18" height="10" fill="${SOFT}" stroke="${GREY}"/>`,'E · Empate'],[`<rect x="2" y="2" width="18" height="10" fill="#3b4656"/>`,'V · Visita']]))}</div>`;
+}
+function golesLV(){
+ const lv=Y.map(y=>S[y].goles_local_pp),vv=Y.map(y=>S[y].goles_visita_pp);
+ const svg=lineChart({cats:Y,series:[{vals:lv,shape:'circle',dy:-11,tip:i=>`${Y[i]} · local: ${f(lv[i],2)} goles por partido`},{vals:vv,shape:'square',dash:true,dy:19,tip:i=>`${Y[i]} · visita: ${f(vv[i],2)} goles por partido`}],step:.25,yd:2,vd:2,aria:'Goles por partido de local y de visita por temporada 2020 a 2026'});
+ return `<div class="card">${fig('Goles por partido: local vs visita',`2026: local ${f(S26.goles_local_pp,2)} y visita ${f(S26.goles_visita_pp,2)}; diferencia de ${f(S26.goles_local_pp-S26.goles_visita_pp,2)} goles.`,svg,
+  table(['Temporada','Local','Visita','Diferencia'],[...Y.map(y=>[y,f(S[y].goles_local_pp,2),f(S[y].goles_visita_pp,2),f(S[y].goles_local_pp-S[y].goles_visita_pp,2)]),['Histórico',f(H.goles_local_pp,2),f(H.goles_visita_pp,2),f(H.goles_local_pp-H.goles_visita_pp,2)]]),
+  leg([[gLine(false)+`<circle cx="11" cy="7" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/>`,'Goles de local'],[gLine(true)+`<rect x="7" y="3" width="8" height="8" fill="#fff" stroke="${INK}" stroke-width="2"/>`,'Goles de visita']]))}</div>`;
+}
+function locBody(){
+ document.getElementById('loc-body').innerHTML=`<div class="metrics3" style="margin-bottom:18px">${locMetric('% victoria local 2026','local')}${locMetric('% empate 2026','empate')}${locMetric('% victoria visita 2026','visita')}</div>
+ <p class="sub" style="margin:-6px 0 14px;font-size:13px">2026 · n${NB}=${NB}${S26.partidos} partidos · histórico 2020–2025 · n${NB}=${NB}${nf(H.partidos)}</p>
+ <div class="cols">${stackedCard()}${golesLV()}</div>`;
+}
+
+/* ---------- distribución ---------- */
+function distBody(){
+ const ks=['0','1','2','3','4','5','6'],tot=S26.partidos;
+ const a=ks.map(k=>D.distribucion_goles_2026[k]/tot*100),b=ks.map(k=>D.distribucion_goles_historico[k]);
+ const W=innerWidth<900?560:800,Hh=280,L=44,R=14,T=22,B=34,hi=30,Yy=v=>T+(hi-v)/hi*(Hh-T-B),g=(W-L-R)/7;
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Distribución de goles por partido, 2026 frente al histórico">
+ <defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="${GREY}" stroke-width="2.5"/></pattern></defs>`;
+ for(let v=0;v<=hi;v+=10)s+=`<line x1="${L}" x2="${W-R}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="#e3e7ed"/><text class="ax" x="${L-6}" y="${Yy(v)+4}" text-anchor="end">${v}%</text>`;
+ ks.forEach((k,i)=>{const cx=L+(i+.5)*g,bw=g*.3,lab=k==='6'?'6+':k;
+  s+=pt(`${lab} goles: 2026 ${pct(a[i])} (${D.distribucion_goles_2026[k]} de ${tot} partidos) · histórico ${pct(b[i])}`,
+   `<rect x="${cx-g/2}" y="${T}" width="${g}" height="${Hh-T-B}" fill="transparent"/>`+
+   `<rect x="${cx-bw-2}" y="${Yy(a[i])}" width="${bw}" height="${Yy(0)-Yy(a[i])}" fill="${ACC}"/><text class="lab" x="${cx-bw/2-2}" y="${Yy(a[i])-5}" text-anchor="middle" style="fill:${ACC}">${f(a[i])}</text>`+
+   `<rect x="${cx+2}" y="${Yy(b[i])}" width="${bw}" height="${Yy(0)-Yy(b[i])}" fill="url(#hat)" stroke="${GREY}" stroke-width="1.5"/><text class="lab" x="${cx+bw/2+2}" y="${Yy(b[i])-5}" text-anchor="middle">${f(b[i])}</text>`+
+   `<text class="ax" x="${cx}" y="${Hh-12}" text-anchor="middle" style="font-size:12.5px">${lab} ${k==='1'?'gol':'goles'}</text>`)});
+ s+='</svg>';
+ const i6=6;
+ document.getElementById('dist-body').innerHTML=fig('Porcentaje de partidos por goles totales',`Con 6 o más goles: ${pct(a[i6])} en 2026 frente a ${pct(b[i6])} en el histórico. Con 3 goles: ${pct(a[3])} frente a ${pct(b[3])}.`,s,
+  table(['Goles','2026 (partidos)','2026 %','Histórico %'],ks.map((k,i)=>[k==='6'?'6+':k,D.distribucion_goles_2026[k],f(a[i]),f(b[i])])),
+  leg([[`<rect x="3" y="2" width="16" height="10" fill="${ACC}"/>`,'2026'],[`<rect x="3" y="2" width="16" height="10" fill="url(#hat)" stroke="${GREY}" stroke-width="1.5"/>`,'Histórico 2020–2025 (rayado)']]));
+}
+
+/* ---------- estado / render ---------- */
+function render(){overBody();bttsBody();locBody();distBody()}
+const $=id=>document.getElementById(id);
+const jopts=Array.from({length:26},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+$('f-desde').innerHTML=jopts;$('f-hasta').innerHTML=jopts;$('f-hasta').value=26;
+$('f-equipo').innerHTML=D.equipos_2026.map(e=>e.equipo).sort((a,b)=>a.localeCompare(b,'es')).map(e=>`<option${e===ST.team?' selected':''}>${e}</option>`).join('');
+$('f-desde').onchange=e=>{ST.from=+e.target.value;render()};
+$('f-hasta').onchange=e=>{ST.to=+e.target.value;render()};
+$('f-equipo').onchange=e=>{ST.team=e.target.value;render()};
+$('f-vent').onchange=e=>{ST.win=e.target.value;render()};
+document.querySelectorAll('input[name=linea]').forEach(r=>r.onchange=()=>{ST.line=r.value;overBody();$('estado').textContent='Línea más de '+lf(r.value)+' seleccionada'});
+
+/* tabs ARIA */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function sel(t,focus){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus();t.scrollIntoView({block:'nearest',inline:'nearest'})}
+tabs.forEach((t,i)=>{t.onclick=()=>sel(t);t.onkeydown=e=>{let j=null;
+ if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;
+ if(j!==null){e.preventDefault();sel(tabs[j],true)}}});
+
+/* tooltip */
+const tip=$('tip');
+function showTip(t){const r=t.getBoundingClientRect();tip.textContent=t.dataset.tip;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(8,r.top-tip.offsetHeight-8)+'px'}
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');t?showTip(t):tip.style.display='none'});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');t?showTip(t):tip.style.display='none'});
+document.addEventListener('focusout',()=>tip.style.display='none');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tip.style.display='none'});
+render();
+let mob=innerWidth<900;addEventListener('resize',()=>{if((innerWidth<900)!==mob){mob=innerWidth<900;distBody()}});
+</script>
+</body>
+</html>
