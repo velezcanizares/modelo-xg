@@ -1,0 +1,10 @@
+{
+  "title": "Equipos (córners, tarjetas y árbitros, tiros, faltas)",
+  "brief": "Página Streamlit Equipos para mercados de córners y tarjetas de la Primera División de Chile, con tiros, eficacia y faltas. Datos reales de Supabase hasta el 28-11-2026; histórico 2024–2025 solo como referencia punteada.",
+  "feature": "odd/tasks/app-estadisticas.md",
+  "artboards": [
+    { "file": "01-por-mercado.html", "title": "Por mercado", "tradeoff": "Igual que Tendencias: pestañas por mercado y selector de línea; para comparar un equipo con otro hay que cambiar de pestaña", "width": 1440, "height": 1300 },
+    { "file": "02-ficha-equipo.html", "title": "Ficha de equipo", "tradeoff": "Todo sobre un equipo de un vistazo, ideal para preparar una apuesta puntual; menos útil para encontrar el equipo con valor", "width": 1440, "height": 1500 },
+    { "file": "03-tablero-comparativo.html", "title": "Tablero comparativo", "tradeoff": "Una tabla de calor para ver los 16 equipos y todos los mercados juntos y detectar valor rápido; densa y con menos gráficos", "width": 1440, "height": 1200 }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "03-tablero-comparativo.html",
+  "handoffs": {
+    "03-tablero-comparativo.html": {
+      "status": "sent",
+      "queued": true,
+      "sentAt": "2026-11-29T22:18:33.877Z",
+      "startedAt": null,
+      "implementedAt": null,
+      "feature": "odd/tasks/app-estadisticas.md"
+    }
+  }
+}
