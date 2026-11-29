@@ -710,3 +710,62 @@ def test_tres_ejecuciones_con_la_misma_marca_usan_sufijo_3(monkeypatch, tmp_path
         assert ent.main(["--simular", "--respaldos", str(respaldos)]) == 0
     carpetas = sorted(p.name for p in respaldos.iterdir() if p.is_dir())
     assert carpetas == ["20260102-030405", "20260102-030405-2", "20260102-030405-3"]
+
+
+# ---------------------------------------------------------------- S6(h): falla en la relectura de verificación
+
+def test_aplicar_falla_en_relectura_no_lanza_y_sale_1(monkeypatch, tmp_path, capsys):
+    ent = _montar(monkeypatch, tmp_path)
+    lectura_original = ent.db.leer
+    n_lecturas_primera_pasada = len(ent.script.TABLAS)
+    contador = {"n": 0}
+
+    def leer_con_timeout(tabla, orden=None, **filtros):
+        contador["n"] += 1
+        if contador["n"] > n_lecturas_primera_pasada:
+            raise RuntimeError("timeout")
+        return lectura_original(tabla, orden, **filtros)
+
+    monkeypatch.setattr(ent.db, "leer", leer_con_timeout)
+    assert ent.main(["--aplicar", "--respaldos", str(tmp_path / "respaldos")]) == 1
+    assert contador["n"] > n_lecturas_primera_pasada
+
+
+def test_aplicar_falla_en_relectura_deja_las_actualizaciones_aplicadas(monkeypatch, tmp_path, capsys):
+    ent = _montar(monkeypatch, tmp_path)
+    lectura_original = ent.db.leer
+    n_lecturas_primera_pasada = len(ent.script.TABLAS)
+    contador = {"n": 0}
+
+    def leer_con_timeout(tabla, orden=None, **filtros):
+        contador["n"] += 1
+        if contador["n"] > n_lecturas_primera_pasada:
+            raise RuntimeError("timeout")
+        return lectura_original(tabla, orden, **filtros)
+
+    monkeypatch.setattr(ent.db, "leer", leer_con_timeout)
+    ent.main(["--aplicar", "--respaldos", str(tmp_path / "respaldos")])
+    assert any(c[0] == "actualizar" for c in ent.db.llamadas)
+    assert ent.db.tablas["fbref_calendario"]["local"].tolist() == \
+        ["Deportes Limache", "Deportes Copiapó", "U. de Chile", "U. de Chile"]
+
+
+def test_aplicar_falla_en_relectura_imprime_error_y_carpeta(monkeypatch, tmp_path, capsys):
+    ent = _montar(monkeypatch, tmp_path)
+    lectura_original = ent.db.leer
+    n_lecturas_primera_pasada = len(ent.script.TABLAS)
+    contador = {"n": 0}
+
+    def leer_con_timeout(tabla, orden=None, **filtros):
+        contador["n"] += 1
+        if contador["n"] > n_lecturas_primera_pasada:
+            raise RuntimeError("timeout")
+        return lectura_original(tabla, orden, **filtros)
+
+    monkeypatch.setattr(ent.db, "leer", leer_con_timeout)
+    assert ent.main(["--aplicar", "--respaldos", str(tmp_path / "respaldos")]) == 1
+    carpetas = [p for p in (tmp_path / "respaldos").iterdir() if p.is_dir()]
+    assert len(carpetas) == 1
+    salida = capsys.readouterr().out.splitlines()
+    assert "Error al verificar: timeout" in salida
+    assert f"Restaurar desde el respaldo: {carpetas[0]}" in salida

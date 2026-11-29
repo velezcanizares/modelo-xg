@@ -20,6 +20,7 @@ imprime "Colisión de clave en <tabla>: <clave>" por cada una, sale con código 
 Si una escritura falla a mitad de --aplicar, imprime "Error al aplicar: <detalle>" y
 "Restaurar desde el respaldo: <carpeta>" y sale con código 1. Si la carpeta de respaldo con la marca
 de tiempo ya existe, usa otra con sufijo (-2, -3, ...).
+Si falla la relectura de verificación, imprime "Error al verificar: <detalle>" y la carpeta de respaldo, y sale con 1.
 """
 import argparse
 import sys
@@ -165,8 +166,13 @@ def main(argv=None) -> int:
         return 1
 
     canonicos = set(equivalencias.values())
-    sobrantes = [f"{t}.{c}: {n}" for t, df in _leer_tablas().items() for c in _columnas(t, df)
-                 for n in df[c].dropna().unique() if n not in canonicos]
+    try:
+        sobrantes = [f"{t}.{c}: {n}" for t, df in _leer_tablas().items() for c in _columnas(t, df)
+                     for n in df[c].dropna().unique() if n not in canonicos]
+    except Exception as e:
+        print(f"Error al verificar: {e}")
+        print(f"Restaurar desde el respaldo: {carpeta}")
+        return 1
     if sobrantes:
         print("Verificación: quedan nombres fuera del catálogo:")
         print("\n".join(sobrantes))
