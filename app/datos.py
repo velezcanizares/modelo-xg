@@ -68,3 +68,50 @@ def cargar_eventos() -> pd.DataFrame:
     df["minuto_extra"] = df["minuto_extra"].fillna(0).astype("int64")
     df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
     return df.reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- E10 (S21): página Equipos
+COLUMNAS_STATS = ["temporada", "fecha", "match_id", "local", "visita", "equipo", "condicion",
+                  "posesion", "faltas", "corners", "tiros", "tiros_al_arco"]
+
+
+@st.cache_data(ttl=3600)
+def cargar_estadisticas_equipo() -> pd.DataFrame:
+    """Tabla ``estadisticas_equipo_partido`` (S16): una fila por equipo y partido.
+
+    Si está vacía devuelve un DataFrame vacío con las columnas esperadas. Un fallo de lectura se propaga
+    (la página lo muestra como error de Supabase).
+    """
+    df = db_supabase.leer("estadisticas_equipo_partido")
+    if len(df) == 0:
+        return pd.DataFrame(columns=COLUMNAS_STATS)
+    for c in ("temporada", "posesion", "faltas", "corners", "tiros", "tiros_al_arco"):
+        if c in df:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    df = df.dropna(subset=["temporada"]).copy()
+    df["temporada"] = df["temporada"].astype("int64")
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
+    return df.reset_index(drop=True)
+
+
+@st.cache_data(ttl=3600)
+def cargar_calendario_arbitro() -> pd.DataFrame:
+    """Tabla ``fbref_calendario`` con ``arbitro`` (temporada, local, visita, wk, arbitro)."""
+    columnas = ["temporada", "local", "visita", "wk", "arbitro"]
+    df = db_supabase.leer("fbref_calendario")
+    if len(df) == 0:
+        return pd.DataFrame(columns=columnas)
+    if "arbitro" not in df:
+        df["arbitro"] = None
+    df = df[columnas].copy()
+    df["temporada"] = pd.to_numeric(df["temporada"], errors="coerce")
+    df = df.dropna(subset=["temporada"])
+    df["temporada"] = df["temporada"].astype("int64")
+    return df.reset_index(drop=True)
+
+
+def cargar_equipos() -> pd.DataFrame:
+    """Una fila por equipo y partido jugado, con córners, tarjetas, tiros, faltas, jornada y árbitro."""
+    import equipos_stats  # noqa: PLC0415 - evita ciclo de importación en la carga del módulo
+    return equipos_stats.preparar_equipos(cargar_estadisticas_equipo(), cargar_eventos(),
+                                          cargar_partidos(), cargar_calendario_arbitro())

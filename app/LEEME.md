@@ -1,8 +1,11 @@
-# App de estadísticas: Tendencias de la liga
+# App de estadísticas: Tendencias y Equipos
 
-App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja las tendencias de goles y localía de la Primera División de Chile. Es la pantalla **Tendencias de la liga v1**, hecha sobre el boceto 03 «Por mercado» (`design/tendencias-liga/03-por-mercado.html`).
+App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estadísticas de la Primera División de Chile. Tiene dos páginas, elegidas con `st.navigation` en `app/app.py`:
 
-## Qué muestra
+- **Tendencias** (`app/pagina_tendencias.py`): tendencias de goles y localía, hechas sobre el boceto 03 «Por mercado» (`design/tendencias-liga/03-por-mercado.html`).
+- **Equipos** (`app/pagina_equipos.py`): tablero comparativo de córners, tarjetas, tiros y faltas por equipo, hecho sobre el boceto 03 «Tablero comparativo» (`design/equipos/03-tablero-comparativo.html`).
+
+## Tendencias de la liga: qué muestra
 
 - **Encabezado**: "Datos hasta el <fecha del último partido> · <n> partidos" de la temporada elegida.
 - **Filtros**: temporada (2020–2026, por defecto la última), jornadas desde–hasta, equipo a resaltar y ventana de forma (Últimos 5, Últimos 10 o Ponderada por recencia).
@@ -17,6 +20,26 @@ App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja las te
 - **Histórico**: solo aparece como línea punteada de referencia en los gráficos de la temporada elegida. No hay gráficos de evolución por temporada ni de localía por temporada.
 - Las tablas de cada gráfico están en «Ver tabla de datos». Los números usan coma decimal.
 
+## Equipos: qué muestra
+
+Usa los mismos filtros de temporada, jornadas y equipo a resaltar que Tendencias, y agrega **Condición** (Todos, Local, Visita), que restringe las filas de cada equipo a sus partidos de local o de visita. Para los árbitros y los minutos de tarjetas la condición no aplica: solo cuentan la temporada y las jornadas.
+
+- **Encabezado**: título «Equipos», bajada y «Datos hasta el <fecha> · <n> partidos».
+- **Indicadores de liga** (5): córners por partido; % de partidos sobre la línea de córners elegida; tarjetas por partido; % sobre la línea de tarjetas elegida; goles por tiro al arco. Cada uno muestra su delta frente al histórico (temporadas anteriores con datos, desde 2024); sin histórico, dice «sin histórico para comparar».
+- **Tablero** ("Tablero por equipo"): una fila por equipo con escudo, equipo (el resaltado lleva ◆) y PJ.
+  - Córners: a favor por partido, en contra por partido, % partido > línea (8,5 / 9,5 / 10,5; por defecto 9,5) y % propio > 4,5.
+  - Tarjetas: propias por partido, del rival por partido, % partido > línea (3,5 / 4,5 / 5,5; por defecto 4,5) y % propio > 1,5.
+  - Tiros al arco a favor y en contra por partido, y goles por tiro al arco (goles ÷ tiros al arco).
+  - Faltas cometidas y recibidas por partido.
+  - Cada celda se pinta por su percentil en la columna (un solo tono azul) y el número siempre está visible. ▲ y ▼ marcan los 3 valores más altos y los 3 más bajos de cada columna.
+  - Se ordena con cualquier encabezado. La última fila es «Promedio de los <n> equipos».
+  - Los dos controles segmentados cambian las líneas de córners y de tarjetas del partido.
+- **Árbitros**: ranking por tarjetas por partido, con % sobre la línea de tarjetas y n partidos. Los árbitros con menos de 8 partidos se marcan como muestra baja (en gris). La línea punteada es el promedio histórico de tarjetas por partido. La tabla completa está en «Ver tabla de datos».
+- **«¿En qué minuto salen las tarjetas?»**: % de tarjetas por tramo (0-15, 16-30, 31-45+, 46-60, 61-75, 76-90+) de la temporada, con el histórico como marcador punteado.
+- **Estados**: mientras carga muestra «Cargando datos de Supabase…»; si Supabase falla, «No se pudieron leer los datos de Supabase: …»; si la selección no tiene partidos, «No hay partidos jugados en esta selección» con la sugerencia de ampliar los filtros.
+- **Pie**: fuente (base Supabase del proyecto) y definiciones: tarjetas = amarilla + segunda amarilla + roja; los partidos ADJ se excluyen; «propio» es lo que hace el equipo y «rival» o «en contra» lo que recibe.
+- Las cuentas están en `app/equipos_stats.py` (sin Streamlit) y tienen pruebas en `tests/test_equipos_stats.py`; la página, en `tests/test_app_equipos.py`.
+
 ## Cómo correrla localmente
 
 Desde la raíz del repo:
@@ -26,6 +49,8 @@ Desde la raíz del repo:
    ```bash
    pip install -r app/requirements.txt
    ```
+
+   `jinja2` es necesario para el tablero de Equipos: Streamlit lo usa para dar formato con colores a la tabla (`DataFrame.style`).
 
 2. Crear `.streamlit/secrets.toml` (no se versiona) con la URL del proyecto y la **clave publishable**:
 
@@ -65,5 +90,5 @@ Las cuentas viven en `app/estadisticas.py`, sin Streamlit, y tienen pruebas en `
 
 - **Jornadas solo desde 2024**: `fbref_calendario` cubre 2024–2026. En 2020–2023 el filtro de jornadas y el gráfico por jornada muestran «Jornadas disponibles desde 2024». Las demás vistas sí usan esas temporadas.
 - **Minutos de gol**: `eventos_partido` se carga con `extraer_eventos_fbref.py` y la crea el usuario en Supabase. Si la tabla falta o está vacía, el mapa muestra «Todavía no hay minutos de gol cargados en Supabase (tabla eventos_partido).» y el resto de la página sigue. Antes de 2024 no hay minutos: el aviso dice «Minutos de gol disponibles desde 2024».
-- **Sin tarjetas, árbitros ni córners en la pantalla**: van en Tendencias v2 (E5).
+- **Tarjetas, árbitros y córners**: están en la página Equipos (E10). Los minutos de tarjeta usan `eventos_partido`; si no hay tarjetas con minuto en la selección, el aviso lo dice.
 - **Los bocetos no son la referencia de los números**: `design/tendencias-liga/datos-reales.json` incluía los partidos ADJ de 2026; con la exclusión de arriba, 2026 da más de 2,5 en 53,9 % y ambos marcan en 53,9 %.

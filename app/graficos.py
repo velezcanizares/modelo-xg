@@ -281,3 +281,75 @@ def localia_equipos(tab, escudos: dict | None = None) -> go.Figure:
     # make_subplots usa ejes y1/y2; las imágenes se anclan al primero (y compartido).
     _con_escudos(fig, equipos, escudos)
     return fig
+
+
+# ---------------------------------------------------------------- E10 (S21): página Equipos
+def arbitros_barras(arb, referencia: float | None, linea_txt: str = "") -> go.Figure:
+    """Barras horizontales de tarjetas por partido de cada árbitro, del que más al que menos.
+
+    Los de muestra baja van en gris, con «(muestra baja)» en la etiqueta (no solo por color).
+    ``referencia``: promedio histórico de la liga, línea punteada vertical.
+    """
+    n = len(arb)
+    pos = list(range(n))
+    bajos = [bool(b) for b in arb["muestra_baja"]]
+    etiquetas = [f"{a} (muestra baja)" if b else str(a) for a, b in zip(arb["arbitro"], bajos)]
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=arb["tarjetas_pp"], y=pos, orientation="h", name="Tarjetas por partido",
+        marker=dict(color=[GRIS_SUAVE if b else ACENTO for b in bajos],
+                    line=dict(color=[GRIS if b else ACENTO for b in bajos], width=1)),
+        text=[_num(v, 2) for v in arb["tarjetas_pp"]], textposition="inside", insidetextanchor="end",
+        textfont=dict(color=[TINTA if b else "#ffffff" for b in bajos], size=12),
+        customdata=[[a, p, s] for a, p, s in zip(arb["arbitro"], arb["partidos"], arb["pct_sobre_linea"])],
+        hovertemplate="<b>%{customdata[0]}</b><br>%{x:.2f} tarjetas por partido<br>"
+                      f"%{{customdata[2]:.1f}} % sobre {linea_txt}<br>%{{customdata[1]}} partidos"
+                      "<extra></extra>"))
+    top = max([v for v in arb["tarjetas_pp"] if v == v] + ([referencia] if referencia else []) or [1])
+    if referencia is not None and n:
+        fig.add_trace(go.Scatter(
+            x=[referencia, referencia], y=[-0.5, n - 0.5], mode="lines",
+            name=f"Histórico de la liga ({_num(referencia, 2)})",
+            line=dict(color=TINTA, width=1.5, dash="dash"),
+            hovertemplate=f"Histórico de la liga: {_num(referencia, 2)}<extra></extra>"))
+    _base(fig, max(300, 30 * n + 90))
+    fig.update_layout(bargap=0.3, margin=dict(l=10, r=40, t=10, b=10))
+    fig.update_xaxes(range=[0, top * 1.2 + 0.2], title="Tarjetas por partido")
+    fig.update_yaxes(tickvals=pos, ticktext=etiquetas, range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
+    return fig
+
+
+def minutos_tarjetas_barras(pct, historico, etiqueta: str) -> go.Figure:
+    """Barras del % de tarjetas por tramo de minutos; el histórico es un trazo punteado por tramo."""
+    tramos = list(pct.index)
+    pos = list(range(len(tramos)))
+    vals = [None if v != v else float(v) for v in pct]
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=pos, y=vals, name=etiqueta, marker=dict(color=ACENTO),
+        text=[_num(v) + " %" for v in vals], textposition="inside", insidetextanchor="start",
+        textfont=dict(color="#ffffff", size=12), customdata=tramos,
+        hovertemplate=f"<b>Minutos %{{customdata}}'</b><br>{etiqueta}: %{{y:.1f}} % de las tarjetas"
+                      "<extra></extra>"))
+    hv = []
+    if historico is not None:
+        hv = [None if v != v else float(v) for v in historico]
+        xs, ys = [], []
+        for p, v in zip(pos, hv):
+            if v is not None:
+                xs += [p - 0.4, p + 0.4, None]
+                ys += [v, v, None]
+        fig.add_trace(go.Scatter(
+            x=xs, y=ys, mode="lines", name="Histórico", line=dict(color=TINTA, width=2.5, dash="dash"),
+            hoverinfo="skip"))
+        fig.add_trace(go.Scatter(
+            x=pos, y=hv, mode="markers", name="Histórico (valor)", showlegend=False,
+            marker=dict(size=14, color="rgba(0,0,0,0)"), customdata=tramos,
+            hovertemplate="<b>Minutos %{customdata}'</b><br>Histórico: %{y:.1f} %<extra></extra>"))
+    top = max([v for v in vals + hv if v is not None] or [10])
+    _base(fig, 320)
+    fig.update_layout(bargap=0.3, margin=dict(l=10, r=10, t=30, b=10))
+    fig.update_xaxes(tickvals=pos, ticktext=[f"{t}'" for t in tramos], title="Tramo del partido (minutos)",
+                     range=[-0.6, len(pos) - 0.4])
+    fig.update_yaxes(title="% de las tarjetas", ticksuffix=" %", range=[0, top * 1.25 + 2])
+    return fig

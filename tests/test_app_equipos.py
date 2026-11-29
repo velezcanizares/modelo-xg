@@ -1,0 +1,203 @@
+"""E10 / S20-S21 de odd/tasks/app-estadisticas.md: smoke AppTest de la página Equipos.
+
+Prueba ``app/pagina_equipos.py`` directamente (la app pasa a ``st.navigation``). Sin red ni Supabase:
+``db_supabase`` se reemplaza por un módulo falso en ``sys.modules`` con 16 equipos y 120 partidos de 2026.
+"""
+import sys
+import types
+from datetime import date, timedelta
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import streamlit as st
+from streamlit.testing.v1 import AppTest
+
+RAIZ = Path(__file__).resolve().parent.parent
+PAGINA = str(RAIZ / "app" / "pagina_equipos.py")
+for ruta in (RAIZ / "app", RAIZ):
+    if str(ruta) not in sys.path:
+        sys.path.insert(0, str(ruta))
+
+EQUIPOS = [f"Equipo {i:02d}" for i in range(1, 17)]
+ARBITROS = ["Pérez", "Silva", "Rojas", "Muñoz"]
+
+
+def _datos():
+    """Todos contra todos (120 partidos, 2026), local alternado, jornadas de 8 partidos."""
+    partidos, calendario, stats, eventos = [], [], [], []
+    idx = 0
+    for i in range(16):
+        for j in range(i + 1, 16):
+            local, visita = (EQUIPOS[i], EQUIPOS[j]) if (i + j) % 2 == 0 else (EQUIPOS[j], EQUIPOS[i])
+            fecha = (date(2026, 2, 1) + timedelta(days=idx)).isoformat()
+            gl, gv = (idx * 3) % 4, (idx * 5) % 3
+            partidos.append({"temporada": 2026, "fecha": fecha, "local": local, "visita": visita,
+                             "goles_local": gl, "goles_visita": gv, "neutral": 0, "fin_partido": "F"})
+            calendario.append({"temporada": 2026, "wk": str(idx // 8 + 1), "local": local,
+                               "visita": visita, "arbitro": ARBITROS[idx % 4]})
+            for equipo, cond, corners, tiros in ((local, "local", 3 + idx % 6, 8 + idx % 5),
+                                                 (visita, "visita", 2 + (idx + 1) % 6, 7 + idx % 4)):
+                stats.append({"temporada": 2026, "fecha": fecha, "match_id": f"{idx}",
+                              "local": local, "visita": visita, "equipo": equipo,
+                              "condicion": cond, "posesion": 45 + idx % 11,
+                              "faltas": 9 + idx % 7, "corners": corners, "tiros": tiros,
+                              "tiros_al_arco": 2 + idx % 4})
+            for k in range(gl):
+                eventos.append({"temporada": 2026, "fecha": fecha, "match_id": f"{idx}",
+                                "local": local, "visita": visita, "equipo": local, "jugador": "J",
+                                "tipo": "gol", "minuto": (idx * 7 + k * 11) % 90 + 1, "minuto_extra": 0})
+            for k in range(gv):
+                eventos.append({"temporada": 2026, "fecha": fecha, "match_id": f"{idx}",
+                                "local": local, "visita": visita, "equipo": visita, "jugador": "J",
+                                "tipo": "gol", "minuto": (idx * 13 + k * 17) % 90 + 1, "minuto_extra": 0})
+            if idx % 3 == 0:
+                eventos.append({"temporada": 2026, "fecha": fecha, "match_id": f"{idx}",
+                                "local": local, "visita": visita, "equipo": local, "jugador": "J",
+                                "tipo": "amarilla", "minuto": 20, "minuto_extra": 0})
+            if idx % 5 == 0:
+                eventos.append({"temporada": 2026, "fecha": fecha, "match_id": f"{idx}",
+                                "local": local, "visita": visita, "equipo": visita, "jugador": "J",
+                                "tipo": "roja", "minuto": 70, "minuto_extra": 0})
+            idx += 1
+    return {
+        "partidos": pd.DataFrame(partidos),
+        "fbref_calendario": pd.DataFrame(calendario),
+        "eventos_partido": pd.DataFrame(eventos),
+        "estadisticas_equipo_partido": pd.DataFrame(stats),
+    }
+
+
+@pytest.fixture
+def fake_db(monkeypatch):
+    tablas = _datos()
+    modulo = types.ModuleType("db_supabase")
+    modulo.errores = None
+    modulo.tablas = tablas
+
+    def leer(tabla, orden=None, **filtros):
+        if modulo.errores is not None:
+            raise modulo.errores
+        return tablas[tabla].copy()
+
+    modulo.leer = leer
+    monkeypatch.setitem(sys.modules, "db_supabase", modulo)
+    for nombre in ("datos", "estadisticas", "equipos_stats", "graficos", "escudos"):
+        monkeypatch.delitem(sys.modules, nombre, raising=False)
+    st.cache_data.clear()
+    yield modulo
+    st.cache_data.clear()
+
+
+def _app():
+    at = AppTest.from_file(PAGINA, default_timeout=120)
+    at.run()
+    return at
+
+
+def _textos(at):
+    fuentes = [at.title, at.header, at.subheader, at.markdown, at.caption, at.info, at.warning, at.error]
+    out = [w.value for grupo in fuentes for w in grupo]
+    out += [m.label for m in at.metric]
+    return [str(t) for t in out]
+
+
+def _contiene(at, fragmento):
+    return any(fragmento in t for t in _textos(at))
+
+
+def _tabla_de_equipos(at):
+    """El dataframe más grande de la página (el tablero)."""
+    dfs = [d.value for d in at.dataframe]
+    assert dfs, "no hay ningún dataframe en la página"
+    return max(dfs, key=len)
+
+
+def _sin_promedio(df):
+    """Filas de equipos: quita la fila «Promedio de los 16 equipos» si existe."""
+    es_promedio = df.astype(str).apply(lambda f: f.str.contains("Promedio")).any(axis=1)
+    return df[~es_promedio]
+
+
+def _columna_pj(df):
+    for c in df.columns:
+        if str(c).strip().lower() == "pj":
+            return c
+    pytest.fail(f"no hay columna PJ en el tablero: {list(df.columns)}")
+
+
+def _control_condicion(at):
+    for grupo in (at.radio, at.segmented_control, at.selectbox):
+        for w in grupo:
+            opciones = [str(o).strip().lower() for o in (getattr(w, "options", None) or [])]
+            if "local" in opciones and "visita" in opciones:
+                return w
+    pytest.fail("no hay control de condición con opciones Todos / Local / Visita")
+
+
+# ---------- carga y estructura (S20, S21, S12) ----------
+def test_carga_sin_excepcion_y_titulo(fake_db):
+    at = _app()
+    assert not at.exception
+    assert not at.error
+    assert any(t.value == "Equipos" for t in at.title)
+
+
+def test_cinco_indicadores_de_liga(fake_db):
+    at = _app()
+    assert not at.exception
+    etiquetas = [m.label.lower() for m in at.metric]
+    assert len(at.metric) == 5, etiquetas
+    assert any("córners por partido" in e for e in etiquetas)
+    assert sum("línea" in e for e in etiquetas) == 2  # % sobre la línea de córners y de tarjetas
+    assert any("tarjetas por partido" in e for e in etiquetas)
+    assert any("goles por tiro al arco" in e for e in etiquetas)
+
+
+def test_tablero_con_16_equipos(fake_db):
+    at = _app()
+    assert not at.exception
+    filas = len(_tabla_de_equipos(at))
+    assert filas in (16, 17), f"se esperaban 16 equipos (o 17 con el promedio), hay {filas}"
+
+
+def test_promedio_es_la_ultima_fila_y_cuenta_los_16_equipos(fake_db):
+    at = _app()
+    assert not at.exception
+    df = _tabla_de_equipos(at)
+    textos = df.astype(str)
+    ultima = [str(c) for c in df.iloc[-1].tolist()]  # Escudo vacío llega como NaN
+    assert any("Promedio de los 16 equipos" in celda for celda in ultima), ultima
+    equipos = textos[~textos.apply(lambda f: f.str.contains("Promedio").any(), axis=1)]
+    assert len(equipos) == 16
+    assert len(df) == len(equipos) + 1
+
+
+def test_seccion_arbitros_y_minutos_de_tarjetas(fake_db):
+    at = _app()
+    assert not at.exception
+    assert _contiene(at, "Árbitros")
+    assert _contiene(at, "¿En qué minuto salen las tarjetas?")
+
+
+# ---------- filtro de condición (S21) ----------
+def test_condicion_local_cambia_los_pj(fake_db):
+    at = _app()
+    df_antes = _sin_promedio(_tabla_de_equipos(at))
+    pj_antes = df_antes[_columna_pj(df_antes)].tolist()
+    _control_condicion(at).set_value("Local").run()
+    assert not at.exception
+    df = _sin_promedio(_tabla_de_equipos(at))
+    pj_local = df[_columna_pj(df)].tolist()
+    assert len(pj_local) == 16
+    # Cada partido aporta una sola fila de local: 120 en total; sin filtro son 15 por equipo (240).
+    assert sum(pj_antes) == 240
+    assert sum(pj_local) == 120
+
+
+# ---------- error de Supabase (S12) ----------
+def test_error_de_supabase_se_explica_sin_traceback(fake_db):
+    fake_db.errores = RuntimeError("credenciales no configuradas")
+    at = _app()
+    assert not at.exception
+    assert _contiene(at, "No se pudieron leer los datos de Supabase")
