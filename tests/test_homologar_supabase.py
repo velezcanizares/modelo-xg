@@ -607,3 +607,106 @@ def test_main_sin_colision_sigue_igual(monkeypatch, tmp_path, capsys):
     ent = _montar(monkeypatch, tmp_path)
     assert ent.main(["--simular", "--respaldos", str(tmp_path / "respaldos")]) == 0
     assert "Colisión de clave" not in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- S6(g)-(i): pronosticos, fallo a mitad, carpetas
+
+LINEA_PRONOSTICO = "Colisión de clave en pronosticos_backtest: (2025, '2025-02-15', 'Deportes Iquique', 'Coquimbo Unido')"
+
+
+def _pronosticos_colision():
+    return pd.DataFrame({
+        "temporada": [2025, 2025],
+        "fecha": ["2025-02-15", "2025-02-15"],
+        "local": ["Deportes Iquique", "DEPORTES IQUIQUE"],
+        "visita": ["Coquimbo Unido", "Coquimbo Unido"],
+    })
+
+
+def test_colisiones_pronosticos_backtest_usa_temporada_fecha_local_visita(ent):
+    datos = {"pronosticos_backtest": _pronosticos_colision()}
+    assert ent.script.colisiones(datos, _equivalencias()) == [LINEA_PRONOSTICO]
+
+
+def test_colisiones_pronosticos_backtest_otra_temporada_no_colisiona(ent):
+    df = _pronosticos_colision()
+    df.loc[1, "temporada"] = 2026
+    assert ent.script.colisiones({"pronosticos_backtest": df}, _equivalencias()) == []
+
+
+@pytest.mark.parametrize("modo", ["--simular", "--aplicar"])
+def test_main_pronosticos_con_colision_sale_1_sin_escribir(monkeypatch, tmp_path, capsys, modo):
+    tablas = _datos_iniciales()
+    tablas["pronosticos_backtest"] = _pronosticos_colision()
+    ent = _montar(monkeypatch, tmp_path, tablas=tablas)
+    antes = {t: df.copy() for t, df in ent.db.tablas.items()}
+    assert ent.main([modo, "--respaldos", str(tmp_path / "respaldos")]) == 1
+    assert LINEA_PRONOSTICO in capsys.readouterr().out.splitlines()
+    assert ent.ops() == []
+    for t in antes:
+        pd.testing.assert_frame_equal(ent.db.tablas[t], antes[t])
+
+
+def _montar_fallo_en_segunda_actualizacion(monkeypatch, tmp_path):
+    contador = {"n": 0}
+
+    def lanzar(op, tabla):
+        if op == "actualizar":
+            contador["n"] += 1
+            if contador["n"] == 2:
+                raise RuntimeError("boom")
+
+    return _montar(monkeypatch, tmp_path, lanzar=lanzar)
+
+
+def test_aplicar_fallo_a_mitad_no_lanza_y_sale_1(monkeypatch, tmp_path, capsys):
+    ent = _montar_fallo_en_segunda_actualizacion(monkeypatch, tmp_path)
+    assert ent.main(["--aplicar", "--respaldos", str(tmp_path / "respaldos")]) == 1
+    salida = capsys.readouterr().out
+    assert "Error al aplicar: boom" in salida.splitlines()
+
+
+def test_aplicar_fallo_a_mitad_indica_carpeta_de_respaldo_creada(monkeypatch, tmp_path, capsys):
+    ent = _montar_fallo_en_segunda_actualizacion(monkeypatch, tmp_path)
+    assert ent.main(["--aplicar", "--respaldos", str(tmp_path / "respaldos")]) == 1
+    carpetas = [p for p in (tmp_path / "respaldos").iterdir() if p.is_dir()]
+    assert len(carpetas) == 1
+    linea = f"Restaurar desde el respaldo: {carpetas[0]}"
+    assert linea in capsys.readouterr().out.splitlines()
+    assert (carpetas[0] / "fbref_calendario.csv").exists()
+
+
+class _FechaFija:
+    """Reemplazo de datetime en el script: now() siempre devuelve la misma marca de tiempo."""
+    instante = None
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls.instante
+
+
+def test_dos_ejecuciones_con_la_misma_marca_usan_carpetas_distintas(monkeypatch, tmp_path, capsys):
+    from datetime import datetime as _dt
+    ent = _montar(monkeypatch, tmp_path)
+    _FechaFija.instante = _dt(2026, 1, 2, 3, 4, 5)
+    monkeypatch.setattr(ent.script, "datetime", _FechaFija)
+    respaldos = tmp_path / "respaldos"
+    assert ent.main(["--simular", "--respaldos", str(respaldos)]) == 0
+    assert ent.main(["--simular", "--respaldos", str(respaldos)]) == 0
+    carpetas = sorted(p.name for p in respaldos.iterdir() if p.is_dir())
+    assert carpetas == ["20260102-030405", "20260102-030405-2"]
+    for nombre in carpetas:
+        archivos = sorted(p.name for p in (respaldos / nombre).iterdir())
+        assert archivos == sorted(f"{t}.csv" for t in ent.db.tablas)
+
+
+def test_tres_ejecuciones_con_la_misma_marca_usan_sufijo_3(monkeypatch, tmp_path, capsys):
+    from datetime import datetime as _dt
+    ent = _montar(monkeypatch, tmp_path)
+    _FechaFija.instante = _dt(2026, 1, 2, 3, 4, 5)
+    monkeypatch.setattr(ent.script, "datetime", _FechaFija)
+    respaldos = tmp_path / "respaldos"
+    for _ in range(3):
+        assert ent.main(["--simular", "--respaldos", str(respaldos)]) == 0
+    carpetas = sorted(p.name for p in respaldos.iterdir() if p.is_dir())
+    assert carpetas == ["20260102-030405", "20260102-030405-2", "20260102-030405-3"]

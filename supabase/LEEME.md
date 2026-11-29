@@ -77,5 +77,7 @@ python3 supabase/homologar_supabase.py --aplicar    # 2.º: sube la semilla y ac
 - Lee `partidos`, `fbref_calendario`, `jugadores_partido`, `clima_partidos`, `pronosticos_backtest` y `estadio_habitual`. Una tabla que no existe se informa y se omite.
 - Antes de planificar guarda un respaldo CSV de cada tabla leída en `./respaldos/<AAAAMMDD-HHMMSS>/`. La carpeta `respaldos/` está en `.gitignore`, así que los respaldos no se suben a git.
 - Si hay nombres sin equivalencia, imprime `Equipos sin equivalencia: [...]` y sale con código 1.
-- Si al homologar dos filas quedarían con la misma clave (`partidos` y `clima_partidos`: fecha, local, visita; `estadio_habitual`: equipo, desde), imprime `Colisión de clave en <tabla>: <clave>` por cada una, sale con código 1 y no escribe nada.
+- Si al homologar dos filas quedarían con la misma clave (`partidos` y `clima_partidos`: fecha, local, visita; `estadio_habitual`: equipo, desde; `pronosticos_backtest`: temporada, fecha, local, visita), imprime `Colisión de clave en <tabla>: <clave>` por cada una, sale con código 1 y no escribe nada (también en `--simular`).
+- Cada ejecución crea su propia carpeta de respaldo. Si `<AAAAMMDD-HHMMSS>` ya existe, usa `<AAAAMMDD-HHMMSS>-2`, `-3`, ...; nunca sobrescribe un respaldo anterior.
+- Si una escritura falla a mitad de `--aplicar`, el script no muestra traceback: imprime `Error al aplicar: <detalle>` y `Restaurar desde el respaldo: <carpeta>`, y sale con código 1.
 - Con `--aplicar`, al final vuelve a leer las tablas: si queda algún nombre fuera del catálogo lo lista y sale con código 1; si no queda ninguno imprime `Verificación: sin nombres fuera del catálogo`.

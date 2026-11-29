@@ -17,6 +17,9 @@ Colisiones: si al homologar dos filas quedarían con la misma clave única (p. e
 fecha/local/visita ya guardada con el nombre canónico), el script lo detecta antes de escribir:
 imprime "Colisión de clave en <tabla>: <clave>" por cada una, sale con código 1 y no escribe nada
 (también en --simular). Hay que resolver esas filas duplicadas a mano; el respaldo permite restaurar.
+Si una escritura falla a mitad de --aplicar, imprime "Error al aplicar: <detalle>" y
+"Restaurar desde el respaldo: <carpeta>" y sale con código 1. Si la carpeta de respaldo con la marca
+de tiempo ya existe, usa otra con sufijo (-2, -3, ...).
 """
 import argparse
 import sys
@@ -44,6 +47,7 @@ CLAVES = {
     "partidos": ["fecha", "local", "visita"],
     "clima_partidos": ["fecha", "local", "visita"],
     "estadio_habitual": ["equipo", "desde"],
+    "pronosticos_backtest": ["temporada", "fecha", "local", "visita"],
 }
 COLUMNAS_PLAN = ["tabla", "columna", "crudo", "canonico", "filas"]
 
@@ -80,6 +84,7 @@ def colisiones(datos, equivalencias):
             k[col] = k[col].map(lambda n: equipos.normalizar(n, equivalencias) or n)
         vistos, repetidos = set(), []
         for fila in k.itertuples(index=False, name=None):
+            fila = tuple(v.item() if hasattr(v, "item") else v for v in fila)
             if fila in vistos and fila not in repetidos:
                 repetidos.append(fila)
             vistos.add(fila)
@@ -120,8 +125,16 @@ def main(argv=None) -> int:
     equivalencias = equipos.cargar_equivalencias("csv")
     datos = _leer_tablas()
 
-    carpeta = args.respaldos / datetime.now().strftime("%Y%m%d-%H%M%S")
-    carpeta.mkdir(parents=True, exist_ok=True)
+    marca = datetime.now().strftime("%Y%m%d-%H%M%S")
+    args.respaldos.mkdir(parents=True, exist_ok=True)
+    carpeta, n = args.respaldos / marca, 1
+    while True:
+        try:
+            carpeta.mkdir(exist_ok=False)
+            break
+        except FileExistsError:
+            n += 1
+            carpeta = args.respaldos / f"{marca}-{n}"
     for tabla, df in datos.items():
         df.to_csv(carpeta / f"{tabla}.csv", index=False, encoding="utf-8")
     print(f"Respaldo en {carpeta}")
@@ -142,9 +155,14 @@ def main(argv=None) -> int:
     if not args.aplicar:
         return 0
 
-    db.subir("equivalencia_equipos", semilla, "nombre_fuente")
-    for r in plan.itertuples(index=False):
-        db.actualizar(r.tabla, {r.columna: r.canonico}, **{r.columna: r.crudo})
+    try:
+        db.subir("equivalencia_equipos", semilla, "nombre_fuente")
+        for r in plan.itertuples(index=False):
+            db.actualizar(r.tabla, {r.columna: r.canonico}, **{r.columna: r.crudo})
+    except Exception as e:
+        print(f"Error al aplicar: {e}")
+        print(f"Restaurar desde el respaldo: {carpeta}")
+        return 1
 
     canonicos = set(equivalencias.values())
     sobrantes = [f"{t}.{c}: {n}" for t, df in _leer_tablas().items() for c in _columnas(t, df)
