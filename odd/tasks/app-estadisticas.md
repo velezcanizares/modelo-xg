@@ -96,6 +96,18 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - Se mantienen el escudo, el color por percentil, las ▲/▼, el equipo resaltado (negrita y ◆) y la fila de promedio al final.
   - Como el boceto se ordena por columnas, se agrega un selector "Ordenar por" (cualquier columna, ascendente o descendente). La fila de promedio queda siempre al final.
 
+- **S23** (handoff, literal): "Implement the design artboard design/equipos/02-ficha-equipo.html [...] Use the artboard as the visual spec: map its parts to the project's existing components and styles, and do not copy the artboard HTML verbatim."
+  - **Integración** (decisión del orquestador, combinando lo que ya se había propuesto): en la página Equipos, cuando "Equipo a resaltar" tiene un equipo, aparece la sección "Ficha de <equipo>" entre los indicadores de liga y el tablero comparativo. Sin equipo elegido, una línea invita a elegir uno. El tablero (S21/S22) no cambia.
+  - **Encabezado:** escudo grande, nombre, PJ, temporada y posesión media.
+  - **4 indicadores del equipo frente a la liga**, sobre la misma selección de temporada, jornadas y condición: córners a favor por partido, tarjetas propias por partido, tiros al arco por partido y faltas por partido. Cada uno muestra el valor de la liga (promedio de los equipos), la diferencia absoluta y porcentual con flecha y texto, y el puesto "N.º de 16 (de más a menos)".
+  - **4 secciones**, en 2 columnas a 1440 px y en 1 en pantallas angostas:
+    - Córners: % de los partidos del equipo sobre 8,5/9,5/10,5 córners del partido y sobre 3,5/4,5/5,5 córners propios.
+    - Tarjetas: % sobre 3,5/4,5/5,5 del partido y sobre 1,5/2,5 propias.
+    - Tiros y eficacia: tiros y tiros al arco a favor y en contra por partido, y goles por tiro al arco.
+    - Faltas: cometidas y recibidas por partido.
+    - En cada fila, barra horizontal del equipo, la liga de la temporada como marcador punteado y el histórico (temporadas anteriores con datos, desde 2024) como marcador punteado fino. Valor, liga y diferencia van en texto; cada sección tiene una frase resumen y un expander "Ver los datos como tabla".
+  - **Cálculos:** funciones puras en `app/equipos_stats.py`; la liga es el promedio de las filas de equipo de la selección.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -107,7 +119,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E4 | S16 | `extraer_eventos_fbref.py` + tablas nuevas: explorador RED → implementador → explorador GREEN + docs; el usuario crea las tablas y corre `--simular` y la carga | hecho: cargado en Supabase por MCP (L16) | ver git log |
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
-| E10 | S18-S22 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22 (319 passed) | b4ab02e + ver git log |
+| E10 | S18-S23 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | S23 en curso (ficha de equipo) | b4ab02e, 18ae62a |
 | E11 | S18, S19 | página Jugadores (ranking, ficha, dependencia goleadora): bocetos → implementación | pendiente | — |
 | E6 | S5 | ficha de equipo | pendiente | — |
 | E7 | S5 | previa de un partido | pendiente | — |
@@ -140,3 +152,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L22** E10: la página Equipos está implementada (`app/pagina_equipos.py`, `app/equipos_stats.py`, navegación en `app/app.py`; Tendencias pasó a `app/pagina_tendencias.py` sin cambios de comportamiento). La suite da 311 passed. El orquestador la revisó contra Supabase real a 1440 px: sin errores y Tendencias intacta. Se corrigieron las flechas de los deltas negativos (signo menos Unicode), el "None" en el escudo del promedio (PNG transparente), las etiquetas cortas con ayuda en el encabezado y las etiquetas de los gráficos de árbitros y minutos. Pendiente conocido: a 1440 px los grupos Tiros y Faltas del tablero quedan con scroll horizontal dentro de la tabla.
 - **L23** (handoff del canvas, repetido): "Implement the design artboard design/equipos/03-tablero-comparativo.html". La página ya estaba implementada (L22). El orquestador interpreta el pedido como acercarla al boceto y reabre E10 con S22. Rama `feat/tablero-agrupado`.
 - **L24** S22 hecho. El tablero se renderiza como tabla HTML (`st.html`) con encabezados agrupados, el selector "Ordenar por"/"Sentido" y la tabla plana en el expander. El orquestador midió la tabla en Supabase real a 1440 px con la barra lateral: ancho 946 de 946 px, sin scroll, con las cuatro familias visibles. Ajustó el ancho mínimo (900 px), la columna Equipo (150 px, nombres en dos líneas) y puso "Sentido" en su columna. La suite da 319 passed.
+- **L25** (handoff del canvas): `design/equipos/02-ficha-equipo.html`. El tablero 03 ya está implementado; el orquestador integra la ficha en la misma página (S23). Rama `feat/ficha-equipo`.
