@@ -14,6 +14,8 @@ Panel: https://supabase.com/dashboard/project/hytahhpvixllmciwzybc
 | estadios, estadio_habitual | estadios con coordenadas y el habitual de cada equipo | |
 | clima_partidos | estadio y clima Open-Meteo de cada partido | fecha, local, visita |
 | pronosticos_backtest, metricas_backtest | backtest walk-forward 2025 y 2026 | |
+| eventos_partido | goles, penales, goles en contra y tarjetas por evento (`extraer_eventos_fbref.py`) | match_id, minuto |
+| estadisticas_equipo_partido | posesión, faltas, córners, centros, intercepciones, fueras de juego, tiros, tiros al arco y atajadas por equipo y partido | match_id, equipo |
 
 Todas tienen RLS: cualquiera con la clave publicable puede **leer**; solo la clave **secreta** puede escribir.
 
@@ -82,3 +84,19 @@ python3 supabase/homologar_supabase.py --aplicar    # 2.º: sube la semilla y ac
 - Si una escritura falla a mitad de `--aplicar`, el script no muestra traceback: imprime `Error al aplicar: <detalle>` y `Restaurar desde el respaldo: <carpeta>`, y sale con código 1.
 - Si falla la relectura de verificación después de `--aplicar`, imprime `Error al verificar: <detalle>` y `Restaurar desde el respaldo: <carpeta>`, y sale con código 1. Los cambios ya quedaron aplicados; ejecutar `--simular` de nuevo muestra si queda algo por cambiar.
 - Con `--aplicar`, al final vuelve a leer las tablas: si queda algún nombre fuera del catálogo lo lista y sale con código 1; si no queda ninguno imprime `Verificación: sin nombres fuera del catálogo`.
+
+## Eventos y estadísticas por partido
+
+Fuente: las páginas de FBref guardadas en `~/soccerdata/data/FBref/match_<id>.html`. El script las **lee y no descarga nada**. El caché actual cubre 2024–2026; el script no filtra temporadas, así que procesa lo que haya en la carpeta.
+
+Primero crea las tablas una sola vez: copia `supabase/migraciones/001_eventos_y_estadisticas.sql` en Supabase → SQL Editor → New query y ejecútalo.
+
+Después, desde la raíz del repo:
+```
+.venv/bin/python extraer_eventos_fbref.py --simular   # lee y valida; muestra conteos por temporada y los partidos inconsistentes; no escribe
+.venv/bin/python extraer_eventos_fbref.py             # sube: reemplaza cada temporada en eventos_partido y estadisticas_equipo_partido
+```
+- `--cache CARPETA` usa otra carpeta de páginas; `--csv CARPETA` además guarda `eventos_partido.csv` y `estadisticas_equipo_partido.csv`.
+- La validación ocurre antes de escribir: un equipo sin equivalencia imprime `Equipos sin equivalencia: [...]`, sale con código 1 y no escribe nada.
+- Un partido cuyos goles por evento no coinciden con el marcador de la página se informa y **no se sube**. Un caso típico son los partidos adjudicados en mesa (en FBref, marcador con `*`).
+- Un gol en contra se asigna al equipo que lo suma; el jugador es quien lo anotó.

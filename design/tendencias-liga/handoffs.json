@@ -3,13 +3,14 @@
   "chosen": "03-por-mercado.html",
   "handoffs": {
     "03-por-mercado.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": false,
       "sentAt": "2026-11-29T16:19:40.820Z",
       "startedAt": "2026-11-29T16:19:48.358Z",
-      "implementedAt": null,
+      "implementedAt": "2026-11-29T16:33:38.130Z",
       "feature": "odd/tasks/app-estadisticas.md",
-      "note": "Elegido por el usuario. Se implementa como E2 (Tendencias v1) en Streamlit + Plotly, en app/."
+      "note": "Implementado en app/ (Streamlit + Plotly). Vista previa local con los CSV del repo (misma foto cargada en Supabase); 163 pruebas pasan.",
+      "previewUrl": "http://127.0.0.1:8501/"
     }
   }
 }
