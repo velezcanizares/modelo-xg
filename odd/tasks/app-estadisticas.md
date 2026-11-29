@@ -108,6 +108,22 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
     - En cada fila, barra horizontal del equipo, la liga de la temporada como marcador punteado y el histórico (temporadas anteriores con datos, desde 2024) como marcador punteado fino. Valor, liga y diferencia van en texto; cada sección tiene una frase resumen y un expander "Ver los datos como tabla".
   - **Cálculos:** funciones puras en `app/equipos_stats.py`; la liga es el promedio de las filas de equipo de la selección.
 
+- **S24** (handoff, literal): "Implement the design artboard design/equipos/01-por-mercado.html [...] Use the artboard as the visual spec: map its parts to the project's existing components and styles, and do not copy the artboard HTML verbatim."
+  - **Integración** (decisión del orquestador): debajo de los indicadores y de la ficha, la página Equipos pasa a tener dos pestañas, "Tablero comparativo" (el tablero actual de S21/S22 con árbitros y minutos, sin cambios) y "Por mercado" (el boceto 01). Los filtros de arriba (temporada, jornadas, equipo, condición) aplican a las dos.
+  - **"Por mercado"** tiene subpestañas "Córners", "Tarjetas", "Tiros y eficacia" y "Faltas".
+    - **Córners:** control "Mercado" (Partido / Por equipo) y "Línea" (8,5/9,5/10,5 para Partido; 3,5/4,5/5,5 para Por equipo, por defecto 9,5 y 4,5).
+      - Métrica grande: % sobre la línea, con delta frente al histórico, más córners por partido con su delta.
+      - "Córners por jornada": córners totales por partido de cada jornada, en barras, con el histórico como línea punteada.
+      - "Ranking por equipo": córners a favor por partido en barra y en contra como marcador, con escudos, el promedio de la liga punteado y a la derecha favor, contra y % sobre la línea elegida.
+      - El equipo elegido se resalta.
+    - **Tarjetas:** línea del partido 3,5/4,5/5,5.
+      - Métrica % sobre la línea con delta.
+      - Ranking por equipo: tarjetas propias en barra y del rival como marcador, con escudos y % propio sobre 1,5/2,5 a la derecha.
+      - Ranking de árbitros y "¿En qué minuto salen las tarjetas?", reutilizando los gráficos que ya existen.
+    - **Tiros y eficacia:** dispersión con tiros al arco por partido en el eje x y goles por tiro al arco en el eje y, un punto por equipo con su escudo y las líneas del promedio de la liga. Selector A favor / En contra. Tabla en un expander.
+    - **Faltas:** gráfico de mancuerna con cometidas y recibidas por partido de cada equipo, ordenado por cometidas, con el promedio de la liga, más una frase sobre la relación entre faltas y tarjetas (correlación de Pearson entre faltas cometidas por partido y tarjetas propias por partido de los equipos de la selección).
+  - **Cálculos:** funciones puras en `app/equipos_stats.py`, con pruebas; los gráficos van en `app/graficos.py`. Mismos estados (S12) y paleta.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -119,7 +135,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E4 | S16 | `extraer_eventos_fbref.py` + tablas nuevas: explorador RED → implementador → explorador GREEN + docs; el usuario crea las tablas y corre `--simular` y la carga | hecho: cargado en Supabase por MCP (L16) | ver git log |
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
-| E10 | S18-S23 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22 y S23 (337 passed) | b4ab02e, 18ae62a + ver git log |
+| E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | S24 en curso (por mercado) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19 | página Jugadores (ranking, ficha, dependencia goleadora): bocetos → implementación | pendiente | — |
 | E6 | S5 | ficha de equipo | pendiente | — |
 | E7 | S5 | previa de un partido | pendiente | — |
@@ -155,3 +171,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L25** (handoff del canvas): `design/equipos/02-ficha-equipo.html`. El tablero 03 ya está implementado; el orquestador integra la ficha en la misma página (S23). Rama `feat/ficha-equipo`.
 - **L26** S23 hecho. La ficha de equipo se integró en la página Equipos (`ficha_kpis`, `ficha_lineas`, `ficha_valores`, `graficos.ficha_barras`). El orquestador corrigió una prueba con un conteo errado (10 → 11 filas). Revisión visual con Supabase real eligiendo U. de Chile: sin errores y 7 gráficos; muestra córners 6,21 (2.º de 16), tarjetas 2,21 (14.º) y tiros al arco 5,32 (3.º). La suite da 337 passed.
 - **L27** El push de S23 a `main` fue rechazado: GitHub tenía el PR #1 (`feat/jugadores-posiciones`, commit e298a37, autor Mario Velez), con las páginas Jugadores y Posiciones y el filtro "6 primeros" en Equipos, hecho fuera de esta sesión. Se integró con merge, sin reescribir historia. Hubo un único conflicto en `app/graficos.py` (funciones nuevas al final del archivo en las dos ramas) y se conservaron ambas. La suite da 349 passed. Revisión en pantalla con Supabase real: las 4 páginas (Tendencias, Equipos, Jugadores, Posiciones) cargan sin errores. E11 llegó implementada por el PR; queda pendiente revisarla contra S19.
+- **L28** (handoff del canvas): `design/equipos/01-por-mercado.html`. Los otros dos bocetos de Equipos ya están implementados; el orquestador integra este como pestaña "Por mercado" (S24). Rama `feat/equipos-por-mercado`.
