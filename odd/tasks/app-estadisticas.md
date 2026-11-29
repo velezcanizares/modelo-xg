@@ -71,6 +71,25 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - Líneas: córners del partido 8,5/9,5/10,5; córners por equipo 3,5/4,5/5,5; tarjetas del partido 3,5/4,5/5,5 (amarillas + rojas); tarjetas por equipo 1,5/2,5.
   - Orden: primero la página Equipos (córners y tarjetas), con bocetos antes de programar; después Jugadores.
 
+- **S20** (handoff, literal): "Implement the design artboard design/equipos/03-tablero-comparativo.html [...] Use the artboard as the visual spec: map its parts to the project's existing components and styles, and do not copy the artboard HTML verbatim." El usuario eligió el boceto 03 "Tablero comparativo" para la página Equipos.
+- **S21** Página Equipos (E10):
+  - **Navegación:** la app pasa a tener dos páginas, "Tendencias" (la actual, sin cambios de comportamiento) y "Equipos", con `st.navigation`. Las dos usan los filtros temporada, jornadas y equipo; Equipos agrega condición Todos/Local/Visita.
+  - **Datos:** `estadisticas_equipo_partido` (córners, tiros, tiros al arco, faltas, posesión), `eventos_partido` (tarjetas = amarilla + segunda_amarilla + roja, y goles para la eficacia), `partidos` (sin ADJ) y `fbref_calendario` (jornada y árbitro). Cruce por temporada, local y visita.
+  - **Filtros, que recalculan todo:** temporada; rango de jornadas; equipo a resaltar; condición, que restringe las filas de cada equipo a sus partidos de local o de visita. Para el árbitro y los minutos, condición no aplica: solo la temporada y las jornadas.
+  - **Indicadores de liga** (5, con delta frente al histórico de las temporadas anteriores con datos, desde 2024; sin histórico no se muestra delta): córners por partido; % de partidos sobre la línea de córners elegida; tarjetas por partido; % sobre la línea de tarjetas elegida; goles por tiro al arco.
+  - **Tablero:** una fila por equipo, con escudo y PJ.
+    - Córners: a favor por partido, en contra por partido, % partido > línea (8,5/9,5/10,5, por defecto 9,5) y % propio > 4,5.
+    - Tarjetas: propias por partido, del rival por partido, % partido > línea (3,5/4,5/5,5, por defecto 4,5) y % propio > 1,5.
+    - Tiros: al arco a favor y en contra por partido, y goles por tiro al arco (goles ÷ tiros al arco).
+    - Faltas: cometidas y recibidas por partido.
+    - Cada celda se colorea por su percentil en la columna, en un solo tono azul y siempre con el número visible. ▲ y ▼ marcan los 3 valores más altos y los 3 más bajos de cada columna.
+    - Se puede ordenar por cualquier columna. El equipo resaltado se distingue sin depender solo del color. La última fila es "Promedio de los 16 equipos".
+    - Dos controles segmentados cambian las líneas de córners y de tarjetas del partido.
+  - **Árbitros:** ranking por tarjetas por partido, con % sobre la línea de tarjetas elegida y n partidos; los que tienen menos de 8 partidos se marcan como muestra baja. Referencia punteada con el promedio histórico.
+  - **"¿En qué minuto salen las tarjetas?":** % de tarjetas por tramo (los mismos de S17), de la temporada, con el histórico como marcador punteado.
+  - **Pie:** fuente y definiciones. Mismos estados que S12 (carga, error de Supabase, selección vacía) y la misma paleta y estilo que Tendencias.
+  - Los cálculos son funciones puras en `app/estadisticas.py` (o en un módulo nuevo sin Streamlit) y se prueban con pytest.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -82,7 +101,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E4 | S16 | `extraer_eventos_fbref.py` + tablas nuevas: explorador RED → implementador → explorador GREEN + docs; el usuario crea las tablas y corre `--simular` y la carga | hecho: cargado en Supabase por MCP (L16) | ver git log |
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
-| E10 | S18, S19 | página Equipos (córners, tarjetas y árbitros, tiros y eficacia, faltas): bocetos → implementación | bocetos en curso | — |
+| E10 | S18-S21 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | en curso | — |
 | E11 | S18, S19 | página Jugadores (ranking, ficha, dependencia goleadora): bocetos → implementación | pendiente | — |
 | E6 | S5 | ficha de equipo | pendiente | — |
 | E7 | S5 | previa de un partido | pendiente | — |
@@ -111,3 +130,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L18** (usuario): descartó el aviso de tablas vacías ("no lo hagamos"). Sesión de preguntas para los gráficos nuevos, con decisiones en S18 y S19.
 - **L19** (usuario): "si" a los bocetos de Equipos (E10). Rama `feat/bocetos-equipos`. Datos reales para los bocetos en `design/equipos/datos-reales.json`, calculados desde Supabase hasta el 28-11-2026, sin ADJ. Tarjetas = amarilla + segunda amarilla + roja, desde `eventos_partido`. Árbitros con 5 o más partidos en 2026. Liga 2026: 9,94 córners y 5,24 tarjetas por partido (histórico 2024–25: 9,69 y 5,83). Escudos a 40 px en `design/equipos/escudos-40px.json`.
 - **L20** E10, bocetos en `design/equipos/`: `01-por-mercado.html`, `02-ficha-equipo.html` y `03-tablero-comparativo.html`, cada uno escrito por un implementador. El orquestador los revisó con capturas a 1440 px y no encontró solapes. En los bocetos, los filtros de jornadas y local/visita son demostrativos (el JSON tiene totales de temporada); en la app van a recalcular. Falta que el usuario elija.
+- **L21** (handoff del canvas): el usuario eligió `design/equipos/03-tablero-comparativo.html`; `01-por-mercado` y `02-ficha-equipo` quedan como alternativas. Se implementa en la rama `feat/pagina-equipos`. Las decisiones de S21 son del orquestador.
