@@ -119,7 +119,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E4 | S16 | `extraer_eventos_fbref.py` + tablas nuevas: explorador RED → implementador → explorador GREEN + docs; el usuario crea las tablas y corre `--simular` y la carga | hecho: cargado en Supabase por MCP (L16) | ver git log |
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
-| E10 | S18-S23 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | S23 en curso (ficha de equipo) | b4ab02e, 18ae62a |
+| E10 | S18-S23 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22 y S23 (337 passed) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19 | página Jugadores (ranking, ficha, dependencia goleadora): bocetos → implementación | pendiente | — |
 | E6 | S5 | ficha de equipo | pendiente | — |
 | E7 | S5 | previa de un partido | pendiente | — |
@@ -153,3 +153,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L23** (handoff del canvas, repetido): "Implement the design artboard design/equipos/03-tablero-comparativo.html". La página ya estaba implementada (L22). El orquestador interpreta el pedido como acercarla al boceto y reabre E10 con S22. Rama `feat/tablero-agrupado`.
 - **L24** S22 hecho. El tablero se renderiza como tabla HTML (`st.html`) con encabezados agrupados, el selector "Ordenar por"/"Sentido" y la tabla plana en el expander. El orquestador midió la tabla en Supabase real a 1440 px con la barra lateral: ancho 946 de 946 px, sin scroll, con las cuatro familias visibles. Ajustó el ancho mínimo (900 px), la columna Equipo (150 px, nombres en dos líneas) y puso "Sentido" en su columna. La suite da 319 passed.
 - **L25** (handoff del canvas): `design/equipos/02-ficha-equipo.html`. El tablero 03 ya está implementado; el orquestador integra la ficha en la misma página (S23). Rama `feat/ficha-equipo`.
+- **L26** S23 hecho. La ficha de equipo se integró en la página Equipos (`ficha_kpis`, `ficha_lineas`, `ficha_valores`, `graficos.ficha_barras`). El orquestador corrigió una prueba con un conteo errado (10 → 11 filas). Revisión visual con Supabase real eligiendo U. de Chile: sin errores y 7 gráficos; muestra córners 6,21 (2.º de 16), tarjetas 2,21 (14.º) y tiros al arco 5,32 (3.º). La suite da 337 passed.

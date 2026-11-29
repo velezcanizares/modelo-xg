@@ -26,6 +26,15 @@ Usa los mismos filtros de temporada, jornadas y equipo a resaltar que Tendencias
 
 - **Encabezado**: título «Equipos», bajada y «Datos hasta el <fecha> · <n> partidos».
 - **Indicadores de liga** (5): córners por partido; % de partidos sobre la línea de córners elegida; tarjetas por partido; % sobre la línea de tarjetas elegida; goles por tiro al arco. Cada uno muestra su delta frente al histórico (temporadas anteriores con datos, desde 2024); sin histórico, dice «sin histórico para comparar».
+- **Ficha de equipo** (S23): aparece entre los indicadores de liga y el tablero cuando «Equipo a resaltar» tiene un equipo. Sin equipo, una línea dice «Elige un equipo en «Equipo a resaltar» para ver su ficha.». Si el equipo no tiene partidos en la selección, lo dice en una línea.
+  - **Encabezado**: escudo (si existe en `escudos/`), «Ficha de <equipo>», y debajo PJ, temporada y posesión media.
+  - **4 indicadores frente a la liga**, con la misma selección de temporada, jornadas y condición: córners a favor por partido, tarjetas propias por partido, tiros al arco a favor por partido y faltas cometidas por partido. Cada uno muestra el valor del equipo, la diferencia con la liga en texto «+x (+y %)» (la liga es el promedio de los equipos) y debajo «Liga: … · N.º k de n (de más a menos)».
+  - **4 secciones**, en dos columnas a 1440 px y en una en pantallas angostas:
+    - **Córners**: % de los partidos del equipo sobre 8,5 / 9,5 / 10,5 córners del partido y sobre 3,5 / 4,5 / 5,5 córners propios.
+    - **Tarjetas**: % sobre 3,5 / 4,5 / 5,5 tarjetas del partido y sobre 1,5 / 2,5 propias.
+    - **Tiros y eficacia**: dos gráficos. Uno con tiros a favor y en contra por partido, y tiros al arco a favor y en contra; otro con goles por tiro al arco.
+    - **Faltas**: cometidas y recibidas por partido.
+    - En cada fila hay una barra del equipo, la liga como marcador punteado oscuro y el histórico de la liga (temporadas anteriores con datos, desde 2024) como marcador punteado fino gris, cuando hay histórico. Cada sección tiene una frase resumen (por ejemplo «En X % de sus partidos hay más de 9,5 córners (liga Y %)») y un expander «Ver los datos como tabla».
 - **Tablero** ("Tablero por equipo"): tabla HTML (`st.html`) con encabezados en dos niveles: Córners, Tarjetas, Tiros y Faltas arriba, y las columnas debajo. Una fila por equipo con escudo, equipo (el resaltado va en negrita, con ◆ y un marco) y PJ.
   - **Ordenar por** (cualquier columna, por defecto «C. a favor») y **Sentido** (Mayor a menor / Menor a mayor). Los vacíos van al final y los empates salen por nombre de equipo. La fila de promedio queda siempre al final.
   - Bajo 900 px el tablero se desplaza dentro de su marco, con un aviso «← Desliza la tabla hacia el costado →». A 1440 px con la barra lateral abierta caben las cuatro familias sin desplazamiento.

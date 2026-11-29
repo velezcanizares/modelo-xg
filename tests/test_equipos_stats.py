@@ -465,3 +465,186 @@ def test_ordenar_tablero_no_muta_la_entrada(eqs):
 def test_ordenar_tablero_columna_desconocida(eqs):
     with pytest.raises(ValueError):
         eqs.ordenar_tablero(_tab_orden(), "no_existe")
+
+
+# ---------------------------------------------------------------- ficha de equipo (S23)
+# Valores a mano sobre la fixture de arriba (2026, M1 Alfa-Beta, M2 Beta-Gama, M3 Gama-Alfa):
+#   tablero (selección completa): córners a favor Alfa 7,0 / Beta 4,5 / Gama 5,0;
+#   tarjetas propias Alfa 1,0 / Beta 2,0 / Gama 0,0; tiros al arco a favor 5,5 / 3,5 / 2,5;
+#   faltas cometidas 11,5 / 13,0 / 10,0. Liga = promedio de esos tres: 5,5 · 1,0 · 3,8333 · 11,5.
+HIST_M1 = "2026-03-01"
+
+
+def _hist(filas_df):
+    return filas_df[filas_df["fecha"].astype(str).str[:10] == HIST_M1]
+
+
+def _kpi(lista, clave):
+    return next(k for k in lista if k["clave"] == clave)
+
+
+def test_ficha_kpis_orden_y_valores_de_alfa(eqs, filas):
+    k = eqs.ficha_kpis(filas, "Alfa")
+    assert [x["clave"] for x in k] == ["corners_favor_pp", "tarjetas_pp", "arco_favor_pp", "faltas_pp"]
+    c = _kpi(k, "corners_favor_pp")
+    assert c["valor"] == pytest.approx(7.0)
+    assert c["liga"] == pytest.approx(5.5)
+    assert c["dif"] == pytest.approx(1.5)
+    assert c["dif_pct"] == pytest.approx(100 * 1.5 / 5.5)  # 27,27 %
+    assert c["puesto"] == 1 and c["total"] == 3
+    t = _kpi(k, "tarjetas_pp")
+    assert t["valor"] == pytest.approx(1.0) and t["liga"] == pytest.approx(1.0)
+    assert t["dif"] == pytest.approx(0.0) and t["dif_pct"] == pytest.approx(0.0)
+    assert t["puesto"] == 2  # Beta 2,0 primero
+    a = _kpi(k, "arco_favor_pp")
+    assert a["valor"] == pytest.approx(5.5)
+    assert a["liga"] == pytest.approx(11.5 / 3)            # 3,8333
+    assert a["dif"] == pytest.approx(5.5 - 11.5 / 3)
+    assert a["dif_pct"] == pytest.approx(100 * (5.5 - 11.5 / 3) / (11.5 / 3))
+    assert a["puesto"] == 1
+    f = _kpi(k, "faltas_pp")
+    assert f["valor"] == pytest.approx(11.5) and f["liga"] == pytest.approx(11.5)
+    assert f["puesto"] == 2  # Beta 13,0 primero
+
+
+def test_ficha_kpis_gama_tarjetas_bajo_la_liga(eqs, filas):
+    t = _kpi(eqs.ficha_kpis(filas, "Gama"), "tarjetas_pp")
+    assert t["valor"] == pytest.approx(0.0)
+    assert t["liga"] == pytest.approx(1.0)
+    assert t["dif"] == pytest.approx(-1.0)
+    assert t["dif_pct"] == pytest.approx(-100.0)
+    assert t["puesto"] == 3 and t["total"] == 3
+
+
+def test_ficha_kpis_liga_cero_da_dif_pct_nulo(eqs, filas):
+    ceros = filas.assign(tarjetas=0, tarjetas_rival=0)  # liga de tarjetas = 0
+    t = _kpi(eqs.ficha_kpis(ceros, "Alfa"), "tarjetas_pp")
+    assert t["liga"] == pytest.approx(0.0)
+    assert t["dif_pct"] is None
+
+
+def test_ficha_kpis_respeta_la_condicion(eqs, filas):
+    local = eqs.filtrar_equipos(filas, 2026, condicion="local")
+    c = _kpi(eqs.ficha_kpis(local, "Alfa"), "corners_favor_pp")
+    assert c["valor"] == pytest.approx(6.0)                # solo M1 como local
+    assert c["liga"] == pytest.approx((6.0 + 5.0 + 3.0) / 3)  # Alfa 6, Beta 5, Gama 3 de local
+
+
+def test_ficha_kpis_equipo_desconocido(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.ficha_kpis(filas, "Inexistente")
+
+
+def test_ficha_lineas_columnas_y_filas(eqs, filas):
+    out = eqs.ficha_lineas(filas, "Beta")
+    assert list(out.columns) == ["seccion", "linea_txt", "clave", "equipo_pct", "liga_pct", "historico_pct"]
+    assert len(out) == 11  # 3 córners partido + 3 córners propios + 3 tarjetas partido + 2 tarjetas propias
+    assert list(out["linea_txt"][out["seccion"].str.contains("Córners")]) == \
+        ["8,5", "9,5", "10,5", "3,5", "4,5", "5,5"]
+    assert list(out["linea_txt"][out["seccion"].str.contains("Tarjetas")]) == \
+        ["3,5", "4,5", "5,5", "1,5", "2,5"]
+    assert out["clave"].is_unique
+
+
+def _linea(out, seccion, linea):
+    m = out[out["seccion"].str.contains(seccion) & (out["linea_txt"] == linea)]
+    assert len(m) == 1, (seccion, linea)
+    return m.iloc[0]
+
+
+def test_ficha_lineas_valores_de_beta_sin_historico(eqs, filas):
+    out = eqs.ficha_lineas(filas, "Beta")
+    # Córners del partido (totales 10, 12, 11 en M1, M2, M3; Beta juega M1 y M2 → 10 y 12):
+    assert _linea(out, "Córners", "8,5")["equipo_pct"] == pytest.approx(100.0)
+    assert _linea(out, "Córners", "10,5")["equipo_pct"] == pytest.approx(50.0)  # 12 sí, 10 no
+    assert _linea(out, "Córners", "10,5")["liga_pct"] == pytest.approx(200 / 3)  # 12 y 11 de 3 partidos
+    # Córners propios de Beta (4 y 5) y liga = media de cada equipo (Alfa 100, Beta 0... ver abajo):
+    assert _linea(out, "Córners", "4,5")["equipo_pct"] == pytest.approx(50.0)
+    assert _linea(out, "Córners", "4,5")["liga_pct"] == pytest.approx(200 / 3)  # (100 + 50 + 50) / 3
+    assert _linea(out, "Córners", "3,5")["liga_pct"] == pytest.approx(250 / 3)  # (100 + 100 + 50) / 3
+    # Tarjetas del partido (3 y 2 de M1, M2): ninguno supera 3,5
+    assert _linea(out, "Tarjetas", "3,5")["equipo_pct"] == pytest.approx(0.0)
+    assert _linea(out, "Tarjetas", "3,5")["liga_pct"] == pytest.approx(0.0)
+    # Tarjetas propias de Beta (2 y 2) frente a la liga (Alfa 1, Beta 2, Gama 0)
+    assert _linea(out, "Tarjetas", "1,5")["equipo_pct"] == pytest.approx(100.0)
+    assert _linea(out, "Tarjetas", "1,5")["liga_pct"] == pytest.approx(100 / 3)
+    assert _linea(out, "Tarjetas", "2,5")["equipo_pct"] == pytest.approx(0.0)
+
+
+def test_ficha_lineas_historico_de_la_liga(eqs, filas):
+    out = eqs.ficha_lineas(filas, "Beta", historico_df=_hist(filas))
+    # Histórico = solo el partido Alfa-Beta de M1 (córners totales 10; Alfa 6, Beta 4; tarjetas 3; Alfa 1, Beta 2)
+    assert _linea(out, "Córners", "10,5")["historico_pct"] == pytest.approx(0.0)   # 10 no > 10,5
+    assert _linea(out, "Córners", "8,5")["historico_pct"] == pytest.approx(100.0)
+    assert _linea(out, "Córners", "4,5")["historico_pct"] == pytest.approx(50.0)   # (100 + 0) / 2
+    assert _linea(out, "Tarjetas", "1,5")["historico_pct"] == pytest.approx(50.0)  # (0 + 100) / 2
+    assert _linea(out, "Tarjetas", "3,5")["historico_pct"] == pytest.approx(0.0)
+
+
+def test_ficha_lineas_sin_historico_es_nulo(eqs, filas):
+    out = eqs.ficha_lineas(filas, "Beta")
+    assert out["historico_pct"].isna().all()
+    vacio = eqs.ficha_lineas(filas, "Beta", historico_df=filas.iloc[0:0])
+    assert vacio["historico_pct"].isna().all()
+
+
+def test_ficha_lineas_equipo_desconocido(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.ficha_lineas(filas, "Inexistente")
+
+
+VALORES_CLAVES = ["tiros_pp", "tiros_contra_pp", "arco_favor_pp", "arco_contra_pp", "goles_por_tiro_arco",
+                  "faltas_pp", "faltas_recibidas_pp"]
+
+
+def _valor(out, clave):
+    m = out[out["clave"] == clave]
+    assert len(m) == 1, clave
+    return m.iloc[0]
+
+
+def test_ficha_valores_columnas_y_claves(eqs, filas):
+    out = eqs.ficha_valores(filas, "Beta")
+    assert list(out.columns) == ["seccion", "clave", "etiqueta", "equipo", "liga", "historico"]
+    assert list(out["clave"]) == VALORES_CLAVES
+    assert list(out["seccion"][:5]) == ["Tiros y eficacia"] * 5
+    assert list(out["seccion"][5:]) == ["Faltas"] * 2
+
+
+def test_ficha_valores_beta_sin_historico(eqs, filas):
+    out = eqs.ficha_valores(filas, "Beta")
+    # Beta: tiros 8 y 10 → 9,0; liga = media de equipos (13,5 · 9,0 · 8,0) = 10,1667
+    t = _valor(out, "tiros_pp")
+    assert t["equipo"] == pytest.approx(9.0) and t["liga"] == pytest.approx(61 / 6)
+    # Tiros en contra de Beta: rival Alfa 12 (M1) y Gama 9 (M2) → 10,5
+    tc = _valor(out, "tiros_contra_pp")
+    assert tc["equipo"] == pytest.approx(10.5)
+    assert tc["liga"] == pytest.approx((7.5 + 10.5 + 12.5) / 3)
+    assert _valor(out, "arco_favor_pp")["equipo"] == pytest.approx(3.5)
+    assert _valor(out, "arco_favor_pp")["liga"] == pytest.approx(11.5 / 3)
+    assert _valor(out, "arco_contra_pp")["equipo"] == pytest.approx(3.5)
+    assert _valor(out, "arco_contra_pp")["liga"] == pytest.approx(11.5 / 3)
+    g = _valor(out, "goles_por_tiro_arco")
+    assert g["equipo"] == pytest.approx(1 / 7)
+    assert g["liga"] == pytest.approx((5 / 11 + 1 / 7 + 0.2) / 3)
+    f = _valor(out, "faltas_pp")
+    assert f["equipo"] == pytest.approx(13.0) and f["liga"] == pytest.approx(11.5)
+    r = _valor(out, "faltas_recibidas_pp")
+    assert r["equipo"] == pytest.approx(9.5) and r["liga"] == pytest.approx(11.5)
+    assert out["historico"].isna().all()
+
+
+def test_ficha_valores_con_historico(eqs, filas):
+    out = eqs.ficha_valores(filas, "Beta", historico_df=_hist(filas))
+    # Histórico = partido M1: tiros Alfa 12, Beta 8 → 10,0; tiros en contra de cada equipo 8 y 12 → 10,0
+    assert _valor(out, "tiros_pp")["historico"] == pytest.approx(10.0)
+    assert _valor(out, "tiros_contra_pp")["historico"] == pytest.approx(10.0)
+    assert _valor(out, "arco_favor_pp")["historico"] == pytest.approx(4.0)   # Alfa 5, Beta 3
+    assert _valor(out, "arco_contra_pp")["historico"] == pytest.approx(4.0)  # Alfa 3, Beta 5
+    assert _valor(out, "faltas_pp")["historico"] == pytest.approx(12.0)      # Alfa 10, Beta 14
+    assert _valor(out, "faltas_recibidas_pp")["historico"] == pytest.approx(12.0)
+
+
+def test_ficha_valores_equipo_desconocido(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.ficha_valores(filas, "Inexistente")

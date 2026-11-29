@@ -52,8 +52,8 @@ def preparar_equipos(stats: pd.DataFrame, eventos: pd.DataFrame, partidos: pd.Da
     df["goles"] = df["goles_local"].where(es_local, df["goles_visita"])
     df["goles_rival"] = df["goles_visita"].where(es_local, df["goles_local"])
     rival = s.rename(columns={"equipo": "rival", "corners": "corners_rival", "faltas": "faltas_rival",
-                              "tiros_al_arco": "tiros_al_arco_rival"})
-    rival = rival[CLAVE + ["rival", "corners_rival", "faltas_rival", "tiros_al_arco_rival"]]
+                              "tiros": "tiros_rival", "tiros_al_arco": "tiros_al_arco_rival"})
+    rival = rival[CLAVE + ["rival", "corners_rival", "faltas_rival", "tiros_rival", "tiros_al_arco_rival"]]
     df = df.merge(rival, on=CLAVE + ["rival"], how="left")
     df["faltas_recibidas"] = df["faltas_rival"]
     tarj = _tarjetas_por_equipo(eventos)
@@ -65,7 +65,8 @@ def preparar_equipos(stats: pd.DataFrame, eventos: pd.DataFrame, partidos: pd.Da
     df["goles"] = df["goles"].astype("int64")
     df["goles_rival"] = df["goles_rival"].astype("int64")
     columnas = ["temporada", "fecha", "local", "visita", "equipo", "rival", "condicion", "jornada",
-                "arbitro", "corners", "corners_rival", "tiros", "tiros_al_arco", "tiros_al_arco_rival",
+                "arbitro", "corners", "corners_rival", "tiros", "tiros_rival", "tiros_al_arco",
+                "tiros_al_arco_rival",
                 "faltas", "faltas_recibidas", "posesion", "tarjetas", "tarjetas_rival", "goles",
                 "goles_rival"]
     return df[columnas].sort_values(["fecha", "local", "equipo"], kind="stable").reset_index(drop=True)
@@ -217,3 +218,100 @@ def minutos_tarjetas(eventos: pd.DataFrame) -> pd.Series:
     if total == 0:
         return pd.Series([float("nan")] * len(serie), index=serie.index, dtype=float)
     return serie / total * 100
+
+
+# ---------------------------------------------------------------- ficha de equipo (S23)
+LINEAS_FICHA = [  # (sección, línea, columna propia/total, es del partido, texto)
+    ("Córners · partido", [8.5, 9.5, 10.5], "corners_total", True),
+    ("Córners · propios", [3.5, 4.5, 5.5], "corners", False),
+    ("Tarjetas · partido", [3.5, 4.5, 5.5], "tarjetas_total", True),
+    ("Tarjetas · propias", [1.5, 2.5], "tarjetas", False),
+]
+
+
+def _por_equipo(df: pd.DataFrame) -> pd.DataFrame:
+    """Media por partido de cada equipo (índice = equipo) de las columnas de la ficha."""
+    g = df.groupby("equipo")
+    out = g[["corners", "tiros", "tiros_rival", "tiros_al_arco", "tiros_al_arco_rival", "faltas",
+             "faltas_recibidas", "tarjetas", "posesion"]].mean()
+    out["goles_por_tiro_arco"] = g["goles"].sum() / g["tiros_al_arco"].sum().replace(0, float("nan"))
+    return out
+
+
+def _validar_equipo(df: pd.DataFrame, equipo: str) -> None:
+    if equipo not in set(df["equipo"]):
+        raise ValueError(f"El equipo {equipo!r} no tiene partidos en la selección")
+
+
+def _dif(valor, liga):
+    dif = valor - liga
+    return dif, (None if not liga else float(dif / liga * 100))
+
+
+def ficha_kpis(df: pd.DataFrame, equipo: str) -> list[dict]:
+    """Cuatro indicadores del equipo frente a la liga (media de equipos) y su puesto (de más a menos)."""
+    _validar_equipo(df, equipo)
+    pe = _por_equipo(df)
+    filas = []
+    for clave, col in (("corners_favor_pp", "corners"), ("tarjetas_pp", "tarjetas"),
+                       ("arco_favor_pp", "tiros_al_arco"), ("faltas_pp", "faltas")):
+        serie = pe[col]
+        valor, liga = float(serie[equipo]), float(serie.mean())
+        dif, dif_pct = _dif(valor, liga)
+        filas.append({"clave": clave, "valor": valor, "liga": liga, "dif": float(dif),
+                      "dif_pct": dif_pct, "puesto": int((serie > valor).sum() + 1),
+                      "total": int(serie.notna().sum())})
+    return filas
+
+
+def _pct_lineas(df: pd.DataFrame, columna: str, partido: bool, linea: float, equipo: str | None):
+    """% sobre la línea: del equipo, o de la liga (partidos únicos / media de equipos)."""
+    if df is None or len(df) == 0:
+        return None
+    if partido:
+        u = partidos_unicos(df)
+        if equipo is not None:
+            u = partidos_unicos(df[df["equipo"] == equipo])
+        return _pct(u[columna] > linea)
+    if equipo is not None:
+        return _pct(df.loc[df["equipo"] == equipo, columna] > linea)
+    return float(df.groupby("equipo")[columna].apply(lambda s: (s > linea).mean() * 100).mean())
+
+
+def ficha_lineas(df: pd.DataFrame, equipo: str, historico_df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """% de partidos sobre cada línea de córners y tarjetas: equipo, liga e histórico de la liga."""
+    _validar_equipo(df, equipo)
+    filas = []
+    for seccion, lineas, col, partido in LINEAS_FICHA:
+        for linea in lineas:
+            txt = est.fmt_num(linea, 1)
+            filas.append({
+                "seccion": seccion, "linea_txt": txt, "clave": f"{col}_{txt}",
+                "equipo_pct": _pct_lineas(df, col, partido, linea, equipo),
+                "liga_pct": _pct_lineas(df, col, partido, linea, None),
+                "historico_pct": _pct_lineas(historico_df, col, partido, linea, None),
+            })
+    out = pd.DataFrame(filas, columns=["seccion", "linea_txt", "clave", "equipo_pct", "liga_pct",
+                                       "historico_pct"])
+    for c in ("equipo_pct", "liga_pct", "historico_pct"):
+        out[c] = out[c].astype(float)
+    return out
+
+
+def ficha_valores(df: pd.DataFrame, equipo: str, historico_df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Tiros, eficacia y faltas por partido: equipo, liga (media de equipos) e histórico."""
+    _validar_equipo(df, equipo)
+    pe = _por_equipo(df)
+    ph = _por_equipo(historico_df) if historico_df is not None and len(historico_df) else None
+    defs = [("Tiros y eficacia", "tiros_pp", "Tiros a favor", "tiros"),
+            ("Tiros y eficacia", "tiros_contra_pp", "Tiros en contra", "tiros_rival"),
+            ("Tiros y eficacia", "arco_favor_pp", "Al arco a favor", "tiros_al_arco"),
+            ("Tiros y eficacia", "arco_contra_pp", "Al arco en contra", "tiros_al_arco_rival"),
+            ("Tiros y eficacia", "goles_por_tiro_arco", "Goles por tiro al arco", "goles_por_tiro_arco"),
+            ("Faltas", "faltas_pp", "Cometidas", "faltas"),
+            ("Faltas", "faltas_recibidas_pp", "Recibidas", "faltas_recibidas")]
+    filas = [{"seccion": sec, "clave": clave, "etiqueta": et, "equipo": float(pe.loc[equipo, col]),
+              "liga": float(pe[col].mean()),
+              "historico": float(ph[col].mean()) if ph is not None else float("nan")}
+             for sec, clave, et, col in defs]
+    return pd.DataFrame(filas, columns=["seccion", "clave", "etiqueta", "equipo", "liga", "historico"])

@@ -262,3 +262,57 @@ def test_error_de_supabase_se_explica_sin_traceback(fake_db):
     at = _app()
     assert not at.exception
     assert _contiene(at, "No se pudieron leer los datos de Supabase")
+
+
+# ---------- ficha de equipo (S23) ----------
+def _subtitulos(at):
+    return [s.value for s in at.subheader]
+
+
+def _metric_valor(at, fragmentos):
+    """Valor de la primera métrica cuya etiqueta contiene todos los fragmentos (minúsculas)."""
+    for m in at.metric:
+        etiqueta = m.label.lower()
+        if all(f in etiqueta for f in fragmentos):
+            return m.value
+    pytest.fail(f"no hay métrica con {fragmentos}: {[m.label for m in at.metric]}")
+
+
+def test_sin_equipo_elegido_invita_a_elegir(fake_db):
+    at = _app()
+    assert not at.exception
+    assert _contiene(at, "Elige un equipo")
+    assert not any(s.startswith("Ficha de") for s in _subtitulos(at))
+
+
+def test_con_equipo_muestra_la_ficha(fake_db):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Equipo 05").run()
+    assert not at.exception
+    assert "Ficha de Equipo 05" in _subtitulos(at)
+    # 5 indicadores de liga + 4 de la ficha
+    assert len(at.metric) == 9, [m.label for m in at.metric]
+    for fragmentos in (("córners",), ("tarjetas",), ("tiros al arco",), ("faltas",)):
+        assert any(all(f in m.label.lower() for f in fragmentos) for m in at.metric), fragmentos
+    assert _contiene(at, "de 16")  # posición «N.º de 16»
+    for encabezado in ("Córners", "Tarjetas", "Tiros y eficacia", "Faltas"):
+        assert _contiene(at, encabezado), encabezado
+
+
+def test_la_ficha_no_quita_el_tablero(fake_db):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Equipo 05").run()
+    filas = _filas_html(at)
+    equipos = [n for n, c, _ in filas if c != "prom"]
+    assert len(equipos) == 16
+    assert filas[-1][1] == "prom"
+
+
+def test_ficha_con_condicion_local_cambia_los_corners(fake_db):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Equipo 05").run()
+    antes = _metric_valor(at, ("córners", "favor"))
+    _control_condicion(at).set_value("Local").run()
+    assert not at.exception
+    despues = _metric_valor(at, ("córners", "favor"))
+    assert antes != despues

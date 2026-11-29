@@ -353,3 +353,45 @@ def minutos_tarjetas_barras(pct, historico, etiqueta: str) -> go.Figure:
                      range=[-0.6, len(pos) - 0.4])
     fig.update_yaxes(title="% de las tarjetas", ticksuffix=" %", range=[0, top * 1.25 + 2])
     return fig
+
+
+# ---------------------------------------------------------------- S23: ficha de equipo
+def _trazos_punteados(fig, xs, pos, nombre, color, ancho, medio=0.36):
+    """Un trazo vertical punteado por barra (marca de referencia); salta los valores vacíos."""
+    x, y = [], []
+    for v, p in zip(xs, pos):
+        if v is not None and v == v:
+            x += [v, v, None]
+            y += [p - medio, p + medio, None]
+    if x:
+        fig.add_trace(go.Scatter(x=x, y=y, mode="lines", name=nombre, hoverinfo="skip",
+                                 line=dict(color=color, width=ancho, dash="dash")))
+
+
+def ficha_barras(etiquetas, equipo, liga, historico, nombre_equipo: str, sufijo: str = "",
+                 decimales: int = 1, rango_max: float | None = None) -> go.Figure:
+    """Barras horizontales del equipo (acento, valor dentro del extremo), la liga como trazo punteado
+    oscuro y el histórico como trazo punteado fino gris. ``sufijo``: ``" %"`` o ``""``."""
+    n = len(etiquetas)
+    pos = list(range(n))
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=equipo, y=pos, orientation="h", name=nombre_equipo, marker=dict(color=ACENTO),
+        text=[_num(v, decimales) + sufijo for v in equipo], textposition="inside",
+        insidetextanchor="end", textfont=dict(color="#ffffff", size=12),
+        customdata=[[e, _num(l, decimales), _num(h, decimales)] for e, l, h in zip(etiquetas, liga, historico)],
+        hovertemplate=f"<b>%{{customdata[0]}}</b><br>{nombre_equipo}: %{{x:.{decimales}f}}{sufijo}<br>"
+                      f"Liga: %{{customdata[1]}}{sufijo}<br>Histórico: %{{customdata[2]}}{sufijo}"
+                      "<extra></extra>"))
+    _trazos_punteados(fig, liga, pos, "Liga", TINTA, 2.5)
+    tiene_hist = any(h is not None and h == h for h in historico)
+    if tiene_hist:
+        _trazos_punteados(fig, historico, pos, "Histórico", GRIS, 1.5)
+    todos = [v for v in list(equipo) + list(liga) + list(historico) if v is not None and v == v]
+    tope = rango_max if rango_max is not None else (max(todos) if todos else 1) * 1.15
+    _base(fig, max(150, 46 * n + 70))
+    fig.update_layout(bargap=0.35, margin=dict(l=10, r=10, t=30, b=10))
+    fig.update_xaxes(range=[0, tope], ticksuffix=sufijo)
+    fig.update_yaxes(tickvals=pos, ticktext=list(etiquetas), range=[n - 0.5, -0.5],
+                     gridcolor="rgba(0,0,0,0)")
+    return fig

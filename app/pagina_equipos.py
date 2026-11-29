@@ -138,6 +138,132 @@ def indicadores(caja, sel, hist, temp, lc, lt, lc_txt, lt_txt):
         st.caption(f"{temp} · n = {n} partidos")
 
 
+# ---------- ficha de equipo (S23) ----------
+def delta_ficha(k, d=2):
+    """Texto «+x (+y %)» con signo ASCII (Streamlit no reconoce el menos tipográfico)."""
+    txt = ("+" if round(k["dif"], d) > 0 else "") + est.fmt_num(k["dif"], d)
+    if k["dif_pct"] is not None:
+        txt += f" ({'+' if round(k['dif_pct'], 1) > 0 else ''}{est.fmt_num(k['dif_pct'], 1)} %)"
+    return txt
+
+
+def _linea_txt(v, suf="", d=1):
+    return "—" if v is None or v != v else f"{est.fmt_num(v, d)}{suf}"
+
+
+def ficha_equipo(sel, hist, resaltado, temp, lc_txt, lt_txt):
+    if resaltado is None:
+        st.caption("Elige un equipo en «Equipo a resaltar» para ver su ficha.")
+        return
+    mios = sel[sel["equipo"] == resaltado]
+    if len(mios) == 0:
+        st.caption(f"{resaltado} no tiene partidos en esta selección.")
+        return
+    c_img, c_tit = st.columns([1, 12], vertical_alignment="center")
+    ruta = escudos.ruta(resaltado)
+    if ruta is not None:
+        c_img.image(str(ruta), width=72)
+    with c_tit:
+        st.subheader(f"Ficha de {resaltado}")
+        pos = mios["posesion"].mean()
+        st.caption(f"PJ {len(mios)} · Temporada {temp} · Posesión media "
+                   f"{'—' if pos != pos else est.fmt_num(pos, 1) + ' %'}")
+    etiquetas = {"corners_favor_pp": "Córners a favor / partido", "tarjetas_pp": "Tarjetas propias / partido",
+                 "arco_favor_pp": "Tiros al arco / partido", "faltas_pp": "Faltas / partido"}
+    kpis = eqs.ficha_kpis(sel, resaltado)
+    for c, k in zip(st.columns(4), kpis):
+        with c:
+            st.metric(etiquetas[k["clave"]], est.fmt_num(k["valor"], 2), delta=delta_ficha(k),
+                      delta_color="off")
+            st.caption(f"Liga: {est.fmt_num(k['liga'], 2)} · N.º {k['puesto']} de {k['total']} "
+                       "(de más a menos)")
+    lineas = eqs.ficha_lineas(sel, resaltado, hist if len(hist) else None)
+    valores = eqs.ficha_valores(sel, resaltado, hist if len(hist) else None)
+    hay_hist = len(hist) > 0
+
+    def tabla_lineas(sec):
+        t = lineas[lineas["seccion"].str.startswith(sec)]
+        return pd.DataFrame({
+            "Línea": [f"{s.split(' · ')[1].capitalize()} >{l}" for s, l in zip(t["seccion"], t["linea_txt"])],
+            resaltado + " %": [_linea_txt(v) for v in t["equipo_pct"]],
+            "Liga %": [_linea_txt(v) for v in t["liga_pct"]],
+            "Histórico %": [_linea_txt(v) for v in t["historico_pct"]]}), t
+
+    def seccion_lineas(sec_base, titulo, subtitulo, frase, clave_chart):
+        st.markdown(f"##### {titulo}")
+        st.caption(subtitulo)
+        tab, t = tabla_lineas(sec_base)
+        etq = [f"{s.split(' · ')[1].capitalize()} >{l}" for s, l in zip(t["seccion"], t["linea_txt"])]
+        st.plotly_chart(gr.ficha_barras(etq, list(t["equipo_pct"]), list(t["liga_pct"]),
+                                        list(t["historico_pct"]), resaltado, " %", 1, 100),
+                        width="stretch", key=clave_chart)
+        st.caption(frase)
+        with st.expander("Ver los datos como tabla"):
+            st.dataframe(tab, hide_index=True, width="stretch")
+
+    def seccion_valores(sec, titulo, subtitulo, frase, clave_chart, grupos):
+        st.markdown(f"##### {titulo}")
+        st.caption(subtitulo)
+        t = valores[valores["seccion"] == sec]
+        for i, claves in enumerate(grupos):
+            g = t[t["clave"].isin(claves)]
+            dec = 3 if claves == ["goles_por_tiro_arco"] else 2
+            st.plotly_chart(gr.ficha_barras(list(g["etiqueta"]), list(g["equipo"]), list(g["liga"]),
+                                            list(g["historico"]), resaltado, "", dec),
+                            width="stretch", key=f"{clave_chart}_{i}")
+        st.caption(frase)
+        with st.expander("Ver los datos como tabla"):
+            st.dataframe(pd.DataFrame({
+                "Indicador": t["etiqueta"],
+                resaltado: [est.fmt_num(v, 3 if k == "goles_por_tiro_arco" else 2)
+                            for v, k in zip(t["equipo"], t["clave"])],
+                "Liga": [est.fmt_num(v, 3 if k == "goles_por_tiro_arco" else 2)
+                         for v, k in zip(t["liga"], t["clave"])],
+                "Histórico": [est.fmt_num(v, 3 if k == "goles_por_tiro_arco" else 2)
+                              for v, k in zip(t["historico"], t["clave"])]}),
+                hide_index=True, width="stretch")
+
+    def lv(sec, txt):
+        r = lineas[(lineas["seccion"] == sec) & (lineas["linea_txt"] == txt)].iloc[0]
+        return r["equipo_pct"], r["liga_pct"]
+
+    def val(clave):
+        r = valores[valores["clave"] == clave].iloc[0]
+        return r["equipo"], r["liga"]
+
+    ce, cl = lv("Córners · partido", lc_txt)
+    te, tl = lv("Tarjetas · partido", lt_txt)
+    af, al = val("arco_favor_pp")
+    ac, _ = val("arco_contra_pp")
+    ef, el = val("goles_por_tiro_arco")
+    fc, fl = val("faltas_pp")
+    fr, _ = val("faltas_recibidas_pp")
+    sufijo_hist = " Las marcas grises son el histórico de la liga." if hay_hist else ""
+    izq1, der1 = st.columns(2)
+    with izq1:
+        seccion_lineas("Córners", "Córners", "% de los partidos del equipo sobre cada línea",
+                       f"En {_linea_txt(ce, ' %')} de sus partidos hay más de {lc_txt} córners "
+                       f"(liga {_linea_txt(cl, ' %')}).{sufijo_hist}", "ficha_corners")
+    with der1:
+        seccion_lineas("Tarjetas", "Tarjetas", "% de los partidos del equipo sobre cada línea "
+                       "(amarillas + rojas)",
+                       f"En {_linea_txt(te, ' %')} de sus partidos hay más de {lt_txt} tarjetas "
+                       f"(liga {_linea_txt(tl, ' %')}).{sufijo_hist}", "ficha_tarjetas")
+    izq2, der2 = st.columns(2)
+    with izq2:
+        seccion_valores("Tiros y eficacia", "Tiros y eficacia", "Por partido, a favor y en contra del equipo",
+                        f"Tira al arco {est.fmt_num(af, 2)} veces por partido (liga {est.fmt_num(al, 2)}) y "
+                        f"recibe {est.fmt_num(ac, 2)}; convierte {est.fmt_num(ef, 3)} goles por tiro al arco "
+                        f"(liga {est.fmt_num(el, 3)}).{sufijo_hist}", "ficha_tiros",
+                        [["tiros_pp", "tiros_contra_pp", "arco_favor_pp", "arco_contra_pp"],
+                         ["goles_por_tiro_arco"]])
+    with der2:
+        seccion_valores("Faltas", "Faltas", "Por partido: cometidas frente a recibidas",
+                        f"Comete {est.fmt_num(fc, 2)} faltas por partido (liga {est.fmt_num(fl, 2)}) y "
+                        f"recibe {est.fmt_num(fr, 2)}.{sufijo_hist}", "ficha_faltas",
+                        [["faltas_pp", "faltas_recibidas_pp"]])
+
+
 # ---------- tablero ----------
 def columnas_tablero(lc_txt, lt_txt):
     """(clave, columna en pantalla, decimales, es %, ayuda)."""
@@ -375,6 +501,7 @@ def main():
     hist = hist_todos[hist_todos["condicion"] == condicion] if condicion else hist_todos
 
     kpi_caja = st.container()  # se llena abajo, cuando se conocen las líneas elegidas
+    indicadores_ficha = st.container()  # se llena después de elegir las líneas del tablero
     with st.container(border=True):
         izq, c1, c2 = st.columns([2, 2, 2], vertical_alignment="bottom")
         izq.subheader(f"Tablero por equipo, {temp}")
@@ -389,6 +516,8 @@ def main():
                    "encabezado para ver el nombre completo).")
         tablero_seccion(sel, temp, lc_txt, lt_txt, lc, lt, resaltado)
     indicadores(kpi_caja, sel, hist, temp, lc, lt, lc_txt, lt_txt)
+    with indicadores_ficha:
+        ficha_equipo(sel, hist, resaltado, temp, lc_txt, lt_txt)
 
     eventos = datos.cargar_eventos()
     c_arb, c_min = st.columns(2)
