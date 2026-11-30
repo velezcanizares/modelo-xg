@@ -121,3 +121,10 @@ Las cuentas viven en `app/estadisticas.py`, sin Streamlit, y tienen pruebas en `
 - **Minutos de gol**: `eventos_partido` se carga con `extraer_eventos_fbref.py` y la crea el usuario en Supabase. Si la tabla falta o está vacía, el mapa muestra «Todavía no hay minutos de gol cargados en Supabase (tabla eventos_partido).» y el resto de la página sigue. Antes de 2024 no hay minutos: el aviso dice «Minutos de gol disponibles desde 2024».
 - **Tarjetas, árbitros y córners**: están en la página Equipos (E10). Los minutos de tarjeta usan `eventos_partido`; si no hay tarjetas con minuto en la selección, el aviso lo dice.
 - **Los bocetos no son la referencia de los números**: `design/tendencias-liga/datos-reales.json` incluía los partidos ADJ de 2026; con la exclusión de arriba, 2026 da más de 2,5 en 53,9 % y ambos marcan en 53,9 %.
+
+### Equipos: pestañas (S24)
+
+Debajo de los indicadores y de la ficha hay dos pestañas:
+
+- **Tablero comparativo**: el tablero de calor (con «Todos / 6 primeros» y «Ordenar por»), el ranking de árbitros y los minutos de las tarjetas.
+- **Por mercado**: subpestañas *Córners* (mercado Partido o Por equipo y su línea; % sobre la línea y córners por partido con delta; córners por jornada con el histórico punteado; ranking con escudos: barra a favor, rombo en contra, promedio de la liga punteado y a la derecha favor · contra · %), *Tarjetas* (línea 3,5/4,5/5,5; ranking de tarjetas propias y del rival; árbitros y minutos), *Tiros y eficacia* (dispersión de tiros al arco por partido contra goles por tiro al arco, un escudo por equipo, A favor/En contra, promedios de la liga punteados) y *Faltas* (cometidas y recibidas por partido, y la correlación entre faltas y tarjetas).

@@ -315,3 +315,82 @@ def ficha_valores(df: pd.DataFrame, equipo: str, historico_df: pd.DataFrame | No
               "historico": float(ph[col].mean()) if ph is not None else float("nan")}
              for sec, clave, et, col in defs]
     return pd.DataFrame(filas, columns=["seccion", "clave", "etiqueta", "equipo", "liga", "historico"])
+
+
+# ---------------------------------------------------------------- por mercado (S24)
+MERCADOS = ("corners", "corners_propios", "tarjetas")
+
+
+def por_jornada_liga(df: pd.DataFrame, columna: str) -> pd.DataFrame:
+    """Promedio por partido de ``corners_total`` o ``tarjetas_total`` en cada jornada (sin jornada: fuera)."""
+    if columna not in ("corners_total", "tarjetas_total"):
+        raise ValueError(f"Columna desconocida: {columna!r}; use corners_total o tarjetas_total")
+    u = partidos_unicos(df)
+    u = u[u["jornada"].notna()]
+    g = (u.groupby(u["jornada"].astype("int64"))[columna].agg(partidos="size", valor_pp="mean")
+         .reset_index().sort_values("jornada"))
+    g["valor_pp"] = g["valor_pp"].astype(float)
+    return g[["jornada", "partidos", "valor_pp"]].reset_index(drop=True)
+
+
+def ranking_mercado(df: pd.DataFrame, mercado: str, linea: float) -> pd.DataFrame:
+    """Ranking por equipo: ``favor_pp`` (propio), ``contra_pp`` (del rival) y ``pct_linea``.
+
+    ``corners``: % de partidos con córners totales > línea; ``corners_propios``: % con córners propios >
+    línea; ``tarjetas``: % con tarjetas propias > línea. Orden: ``favor_pp`` desc y equipo asc.
+    """
+    if mercado not in MERCADOS:
+        raise ValueError(f"Mercado desconocido: {mercado!r}; use uno de {MERCADOS}")
+    propio, rival = ("tarjetas", "tarjetas_rival") if mercado == "tarjetas" else ("corners", "corners_rival")
+    filas = []
+    for equipo, g in df.groupby("equipo", sort=True):
+        sobre = (g[propio] + g[rival]) > linea if mercado == "corners" else g[propio] > linea
+        filas.append({"equipo": equipo, "pj": len(g), "favor_pp": _media(g[propio]),
+                      "contra_pp": _media(g[rival]), "pct_linea": _pct(sobre)})
+    out = pd.DataFrame(filas, columns=["equipo", "pj", "favor_pp", "contra_pp", "pct_linea"])
+    return out.sort_values(["favor_pp", "equipo"], ascending=[False, True],
+                           kind="stable").reset_index(drop=True)
+
+
+def _columnas_eficacia(lado: str) -> tuple[str, str]:
+    if lado not in ("a_favor", "en_contra"):
+        raise ValueError(f"lado debe ser 'a_favor' o 'en_contra', no {lado!r}")
+    return ("tiros_al_arco", "goles") if lado == "a_favor" else ("tiros_al_arco_rival", "goles_rival")
+
+
+def eficacia(df: pd.DataFrame, lado: str = "a_favor") -> pd.DataFrame:
+    """Por equipo: tiros al arco por partido y goles por tiro al arco (a favor o en contra)."""
+    arco, goles = _columnas_eficacia(lado)
+    filas = [{"equipo": e, "pj": len(g), "arco_pp": _media(g[arco]),
+              "goles_por_tiro_arco": _cociente(g[goles].sum(), g[arco].sum())}
+             for e, g in df.groupby("equipo", sort=True)]
+    out = pd.DataFrame(filas, columns=["equipo", "pj", "arco_pp", "goles_por_tiro_arco"])
+    return out.sort_values(["arco_pp", "equipo"], ascending=[False, True],
+                           kind="stable").reset_index(drop=True)
+
+
+def eficacia_liga(df: pd.DataFrame, lado: str = "a_favor") -> dict:
+    """Promedio de la liga: tiros al arco por fila de equipo y goles totales ÷ tiros al arco totales."""
+    arco, goles = _columnas_eficacia(lado)
+    return {"arco_pp": _media(df[arco]) if len(df) else None,
+            "goles_por_tiro_arco": _cociente(df[goles].sum(), df[arco].sum()) if len(df) else None}
+
+
+def faltas_equipos(df: pd.DataFrame) -> pd.DataFrame:
+    """Por equipo: faltas cometidas y recibidas y tarjetas propias por partido (cometidas desc)."""
+    filas = [{"equipo": e, "pj": len(g), "cometidas_pp": _media(g["faltas"]),
+              "recibidas_pp": _media(g["faltas_recibidas"]), "tarjetas_pp": _media(g["tarjetas"])}
+             for e, g in df.groupby("equipo", sort=True)]
+    out = pd.DataFrame(filas, columns=["equipo", "pj", "cometidas_pp", "recibidas_pp", "tarjetas_pp"])
+    return out.sort_values(["cometidas_pp", "equipo"], ascending=[False, True],
+                           kind="stable").reset_index(drop=True)
+
+
+def correlacion_faltas_tarjetas(df: pd.DataFrame) -> float | None:
+    """Pearson entre faltas cometidas y tarjetas propias por partido de los equipos (``None`` si hay
+    menos de 3 equipos o una de las series no varía)."""
+    f = faltas_equipos(df).dropna(subset=["cometidas_pp", "tarjetas_pp"])
+    if len(f) < 3 or f["cometidas_pp"].nunique() < 2 or f["tarjetas_pp"].nunique() < 2:
+        return None
+    r = f["cometidas_pp"].corr(f["tarjetas_pp"])
+    return None if r != r else float(r)

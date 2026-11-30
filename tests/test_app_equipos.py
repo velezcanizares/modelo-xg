@@ -175,8 +175,9 @@ def test_carga_sin_excepcion_y_titulo(fake_db):
 def test_cinco_indicadores_de_liga(fake_db):
     at = _app()
     assert not at.exception
-    etiquetas = [m.label.lower() for m in at.metric]
-    assert len(at.metric) == 5, etiquetas
+    # Los 5 indicadores de liga son las primeras métricas; la pestaña «Por mercado» agrega las suyas después.
+    etiquetas = [m.label.lower() for m in at.metric][:5]
+    assert len(at.metric) >= 5, etiquetas
     assert any("córners por partido" in e for e in etiquetas)
     assert sum("línea" in e for e in etiquetas) == 2  # % sobre la línea de córners y de tarjetas
     assert any("tarjetas por partido" in e for e in etiquetas)
@@ -290,10 +291,11 @@ def test_con_equipo_muestra_la_ficha(fake_db):
     _selectbox(at, "Equipo a resaltar").set_value("Equipo 05").run()
     assert not at.exception
     assert "Ficha de Equipo 05" in _subtitulos(at)
-    # 5 indicadores de liga + 4 de la ficha
-    assert len(at.metric) == 9, [m.label for m in at.metric]
+    # 5 indicadores de liga y luego los 4 de la ficha (después vienen los de «Por mercado»)
+    ficha = list(at.metric)[5:9]
+    assert len(ficha) == 4, [m.label for m in at.metric]
     for fragmentos in (("córners",), ("tarjetas",), ("tiros al arco",), ("faltas",)):
-        assert any(all(f in m.label.lower() for f in fragmentos) for m in at.metric), fragmentos
+        assert any(all(f in m.label.lower() for f in fragmentos) for m in ficha), fragmentos
     assert _contiene(at, "de 16")  # posición «N.º de 16»
     for encabezado in ("Córners", "Tarjetas", "Tiros y eficacia", "Faltas"):
         assert _contiene(at, encabezado), encabezado
@@ -316,3 +318,61 @@ def test_ficha_con_condicion_local_cambia_los_corners(fake_db):
     assert not at.exception
     despues = _metric_valor(at, ("córners", "favor"))
     assert antes != despues
+
+
+# ---------- pestañas «Tablero comparativo» y «Por mercado» (S24) ----------
+def _pestanas(at):
+    return [t.label for t in at.tabs]
+
+
+def _control_con_opciones(at, *opciones):
+    for grupo in (at.radio, at.segmented_control, at.selectbox):
+        for w in grupo:
+            ops = [str(o).strip() for o in (getattr(w, "options", None) or [])]
+            if all(o in ops for o in opciones):
+                return w
+    pytest.fail(f"no hay control con opciones {opciones}")
+
+
+def test_hay_pestanas_tablero_y_por_mercado(fake_db):
+    at = _app()
+    assert not at.exception
+    assert "Tablero comparativo" in _pestanas(at)
+    assert "Por mercado" in _pestanas(at)
+
+
+def test_por_mercado_tiene_cuatro_subpestanas(fake_db):
+    at = _app()
+    pestanas = _pestanas(at)
+    for nombre in ("Córners", "Tarjetas", "Tiros y eficacia", "Faltas"):
+        assert nombre in pestanas, (nombre, pestanas)
+
+
+def test_corners_por_defecto_linea_9_5(fake_db):
+    at = _app()
+    etiquetas = [m.label for m in at.metric]
+    assert any("más de 9,5" in e for e in etiquetas), etiquetas
+
+
+def test_control_mercado_por_equipo_cambia_la_linea_a_4_5(fake_db):
+    at = _app()
+    _control_con_opciones(at, "Partido", "Por equipo").set_value("Por equipo").run()
+    assert not at.exception
+    etiquetas = [m.label for m in at.metric]
+    assert any("más de 4,5" in e for e in etiquetas), etiquetas
+    assert not any("más de 9,5" in e for e in etiquetas)
+
+
+def test_tablero_html_sigue_dentro_de_tablero_comparativo(fake_db):
+    at = _app()
+    filas = _filas_html(at)
+    assert len([n for n, c, _ in filas if c != "prom"]) == 16
+    assert filas[-1][1] == "prom"
+
+
+def test_con_equipo_la_ficha_sigue_sobre_las_pestanas(fake_db):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value("Equipo 05").run()
+    assert not at.exception
+    assert "Ficha de Equipo 05" in _subtitulos(at)
+    assert "Por mercado" in _pestanas(at)

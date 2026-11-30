@@ -648,3 +648,134 @@ def test_ficha_valores_con_historico(eqs, filas):
 def test_ficha_valores_equipo_desconocido(eqs, filas):
     with pytest.raises(ValueError):
         eqs.ficha_valores(filas, "Inexistente")
+
+
+# ---------------------------------------------------------------- por mercado (S24)
+# Fixture: M1 Alfa-Beta (jornada 1), M2 Beta-Gama (2), M3 Gama-Alfa (3).
+# Totales por partido: córners 10, 12, 11; tarjetas 3, 2, 1.
+
+
+def test_por_jornada_liga_corners(eqs, filas):
+    out = eqs.por_jornada_liga(filas, "corners_total")
+    assert list(out.columns) == ["jornada", "partidos", "valor_pp"]
+    assert list(out["jornada"]) == [1, 2, 3]
+    assert list(out["partidos"]) == [1, 1, 1]
+    assert list(out["valor_pp"]) == pytest.approx([10.0, 12.0, 11.0])
+
+
+def test_por_jornada_liga_tarjetas(eqs, filas):
+    out = eqs.por_jornada_liga(filas, "tarjetas_total")
+    assert list(out["valor_pp"]) == pytest.approx([3.0, 2.0, 1.0])
+
+
+def test_por_jornada_liga_ignora_jornada_nula(eqs, filas):
+    sin = filas.copy()
+    sin.loc[sin["fecha"].astype(str).str[:10] == "2026-03-01", "jornada"] = pd.NA
+    out = eqs.por_jornada_liga(sin, "corners_total")
+    assert list(out["jornada"]) == [2, 3]
+
+
+def test_por_jornada_liga_columna_desconocida(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.por_jornada_liga(filas, "goles_total")
+
+
+def _rank(out):
+    return out.set_index("equipo")
+
+
+def test_ranking_mercado_corners_partido(eqs, filas):
+    out = eqs.ranking_mercado(filas, "corners", 9.5)
+    assert set(["equipo", "pj", "favor_pp", "contra_pp", "pct_linea"]) <= set(out.columns)
+    assert list(out["equipo"]) == ["Alfa", "Gama", "Beta"]        # favor 7,0 · 5,0 · 4,5
+    r = _rank(out)
+    assert r.loc["Alfa", "favor_pp"] == pytest.approx(7.0)
+    assert r.loc["Alfa", "contra_pp"] == pytest.approx(3.5)
+    assert r["pct_linea"].tolist() == pytest.approx([100.0] * 3)  # 10, 12 y 11 > 9,5
+
+
+def test_ranking_mercado_corners_partido_linea_10_5(eqs, filas):
+    r = _rank(eqs.ranking_mercado(filas, "corners", 10.5))
+    assert r.loc["Alfa", "pct_linea"] == pytest.approx(50.0)     # 10 no, 11 sí
+    assert r.loc["Beta", "pct_linea"] == pytest.approx(50.0)     # 10 no, 12 sí
+    assert r.loc["Gama", "pct_linea"] == pytest.approx(100.0)    # 12 y 11 sí
+
+
+def test_ranking_mercado_corners_propios(eqs, filas):
+    r = _rank(eqs.ranking_mercado(filas, "corners_propios", 4.5))
+    assert r.loc["Alfa", "pct_linea"] == pytest.approx(100.0)    # 6 y 8 > 4,5
+    assert r.loc["Beta", "pct_linea"] == pytest.approx(50.0)     # 4 no, 5 sí
+    assert r.loc["Gama", "pct_linea"] == pytest.approx(50.0)     # 7 sí, 3 no
+    assert r.loc["Beta", "favor_pp"] == pytest.approx(4.5)
+
+
+def test_ranking_mercado_tarjetas(eqs, filas):
+    out = eqs.ranking_mercado(filas, "tarjetas", 1.5)
+    assert list(out["equipo"]) == ["Beta", "Alfa", "Gama"]       # propias 2,0 · 1,0 · 0,0
+    r = _rank(out)
+    assert r.loc["Beta", "favor_pp"] == pytest.approx(2.0)
+    assert r.loc["Beta", "contra_pp"] == pytest.approx(0.5)      # rival: (1 + 0) / 2
+    assert r.loc["Alfa", "contra_pp"] == pytest.approx(1.0)      # rival: (2 + 0) / 2
+    assert r.loc["Gama", "contra_pp"] == pytest.approx(1.5)      # rival: (2 + 1) / 2
+    assert r.loc["Beta", "pct_linea"] == pytest.approx(100.0)    # 2 y 2 > 1,5
+    assert r.loc["Alfa", "pct_linea"] == pytest.approx(0.0)      # 1 y 1 no
+    assert r.loc["Gama", "pct_linea"] == pytest.approx(0.0)
+
+
+def test_ranking_mercado_mercado_desconocido(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.ranking_mercado(filas, "goles", 1.5)
+
+
+def test_eficacia_a_favor(eqs, filas):
+    out = eqs.eficacia(filas, "a_favor")
+    assert set(["equipo", "arco_pp", "goles_por_tiro_arco"]) <= set(out.columns)
+    r = _rank(out)
+    assert r.loc["Alfa", "arco_pp"] == pytest.approx(5.5)
+    assert r.loc["Alfa", "goles_por_tiro_arco"] == pytest.approx(5 / 11)  # goles 5 / tiros al arco 11
+    assert r.loc["Beta", "goles_por_tiro_arco"] == pytest.approx(1 / 7)
+    assert r.loc["Gama", "goles_por_tiro_arco"] == pytest.approx(0.2)     # 1 / 5
+
+
+def test_eficacia_en_contra(eqs, filas):
+    r = _rank(eqs.eficacia(filas, "en_contra"))
+    assert r.loc["Alfa", "arco_pp"] == pytest.approx(3.0)        # tiros al arco del rival: 3 y 3
+    assert r.loc["Alfa", "goles_por_tiro_arco"] == pytest.approx(2 / 6)  # goles recibidos 2 / 6
+    assert r.loc["Beta", "goles_por_tiro_arco"] == pytest.approx(2 / 7)
+    assert r.loc["Gama", "goles_por_tiro_arco"] == pytest.approx(3 / 10)
+
+
+def test_eficacia_lado_invalido(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.eficacia(filas, "neutral")
+
+
+def test_eficacia_liga(eqs, filas):
+    fav = eqs.eficacia_liga(filas, "a_favor")
+    assert fav["arco_pp"] == pytest.approx(23 / 6)               # 3,8333: media de tiros al arco
+    assert fav["goles_por_tiro_arco"] == pytest.approx(7 / 23)   # goles 7 / tiros al arco 23
+    con = eqs.eficacia_liga(filas, "en_contra")
+    assert con["goles_por_tiro_arco"] == pytest.approx(7 / 23)
+    with pytest.raises(ValueError):
+        eqs.eficacia_liga(filas, "neutral")
+
+
+def test_faltas_equipos(eqs, filas):
+    out = eqs.faltas_equipos(filas)
+    assert set(["equipo", "cometidas_pp", "recibidas_pp", "tarjetas_pp"]) <= set(out.columns)
+    assert list(out["equipo"]) == ["Beta", "Alfa", "Gama"]       # cometidas 13,0 · 11,5 · 10,0
+    r = _rank(out)
+    assert r.loc["Alfa", "cometidas_pp"] == pytest.approx(11.5)
+    assert r.loc["Alfa", "recibidas_pp"] == pytest.approx(12.5)  # (14 + 11) / 2
+    assert r.loc["Beta", "recibidas_pp"] == pytest.approx(9.5)   # (10 + 9) / 2
+    assert r.loc["Gama", "tarjetas_pp"] == pytest.approx(0.0)
+
+
+def test_correlacion_faltas_tarjetas(eqs, filas):
+    # x = faltas cometidas (11,5 · 13,0 · 10,0), y = tarjetas propias (1,0 · 2,0 · 0,0): r = 3 / √(4,5·2) = 1
+    assert eqs.correlacion_faltas_tarjetas(filas) == pytest.approx(1.0)
+
+
+def test_correlacion_con_menos_de_tres_equipos_es_nula(eqs, filas):
+    dos = filas[filas["equipo"].isin(["Alfa", "Beta"])]
+    assert eqs.correlacion_faltas_tarjetas(dos) is None

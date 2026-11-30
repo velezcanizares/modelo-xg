@@ -438,7 +438,7 @@ def tabla_en_expander(df, titulo="Ver tabla de datos"):
         st.dataframe(df, hide_index=True, width="stretch")
 
 
-def seccion_arbitros(sel_todos, hist, temp, lt, lt_txt):
+def seccion_arbitros(sel_todos, hist, temp, lt, lt_txt, clave="arbitros"):
     st.subheader("Árbitros")
     arb = eqs.arbitros(sel_todos, lt)
     if len(arb) == 0:
@@ -449,7 +449,7 @@ def seccion_arbitros(sel_todos, hist, temp, lt, lt_txt):
                f"en {rango_hist(hist) if len(hist) else 'el histórico'}"
                + (f" ({est.fmt_num(ref, 2)})" if ref is not None else "")
                + f". En gris, árbitros con menos de {eqs.MUESTRA_MINIMA_ARBITRO} partidos: muestra baja.")
-    st.plotly_chart(gr.arbitros_barras(arb, ref, lt_txt), width="stretch", key="arbitros")
+    st.plotly_chart(gr.arbitros_barras(arb, ref, lt_txt), width="stretch", key=clave)
     t = pd.DataFrame({
         "Árbitro": arb["arbitro"],
         "Tarjetas /pp": [est.fmt_num(v, 2) for v in arb["tarjetas_pp"]],
@@ -460,7 +460,7 @@ def seccion_arbitros(sel_todos, hist, temp, lt, lt_txt):
     tabla_en_expander(t)
 
 
-def seccion_minutos(sel_todos, hist, eventos, temp):
+def seccion_minutos(sel_todos, hist, eventos, temp, clave="minutos"):
     st.subheader("¿En qué minuto salen las tarjetas?")
     pct = eqs.minutos_tarjetas(eqs.eventos_de(eventos, sel_todos))
     if pct.isna().all():
@@ -471,7 +471,7 @@ def seccion_minutos(sel_todos, hist, eventos, temp):
         ph = None
     st.caption(f"% de las tarjetas de {temp} por tramo del partido. El trazo punteado indica el histórico"
                + (f" {rango_hist(hist)}." if ph is not None else ": no hay histórico para comparar."))
-    st.plotly_chart(gr.minutos_tarjetas_barras(pct, ph, str(temp)), width="stretch", key="minutos")
+    st.plotly_chart(gr.minutos_tarjetas_barras(pct, ph, str(temp)), width="stretch", key=clave)
     top = pct.idxmax()
     st.caption(f"El tramo {top}' concentra el {est.fmt_num(pct.max())} % de las tarjetas de {temp}.")
     t = pd.DataFrame({"Tramo": [f"{x}'" for x in pct.index],
@@ -479,6 +479,154 @@ def seccion_minutos(sel_todos, hist, eventos, temp):
     if ph is not None:
         t["Histórico %"] = [est.fmt_num(v) for v in ph]
     tabla_en_expander(t)
+
+
+# ---------- por mercado (S24) ----------
+LINEAS_CORNERS_PROPIOS = {"3,5": 3.5, "4,5": 4.5, "5,5": 5.5}
+LINEAS_TARJETAS_EQUIPO = {"1,5": 1.5, "2,5": 2.5}
+MERCADOS_CORNERS = {"Partido": "corners", "Por equipo": "corners_propios"}
+
+
+def _metrica_pp(etiqueta, valor, ref, d, suf, hist):
+    """st.metric con delta frente al histórico (ASCII) y caption; sin histórico no hay delta."""
+    delta = None if valor is None or ref is None else f"{signo(valor - ref, d)}{' pp' if suf == '%' else ''}"
+    st.metric(etiqueta, "—" if valor is None else f"{est.fmt_num(valor, d)}{suf}", delta=delta,
+              delta_color="off")
+    st.caption(f"frente al histórico {rango_hist(hist)} ({est.fmt_num(ref, d)}{suf})"
+               if ref is not None else "sin histórico para comparar")
+
+
+def _pct_filas(df, columna, linea):
+    return None if len(df) == 0 else float((df[columna] > linea).mean() * 100)
+
+
+def _tabla_ranking(rank, nombres):
+    t = rank.rename(columns=nombres)[list(nombres.values())].copy()
+    for c in t.columns[2:]:
+        t[c] = [est.fmt_num(v, 1 if "%" in c else 2) for v in t[c]]
+    return t
+
+
+def mercado_corners(sel, hist, temp, resaltado):
+    c1, c2 = st.columns(2)
+    with c1:
+        mercado_txt = segmentado("Mercado", MERCADOS_CORNERS, "Partido", "pm_corners_mercado")
+    mercado = MERCADOS_CORNERS[mercado_txt]
+    lineas = LINEAS_CORNERS if mercado == "corners" else LINEAS_CORNERS_PROPIOS
+    with c2:
+        l_txt = segmentado("Línea", lineas, "9,5" if mercado == "corners" else "4,5",
+                           f"pm_corners_linea_{mercado}")
+    linea = lineas[l_txt]
+    k = eqs.kpis_liga(sel, 9.5, 4.5)
+    h = eqs.kpis_liga(hist, 9.5, 4.5) if len(hist) else None
+    if mercado == "corners":
+        valor, ref = eqs.kpis_liga(sel, linea, 4.5)["pct_corners"], \
+            (eqs.kpis_liga(hist, linea, 4.5)["pct_corners"] if len(hist) else None)
+        etiqueta = f"% de partidos con más de {l_txt} córners"
+    else:
+        valor, ref = _pct_filas(sel, "corners", linea), (_pct_filas(hist, "corners", linea) if len(hist) else None)
+        etiqueta = f"% de partidos con más de {l_txt} córners propios"
+    m1, m2 = st.columns(2)
+    with m1:
+        _metrica_pp(etiqueta, valor, ref, 1, "%", hist)
+    with m2:
+        _metrica_pp("Córners por partido", k["corners_pp"], h["corners_pp"] if h else None, 2, "", hist)
+    st.markdown("##### Córners por jornada")
+    jor = eqs.por_jornada_liga(sel, "corners_total")
+    if len(jor) == 0:
+        st.info(AVISO_JORNADAS)
+    else:
+        st.caption(f"Córners totales por partido de cada jornada de {temp}; la línea punteada es el histórico.")
+        st.plotly_chart(gr.mercado_jornada_barras(jor, h["corners_pp"] if h else None, "Córners por partido",
+                                                  1), width="stretch", key="pm_corners_jornada")
+        tabla_en_expander(pd.DataFrame({"Jornada": jor["jornada"], "Partidos": jor["partidos"],
+                                        "Córners por partido": [est.fmt_num(v, 2) for v in jor["valor_pp"]]}))
+    st.markdown(f"##### Ranking por equipo · {'córners del partido' if mercado == 'corners' else 'córners propios'}")
+    rank = eqs.ranking_mercado(sel, mercado, linea)
+    st.caption("Barra: córners a favor por partido · rombo: córners en contra · línea punteada: promedio de "
+               f"la liga · a la derecha: favor · contra · % de partidos sobre {l_txt}.")
+    st.plotly_chart(gr.ranking_mercado_barras(rank, resaltado, "Córners a favor", "Córners en contra",
+                                              f"% sobre {l_txt}", uris(rank["equipo"])),
+                    width="stretch", key="pm_corners_ranking")
+    tabla_en_expander(_tabla_ranking(rank, {"equipo": "Equipo", "pj": "PJ", "favor_pp": "A favor /pp",
+                                            "contra_pp": "En contra /pp", "pct_linea": f"% sobre {l_txt}"}))
+
+
+def mercado_tarjetas(sel, sel_todos, hist, hist_todos, eventos, temp, resaltado):
+    c1, c2 = st.columns(2)
+    with c1:
+        lt_txt = segmentado("Línea del partido", LINEAS_TARJETAS, "4,5", "pm_tarjetas_linea")
+    with c2:
+        le_txt = segmentado("Línea por equipo", LINEAS_TARJETAS_EQUIPO, "1,5", "pm_tarjetas_linea_equipo")
+    lt, le = LINEAS_TARJETAS[lt_txt], LINEAS_TARJETAS_EQUIPO[le_txt]
+    k = eqs.kpis_liga(sel, 9.5, lt)
+    h = eqs.kpis_liga(hist, 9.5, lt) if len(hist) else None
+    m1, m2 = st.columns(2)
+    with m1:
+        _metrica_pp(f"% de partidos con más de {lt_txt} tarjetas", k["pct_tarjetas"],
+                    h["pct_tarjetas"] if h else None, 1, "%", hist)
+    with m2:
+        _metrica_pp("Tarjetas por partido", k["tarjetas_pp"], h["tarjetas_pp"] if h else None, 2, "", hist)
+    st.markdown("##### Ranking por equipo · tarjetas")
+    rank = eqs.ranking_mercado(sel, "tarjetas", le)
+    st.caption("Barra: tarjetas propias por partido · rombo: tarjetas del rival · línea punteada: promedio de "
+               f"la liga · a la derecha: propias · rival · % de partidos con más de {le_txt} propias.")
+    st.plotly_chart(gr.ranking_mercado_barras(rank, resaltado, "Tarjetas propias", "Tarjetas del rival",
+                                              f"% propio >{le_txt}", uris(rank["equipo"])),
+                    width="stretch", key="pm_tarjetas_ranking")
+    tabla_en_expander(_tabla_ranking(rank, {"equipo": "Equipo", "pj": "PJ", "favor_pp": "Propias /pp",
+                                            "contra_pp": "Rival /pp", "pct_linea": f"% propio >{le_txt}"}))
+    a, b = st.columns(2)
+    with a:
+        seccion_arbitros(sel_todos, hist_todos, temp, lt, lt_txt, clave="pm_arbitros")
+    with b:
+        seccion_minutos(sel_todos, hist_todos, eventos, temp, clave="pm_minutos")
+
+
+def mercado_tiros(sel, resaltado):
+    lado_txt = segmentado("Lado", {"A favor": "a_favor", "En contra": "en_contra"}, "A favor", "pm_tiros_lado")
+    lado = "a_favor" if lado_txt == "A favor" else "en_contra"
+    ef, liga = eqs.eficacia(sel, lado), eqs.eficacia_liga(sel, lado)
+    st.markdown("##### Tiros al arco y eficacia")
+    st.caption(f"Cada punto es un equipo: tiros al arco {lado_txt.lower()} por partido (eje x) y goles por "
+               "tiro al arco (eje y). Las líneas punteadas son el promedio de la liga.")
+    st.plotly_chart(gr.eficacia_dispersion(ef, liga, resaltado, lado_txt.lower(), uris(ef["equipo"])),
+                    width="stretch", key="pm_tiros_dispersion")
+    tabla_en_expander(pd.DataFrame({"Equipo": ef["equipo"], "PJ": ef["pj"],
+                                    "Al arco /pp": [est.fmt_num(v, 2) for v in ef["arco_pp"]],
+                                    "Goles por tiro al arco": [est.fmt_num(v, 3) for v in ef["goles_por_tiro_arco"]]}))
+
+
+def mercado_faltas(sel, resaltado):
+    f = eqs.faltas_equipos(sel)
+    st.markdown("##### Faltas cometidas y recibidas")
+    st.caption("Círculo: faltas cometidas por partido · cuadrado: faltas recibidas · ordenado por cometidas · "
+               "línea punteada: promedio de la liga.")
+    st.plotly_chart(gr.faltas_mancuerna(f, resaltado, uris(f["equipo"])), width="stretch", key="pm_faltas")
+    r = eqs.correlacion_faltas_tarjetas(sel)
+    if r is None:
+        st.caption("No hay equipos suficientes para medir la relación entre faltas y tarjetas.")
+    else:
+        fuerza = "fuerte" if abs(r) >= 0.7 else ("moderada" if abs(r) >= 0.4 else "débil")
+        signo_ = "positiva" if r >= 0 else "negativa"
+        st.caption(f"Relación {signo_} {fuerza} entre faltas cometidas y tarjetas propias por partido de "
+                   f"los equipos (correlación de Pearson r = {est.fmt_num(r, 2)}).")
+    tabla_en_expander(pd.DataFrame({"Equipo": f["equipo"], "PJ": f["pj"],
+                                    "Cometidas /pp": [est.fmt_num(v, 2) for v in f["cometidas_pp"]],
+                                    "Recibidas /pp": [est.fmt_num(v, 2) for v in f["recibidas_pp"]],
+                                    "Tarjetas propias /pp": [est.fmt_num(v, 2) for v in f["tarjetas_pp"]]}))
+
+
+def por_mercado(sel, sel_todos, hist, hist_todos, eventos, temp, resaltado):
+    t1, t2, t3, t4 = st.tabs(["Córners", "Tarjetas", "Tiros y eficacia", "Faltas"])
+    with t1:
+        mercado_corners(sel, hist, temp, resaltado)
+    with t2:
+        mercado_tarjetas(sel, sel_todos, hist, hist_todos, eventos, temp, resaltado)
+    with t3:
+        mercado_tiros(sel, resaltado)
+    with t4:
+        mercado_faltas(sel, resaltado)
 
 
 # ---------- página ----------
@@ -504,37 +652,40 @@ def main():
 
     kpi_caja = st.container()  # se llena abajo, cuando se conocen las líneas elegidas
     indicadores_ficha = st.container()  # se llena después de elegir las líneas del tablero
-    with st.container(border=True):
-        izq, c0, c1, c2 = st.columns([2, 1.4, 2, 2], vertical_alignment="bottom")
-        izq.subheader(f"Tablero por equipo, {temp}")
-        with c0:
-            alcance = segmentado("Equipos", ALCANCE_TABLERO, ALCANCE_TABLERO[0], "eq_alcance")
-        with c1:
-            lc_txt = segmentado("Línea de córners del partido", LINEAS_CORNERS, "9,5", "eq_linea_corners")
-        with c2:
-            lt_txt = segmentado("Línea de tarjetas del partido", LINEAS_TARJETAS, "4,5", "eq_linea_tarjetas")
-        lc, lt = LINEAS_CORNERS[lc_txt], LINEAS_TARJETAS[lt_txt]
-        st.caption("Cada celda se pinta según su percentil dentro de la columna; el número siempre está "
-                   "visible. ▲ = 3 valores más altos · ▼ = 3 más bajos. C. = córners · T. = tarjetas · "
-                   "Arco = tiros al arco · F. = faltas · /pp = por partido (pasa el cursor por el "
-                   "encabezado para ver el nombre completo).")
-        sel_tablero = sel
-        if alcance != ALCANCE_TABLERO[0]:
-            primeros = pos.primeros(pos.tabla(datos.cargar_partidos(), datos.cargar_calendario(), temp, hasta))
-            sel_tablero = sel[sel["equipo"].isin(primeros)]
-            st.caption(f"Solo los {pos.TOP_POR_DEFECTO} primeros de la tabla al cierre de la selección: "
-                       f"{', '.join(primeros)}. Los indicadores de arriba siguen siendo de toda la liga.")
-        tablero_seccion(sel_tablero, temp, lc_txt, lt_txt, lc, lt, resaltado)
+    eventos = datos.cargar_eventos()
+    tab_tablero, tab_mercado = st.tabs(["Tablero comparativo", "Por mercado"])
+    with tab_tablero:
+        with st.container(border=True):
+            izq, c0, c1, c2 = st.columns([2, 1.4, 2, 2], vertical_alignment="bottom")
+            izq.subheader(f"Tablero por equipo, {temp}")
+            with c0:
+                alcance = segmentado("Equipos", ALCANCE_TABLERO, ALCANCE_TABLERO[0], "eq_alcance")
+            with c1:
+                lc_txt = segmentado("Línea de córners del partido", LINEAS_CORNERS, "9,5", "eq_linea_corners")
+            with c2:
+                lt_txt = segmentado("Línea de tarjetas del partido", LINEAS_TARJETAS, "4,5", "eq_linea_tarjetas")
+            lc, lt = LINEAS_CORNERS[lc_txt], LINEAS_TARJETAS[lt_txt]
+            st.caption("Cada celda se pinta según su percentil dentro de la columna; el número siempre está "
+                       "visible. ▲ = 3 valores más altos · ▼ = 3 más bajos. C. = córners · T. = tarjetas · "
+                       "Arco = tiros al arco · F. = faltas · /pp = por partido (pasa el cursor por el "
+                       "encabezado para ver el nombre completo).")
+            sel_tablero = sel
+            if alcance != ALCANCE_TABLERO[0]:
+                primeros = pos.primeros(pos.tabla(datos.cargar_partidos(), datos.cargar_calendario(), temp, hasta))
+                sel_tablero = sel[sel["equipo"].isin(primeros)]
+                st.caption(f"Solo los {pos.TOP_POR_DEFECTO} primeros de la tabla al cierre de la selección: "
+                           f"{', '.join(primeros)}. Los indicadores de arriba siguen siendo de toda la liga.")
+            tablero_seccion(sel_tablero, temp, lc_txt, lt_txt, lc, lt, resaltado)
+        c_arb, c_min = st.columns(2)
+        with c_arb:
+            seccion_arbitros(sel_todos, hist_todos, temp, lt, lt_txt)
+        with c_min:
+            seccion_minutos(sel_todos, hist_todos, eventos, temp)
+    with tab_mercado:
+        por_mercado(sel, sel_todos, hist, hist_todos, eventos, temp, resaltado)
     indicadores(kpi_caja, sel, hist, temp, lc, lt, lc_txt, lt_txt)
     with indicadores_ficha:
         ficha_equipo(sel, hist, resaltado, temp, lc_txt, lt_txt)
-
-    eventos = datos.cargar_eventos()
-    c_arb, c_min = st.columns(2)
-    with c_arb:
-        seccion_arbitros(sel_todos, hist_todos, temp, lt, lt_txt)
-    with c_min:
-        seccion_minutos(sel_todos, hist_todos, eventos, temp)
     st.divider()
     st.caption(FUENTE)
     st.caption(DEFINICIONES)

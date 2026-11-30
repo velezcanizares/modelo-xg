@@ -413,3 +413,163 @@ def ranking_jugadores_barras(df, columna: str, etiqueta: str) -> go.Figure:
     fig.update_xaxes(range=[0, (max(vals) if vals else 1) * 1.15], title=etiqueta, dtick=1 if vals and max(vals) <= 12 else None)
     fig.update_yaxes(tickvals=pos, ticktext=etiquetas, range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
     return fig
+
+
+# ---------------------------------------------------------------- S24: Equipos · por mercado
+def mercado_jornada_barras(jor, historico: float | None, etiqueta: str, decimales: int = 1) -> go.Figure:
+    """Barras del promedio por partido de cada jornada y el histórico como línea punteada."""
+    x = [int(j) for j in jor["jornada"]]
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=x, y=jor["valor_pp"], name=etiqueta, marker=dict(color=ACENTO), customdata=jor["partidos"],
+        hovertemplate=f"<b>Jornada %{{x}}</b><br>%{{y:.{decimales}f}} {etiqueta.lower()}<br>"
+                      "%{customdata} partidos<extra></extra>"))
+    if historico is not None and x:
+        fig.add_trace(go.Scatter(
+            x=[min(x) - 0.5, max(x) + 0.5], y=[historico] * 2, mode="lines",
+            name=f"Histórico ({_num(historico, decimales)})", line=dict(color=TINTA, width=2, dash="dash"),
+            hovertemplate=f"Histórico: {_num(historico, decimales)}<extra></extra>"))
+    _base(fig, 320)
+    fig.update_layout(bargap=0.25)
+    fig.update_xaxes(title="Jornada", tickmode="linear", tick0=min(x) if x else 1,
+                     dtick=1 if len(x) <= 15 else 2, tickformat="d",
+                     range=[min(x) - 0.5, max(x) + 0.5] if x else None)
+    fig.update_yaxes(title=etiqueta, rangemode="tozero")
+    return fig
+
+
+def ranking_mercado_barras(rank, resaltado: str | None, nombre_favor: str, nombre_contra: str,
+                           nombre_pct: str, escudos: dict | None = None, decimales: int = 2) -> go.Figure:
+    """Barras horizontales por equipo (propio por partido), marcador del rival, promedio de la liga
+    punteado y, a la derecha, favor · contra · % sobre la línea. El equipo resaltado usa ★ y el acento."""
+    n = len(rank)
+    pos = list(range(n))
+    equipos = list(rank["equipo"])
+    es_sel = [e == resaltado for e in equipos]
+    liga = float(rank["favor_pp"].mean()) if n else None
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=rank["favor_pp"], y=pos, orientation="h", name=nombre_favor,
+        marker=dict(color=[ACENTO if s else GRIS for s in es_sel]),
+        customdata=[[e, _num(c, decimales), _num(p)] for e, c, p in
+                    zip(equipos, rank["contra_pp"], rank["pct_linea"])],
+        hovertemplate=f"<b>%{{customdata[0]}}</b><br>{nombre_favor}: %{{x:.{decimales}f}}<br>"
+                      f"{nombre_contra}: %{{customdata[1]}}<br>{nombre_pct}: %{{customdata[2]}} %"
+                      "<extra></extra>"))
+    fig.add_trace(go.Scatter(
+        x=rank["contra_pp"], y=pos, mode="markers", name=nombre_contra,
+        marker=dict(symbol="diamond", size=10, color="#ffffff", line=dict(color=TINTA, width=2)),
+        hovertemplate=f"<b>%{{text}}</b><br>{nombre_contra}: %{{x:.{decimales}f}}<extra></extra>",
+        text=equipos))
+    if liga is not None:
+        fig.add_trace(go.Scatter(
+            x=[liga, liga], y=[-0.5, n - 0.5], mode="lines",
+            name=f"Promedio de la liga ({_num(liga, decimales)})",
+            line=dict(color=TINTA, width=1.5, dash="dash"),
+            hovertemplate=f"Promedio de la liga: {_num(liga, decimales)}<extra></extra>"))
+    _base(fig, max(360, 30 * n + 110))
+    fig.update_layout(margin=dict(l=10, r=150, t=40, b=10), bargap=0.35)
+    fig.add_annotation(x=1.0, xref="paper", xanchor="left", xshift=8, y=1.0, yref="paper", yanchor="bottom",
+                       text=f"<b>{nombre_favor.split(' ')[0]} · contra · %</b>", showarrow=False,
+                       font=dict(color=SEC, size=11))
+    for p, f_, c_, v_, s_ in zip(pos, rank["favor_pp"], rank["contra_pp"], rank["pct_linea"], es_sel):
+        txt = f"{_num(f_, decimales)} · {_num(c_, decimales)} · {_num(v_)} %"
+        fig.add_annotation(x=1.0, xref="paper", xanchor="left", xshift=8, y=p, yref="y",
+                           text=f"<b>{txt}</b>" if s_ else txt, showarrow=False,
+                           font=dict(color=TINTA, size=12))
+    top = max([v for v in list(rank["favor_pp"]) + list(rank["contra_pp"]) if v == v] or [1])
+    fig.update_xaxes(range=[0, top * 1.15 + 0.1])
+    fig.update_yaxes(tickvals=pos, ticktext=[f"<b>★ {e}</b>" if s else e for e, s in zip(equipos, es_sel)],
+                     range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
+    _con_escudos(fig, equipos, escudos, sizex=0.06, standoff=40)
+    return fig
+
+
+def eficacia_dispersion(ef, liga: dict, resaltado: str | None, lado_txt: str,
+                        escudos: dict | None = None) -> go.Figure:
+    """Un punto por equipo: tiros al arco por partido (x) y goles por tiro al arco (y), con el escudo
+    como punto (``layout.images`` en coordenadas de datos) y las líneas del promedio de la liga."""
+    d = ef.dropna(subset=["arco_pp", "goles_por_tiro_arco"])
+    xs, ys, equipos = list(d["arco_pp"]), list(d["goles_por_tiro_arco"]), list(d["equipo"])
+    valores_x = xs + ([liga["arco_pp"]] if liga.get("arco_pp") is not None else [])
+    valores_y = ys + ([liga["goles_por_tiro_arco"]] if liga.get("goles_por_tiro_arco") is not None else [])
+    x0, x1 = (min(valores_x), max(valores_x)) if valores_x else (0, 1)
+    y0, y1 = (min(valores_y), max(valores_y)) if valores_y else (0, 1)
+    px, py = (x1 - x0) * 0.1 + 0.2, (y1 - y0) * 0.12 + 0.01
+    rx, ry = [x0 - px, x1 + px], [max(0, y0 - py), y1 + py]
+    con_escudo = [bool(escudos and escudos.get(e)) for e in equipos]
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=xs, y=ys, mode="markers+text", name="Equipos", showlegend=False,
+        marker=dict(size=[28 if c else 12 for c in con_escudo],
+                    color=["rgba(0,0,0,0)" if c else ACENTO for c in con_escudo],
+                    line=dict(color=[ACENTO if e == resaltado else "rgba(0,0,0,0)" for e in equipos],
+                              width=3)),
+        text=["" if c else e for e, c in zip(equipos, con_escudo)], textposition="top center",
+        customdata=equipos,
+        hovertemplate=f"<b>%{{customdata}}</b><br>Tiros al arco {lado_txt}: %{{x:.2f}} por partido<br>"
+                      "Goles por tiro al arco: %{y:.3f}<extra></extra>"))
+    sx, sy = (rx[1] - rx[0]) * 0.055, (ry[1] - ry[0]) * 0.09
+    for x, y, e, c in zip(xs, ys, equipos, con_escudo):
+        if c:
+            fig.add_layout_image(dict(source=escudos[e], xref="x", yref="y", x=x, y=y, sizex=sx, sizey=sy,
+                                      xanchor="center", yanchor="middle", sizing="contain", layer="above"))
+    if resaltado in equipos:
+        i = equipos.index(resaltado)
+        fig.add_annotation(x=xs[i], y=ys[i], text=f"<b>★ {resaltado}</b>", showarrow=False, yshift=26,
+                           font=dict(color=ACENTO, size=12))
+    if liga.get("arco_pp") is not None:
+        fig.add_vline(x=liga["arco_pp"], line=dict(color=TINTA, width=1.5, dash="dash"),
+                      annotation_text=f"Liga {_num(liga['arco_pp'], 2)}", annotation_position="top",
+                      annotation_font=dict(color=SEC, size=11))
+    if liga.get("goles_por_tiro_arco") is not None:
+        fig.add_hline(y=liga["goles_por_tiro_arco"], line=dict(color=TINTA, width=1.5, dash="dash"),
+                      annotation_text=f"Liga {_num(liga['goles_por_tiro_arco'], 3)}",
+                      annotation_position="top right", annotation_font=dict(color=SEC, size=11))
+    _base(fig, 480)
+    fig.update_layout(margin=dict(l=10, r=10, t=30, b=10))
+    fig.update_xaxes(range=rx, title=f"Tiros al arco {lado_txt} por partido")
+    fig.update_yaxes(range=ry, title="Goles por tiro al arco", tickformat=".2f")
+    return fig
+
+
+def faltas_mancuerna(f, resaltado: str | None, escudos: dict | None = None) -> go.Figure:
+    """Mancuerna por equipo: faltas cometidas (círculo) y recibidas (cuadrado) por partido, ordenado por
+    cometidas, con el promedio de la liga punteado."""
+    n = len(f)
+    pos = list(range(n))
+    equipos = list(f["equipo"])
+    es_sel = [e == resaltado for e in equipos]
+    fig = go.Figure()
+    x, y = [], []
+    for p, a, b in zip(pos, f["cometidas_pp"], f["recibidas_pp"]):
+        x += [a, b, None]
+        y += [p, p, None]
+    fig.add_trace(go.Scatter(x=x, y=y, mode="lines", showlegend=False, hoverinfo="skip",
+                             line=dict(color=GRIS_SUAVE, width=3)))
+    fig.add_trace(go.Scatter(
+        x=f["cometidas_pp"], y=pos, mode="markers", name="Cometidas",
+        marker=dict(symbol="circle", size=[14 if s else 11 for s in es_sel], color=ACENTO,
+                    line=dict(color=TINTA, width=1.5)),
+        customdata=equipos, hovertemplate="<b>%{customdata}</b><br>Cometidas: %{x:.2f} por partido"
+                                          "<extra></extra>"))
+    fig.add_trace(go.Scatter(
+        x=f["recibidas_pp"], y=pos, mode="markers", name="Recibidas",
+        marker=dict(symbol="square", size=[13 if s else 10 for s in es_sel], color="#ffffff",
+                    line=dict(color=TINTA, width=2)),
+        customdata=equipos, hovertemplate="<b>%{customdata}</b><br>Recibidas: %{x:.2f} por partido"
+                                          "<extra></extra>"))
+    liga = float(f["cometidas_pp"].mean()) if n else None
+    if liga is not None:
+        fig.add_trace(go.Scatter(
+            x=[liga, liga], y=[-0.5, n - 0.5], mode="lines", name=f"Promedio de la liga ({_num(liga, 2)})",
+            line=dict(color=TINTA, width=1.5, dash="dash"),
+            hovertemplate=f"Promedio de la liga: {_num(liga, 2)}<extra></extra>"))
+    _base(fig, max(360, 30 * n + 110))
+    fig.update_layout(margin=dict(l=10, r=20, t=40, b=10))
+    valores = [v for v in list(f["cometidas_pp"]) + list(f["recibidas_pp"]) if v == v] or [1]
+    fig.update_xaxes(range=[min(valores) * 0.9, max(valores) * 1.05], title="Faltas por partido")
+    fig.update_yaxes(tickvals=pos, ticktext=[f"<b>★ {e}</b>" if s else e for e, s in zip(equipos, es_sel)],
+                     range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
+    _con_escudos(fig, equipos, escudos, sizex=0.06, standoff=40)
+    return fig
