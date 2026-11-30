@@ -59,7 +59,7 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | M1 | S3-S5, S12 | variables + diccionario + pruebas anti-fuga: explorador RED → implementador → explorador GREEN + docs | hecho (422 passed) | ver git log |
-| M2 | S6, S13 | modelos: explorador RED → implementador → GREEN | en curso | — |
+| M2 | S6, S13 | modelos: explorador RED → implementador → GREEN | hecho | ver git log |
 | M3 | S7 | validación walk-forward + informe + verificación independiente (Risk: item 6) | pendiente | — |
 | M4 | S8 | cuotas | en pausa (usuario) | — |
 | M5 | S9 | tablas en Supabase (MCP) | pendiente | — |
@@ -76,3 +76,4 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
   (2) **Incidente:** entre las 03:39 y las 04:42 del 30-11, otro agente cargó 8 ligas en las mismas tablas, con una columna `liga` nueva y una tabla `ligas`; Chile queda intacto. `filas_equipo_partido` filtra `liga="CHI"` por defecto, con su prueba. El usuario decidió que la app la arregla el otro agente; esta sesión no la toca.
   Control con datos reales: 3.538 filas, 1,2 s. Al sumar +7 goles a un partido de 2025 hay 0 cambios en las filas con fecha ≤ d y 728 filas posteriores que cambian. Las variables de tarjetas y córners quedan vacías en 2020–2023 (no hay datos).
 - **L5** M2 arranca en la rama `feat/ml-modelos` con el contrato S13. Por la carga multi-liga (PR #2 del otro agente, integrado), el modelo sigue usando solo `liga = CHI`.
+- **L6** M2 hecho: `modelo/modelos.py` (ModeloLiga, ModeloPoisson, ModeloGBM, dispersión y probabilidades); la suite da 624 passed. Control rápido del orquestador (no reemplaza a M3): entrenar con <2026 y probar en 2026. Log-verosimilitud media liga / Poisson / GBM: goles −1,541 / −1,516 / −1,524; tarjetas −1,795 / −1,778 / −1,818; córners −2,406 / −2,386 / −2,490. El Poisson mejora en los tres; el GBM sobreajusta en tarjetas y córners. En el árbol de trabajo hay archivos duplicados con " 2" en el nombre (escudos, tests y migración 002), creados fuera de esta sesión, probablemente por una copia de Finder o iCloud; no se tocan.
