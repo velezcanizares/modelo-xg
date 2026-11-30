@@ -1,4 +1,4 @@
-# App de estadísticas: Tendencias y Equipos
+# App de estadísticas: Tendencias, Equipos, Jugadores y Posiciones
 
 App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estadísticas de la Primera División de Chile. Tiene cuatro páginas, elegidas con `st.navigation` en `app/app.py`:
 
@@ -6,6 +6,13 @@ App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estad�
 - **Equipos** (`app/pagina_equipos.py`): tablero comparativo de córners, tarjetas, tiros y faltas por equipo, hecho sobre el boceto 03 «Tablero comparativo» (`design/equipos/03-tablero-comparativo.html`).
 - **Jugadores** (`app/pagina_jugadores.py`): goleadores, asistidores y tarjetas por jugador con su minuto.
 - **Posiciones** (`app/pagina_posiciones.py`): tabla de posiciones por temporada y hasta una jornada.
+
+## Ligas (E12)
+
+- **Selector «Liga»** en la barra lateral: Chile, Argentina, Brasil, Inglaterra, España, Italia, Alemania y Francia (tabla `ligas` de la base). Todas las páginas leen solo la liga elegida (`datos.liga_actual()`, columna `liga` en Supabase) y al cambiarla se reinician los filtros.
+- **Temporadas:** en Europa se muestran como «2025-26» (la temporada se guarda con el año en que empieza). En Argentina cada torneo es una temporada: «2025 Apertura», «2025 Apertura (playoffs)», «2025 Clausura», «2025 Clausura (playoffs)»; un año sin torneos (2024) aparece como «2024».
+- **Fuente:** Chile, FBref; las demás ligas, la API pública de ESPN (`bajar_espn.py`). La jornada de las ligas ESPN es aproximada: el número de partido de cada equipo en la fase regular (un partido postergado cae en una jornada posterior). Los minutos por jugador salen de titularidad, cambios y rojas (hasta el 90).
+- La tabla de posiciones usa solo la fase regular.
 
 ## Tendencias de la liga: qué muestra
 

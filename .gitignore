@@ -16,3 +16,6 @@ respaldos/
 # Respuestas cacheadas de bajar_imagenes.py
 cache_imagenes/
 jugadores/
+
+# Respuestas cacheadas de bajar_espn.py
+cache_espn/
