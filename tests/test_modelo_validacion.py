@@ -490,7 +490,9 @@ def test_informe_tiene_las_secciones_del_protocolo():
 
 def test_informe_una_fila_por_mercado_con_veredicto():
     md = informe(_pred_informe(), n_boot=200, semilla=0)
-    veredictos = ("mejora significativa", "sin diferencia significativa", "peor")
+    # S15: si gana la referencia el veredicto es "sin mejora (gana la referencia)".
+    veredictos = ("mejora significativa", "sin diferencia significativa", "peor",
+                  "sin mejora (gana la referencia)")
     filas_con_veredicto = [l for l in md.splitlines() if l.startswith("|")
                            and any(v in l for v in veredictos)]
     # goles 8 + tarjetas 7 + córners 7 mercados

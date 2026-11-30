@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" font-family="sans-serif" font-size="11">
+<rect width="360" height="360" fill="white"/>
+<text x="180.0" y="16" text-anchor="middle" font-size="12">corners_visita_mas_4.5</text>
+<rect x="40" y="40" width="280" height="280" fill="none" stroke="#333"/>
+<line x1="40" y1="320" x2="320" y2="40" stroke="#bbb" stroke-dasharray="4 3"/>
+<text x="40" y="334" text-anchor="middle">0</text>
+<text x="34" y="324" text-anchor="end">0</text>
+<text x="180.0" y="334" text-anchor="middle">0.5</text>
+<text x="34" y="184.0" text-anchor="end">0.5</text>
+<text x="320" y="334" text-anchor="middle">1</text>
+<text x="34" y="44" text-anchor="end">1</text>
+<text x="180.0" y="354" text-anchor="middle">probabilidad predicha</text>
+<text x="12" y="180.0" text-anchor="middle" transform="rotate(-90 12 180.0)">frecuencia observada</text>
+<polyline points="109.7,242.6 124.5,236.6 131.8,224.7 137.8,206.8 144.0,194.9 149.9,200.9 155.9,200.9 163.8,171.1 173.3,183.0 192.0,149.6" fill="none" stroke="#1f77b4" stroke-width="1.5"/>
+<circle cx="109.7" cy="242.6" r="3" fill="#1f77b4"/>
+<circle cx="124.5" cy="236.6" r="3" fill="#1f77b4"/>
+<circle cx="131.8" cy="224.7" r="3" fill="#1f77b4"/>
+<circle cx="137.8" cy="206.8" r="3" fill="#1f77b4"/>
+<circle cx="144.0" cy="194.9" r="3" fill="#1f77b4"/>
+<circle cx="149.9" cy="200.9" r="3" fill="#1f77b4"/>
+<circle cx="155.9" cy="200.9" r="3" fill="#1f77b4"/>
+<circle cx="163.8" cy="171.1" r="3" fill="#1f77b4"/>
+<circle cx="173.3" cy="183.0" r="3" fill="#1f77b4"/>
+<circle cx="192.0" cy="149.6" r="3" fill="#1f77b4"/>
+<rect x="48" y="48" width="10" height="10" fill="#1f77b4"/>
+<text x="64" y="57">poisson (elegido)</text>
+<polyline points="176.8,200.9 177.3,183.0 177.6,200.9 177.8,165.1 177.9,200.9 178.0,224.7 178.3,206.8 178.5,224.7 178.9,230.6 179.6,173.9" fill="none" stroke="#888888" stroke-width="1.5"/>
+<circle cx="176.8" cy="200.9" r="3" fill="#888888"/>
+<circle cx="177.3" cy="183.0" r="3" fill="#888888"/>
+<circle cx="177.6" cy="200.9" r="3" fill="#888888"/>
+<circle cx="177.8" cy="165.1" r="3" fill="#888888"/>
+<circle cx="177.9" cy="200.9" r="3" fill="#888888"/>
+<circle cx="178.0" cy="224.7" r="3" fill="#888888"/>
+<circle cx="178.3" cy="206.8" r="3" fill="#888888"/>
+<circle cx="178.5" cy="224.7" r="3" fill="#888888"/>
+<circle cx="178.9" cy="230.6" r="3" fill="#888888"/>
+<circle cx="179.6" cy="173.9" r="3" fill="#888888"/>
+<rect x="48" y="62" width="10" height="10" fill="#888888"/>
+<text x="64" y="71">liga</text>
+</svg>

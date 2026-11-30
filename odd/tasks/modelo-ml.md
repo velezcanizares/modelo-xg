@@ -70,7 +70,7 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 
 - **S15** Correcciones de la verificación independiente de M3:
   - **B1:** el bootstrap del valor esperado del conteo remuestrea **partidos**: la diferencia por fila se promedia por partido antes de remuestrear. El informe lo dice así.
-  - **B2:** la calibración cubre **todos** los mercados y compara el modelo elegido con la referencia `liga`. Usa bins por cuantiles de la probabilidad predicha (deciles reales, con fusión cuando hay pocos datos) y agrega una curva (figura PNG en `docs/modelo/calibracion/<mercado>.png`, enlazada desde el informe).
+  - **B2:** la calibración cubre **todos** los mercados y compara el modelo elegido con la referencia `liga`. Usa bins por cuantiles de la probabilidad predicha (deciles reales, con fusión cuando hay pocos datos) y agrega una curva (SVG propio, sin dependencias nuevas, en `docs/modelo/calibracion/<mercado>.svg`, enlazada desde el informe).
   - **Elección:** el modelo elegido de cada mercado es el de menor log loss entre **todos**, incluida la referencia. Si gana la referencia, el veredicto es "sin mejora (gana la referencia)". El informe aclara que la elección y la prueba usan los mismos datos, con sesgo leve.
   - **Referencia más exigente, `liga_condicion`:** promedio del objetivo en entrenamiento separado por local y visita. Separa la mejora real de la simple localía. El informe muestra la diferencia y el IC también contra `liga_condicion`, y en la conclusión distingue las mejoras que sobreviven a esa referencia.
 

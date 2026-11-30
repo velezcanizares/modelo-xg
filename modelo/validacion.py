@@ -265,15 +265,90 @@ def _mercados_de(mercados: pd.DataFrame, objetivo: str) -> list[str]:
     return [c for c in cols if c.startswith(objetivo + "_")]
 
 
-def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
-            referencia_dc: pd.DataFrame | None = None, notas: list[str] | None = None) -> str:
+def bootstrap_diferencia_por_partido(a, b, partido, n: int = 2000, semilla: int = 0) -> dict:
+    """Bootstrap de ``a - b`` remuestreando PARTIDOS, no filas.
+
+    ``a`` y ``b`` son valores por fila (equipo-partido); ``partido`` identifica el partido de
+    cada fila. La diferencia de las filas de un mismo partido se promedia antes de remuestrear:
+    las dos filas de un partido no son independientes.
+    """
+    d = pd.Series(np.asarray(a, dtype=float) - np.asarray(b, dtype=float))
+    por_partido = d.groupby(np.asarray(partido), sort=True).mean().to_numpy()
+    return bootstrap_diferencia(por_partido, np.zeros(len(por_partido)), n, semilla)
+
+
+def calibracion_cuantiles(p, y, bins: int = 10, min_n: int = 20) -> pd.DataFrame:
+    """Calibración con bins por cuantiles de ``p`` (cada bin con ~el mismo n).
+
+    Si hay pocos datos, se fusionan bins: no más de ``len(p) // min_n`` (mínimo 1), de modo que
+    cada bin tiene al menos ``min_n`` observaciones. Columnas: ``p_media``, ``frecuencia``, ``n``.
+    """
+    p = np.asarray(p, dtype=float)
+    y = np.asarray(y, dtype=float)
+    orden = np.argsort(p, kind="mergesort")
+    k = max(1, min(bins, len(p) // min_n))
+    filas = []
+    for idx in np.array_split(orden, k):
+        if len(idx):
+            filas.append({"p_media": float(p[idx].mean()), "frecuencia": float(y[idx].mean()),
+                          "n": int(len(idx))})
+    return pd.DataFrame(filas, columns=["p_media", "frecuencia", "n"])
+
+
+def curva_svg(series: dict[str, pd.DataFrame], titulo: str) -> str:
+    """Curva de fiabilidad como SVG compacto (sin dependencias): p media vs frecuencia."""
+    t, pad = 360, 40
+    colores = ["#1f77b4", "#888888", "#d62728", "#2ca02c"]
+
+    def px(v):
+        return pad + v * (t - 2 * pad)
+
+    def py(v):
+        return t - pad - v * (t - 2 * pad)
+
+    partes = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{t}" height="{t}" '
+              f'viewBox="0 0 {t} {t}" font-family="sans-serif" font-size="11">',
+              f'<rect width="{t}" height="{t}" fill="white"/>',
+              f'<text x="{t / 2}" y="16" text-anchor="middle" font-size="12">{titulo}</text>',
+              f'<rect x="{pad}" y="{pad}" width="{t - 2 * pad}" height="{t - 2 * pad}" '
+              'fill="none" stroke="#333"/>',
+              f'<line x1="{px(0)}" y1="{py(0)}" x2="{px(1)}" y2="{py(1)}" stroke="#bbb" '
+              'stroke-dasharray="4 3"/>']
+    for v in (0, 0.5, 1):
+        partes.append(f'<text x="{px(v)}" y="{t - pad + 14}" text-anchor="middle">{v:g}</text>')
+        partes.append(f'<text x="{pad - 6}" y="{py(v) + 4}" text-anchor="end">{v:g}</text>')
+    partes.append(f'<text x="{t / 2}" y="{t - 6}" text-anchor="middle">probabilidad predicha</text>')
+    partes.append(f'<text x="12" y="{t / 2}" text-anchor="middle" '
+                  f'transform="rotate(-90 12 {t / 2})">frecuencia observada</text>')
+    for i, (nombre, tabla) in enumerate(series.items()):
+        c = colores[i % len(colores)]
+        pts = " ".join(f"{px(r.p_media):.1f},{py(r.frecuencia):.1f}" for r in tabla.itertuples())
+        partes.append(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="1.5"/>')
+        for r in tabla.itertuples():
+            partes.append(f'<circle cx="{px(r.p_media):.1f}" cy="{py(r.frecuencia):.1f}" r="3" '
+                          f'fill="{c}"/>')
+        partes.append(f'<rect x="{pad + 8}" y="{pad + 8 + 14 * i}" width="10" height="10" fill="{c}"/>')
+        partes.append(f'<text x="{pad + 24}" y="{pad + 17 + 14 * i}">{nombre}</text>')
+    partes.append("</svg>")
+    return "\n".join(partes) + "\n"
+
+
+SIN_MEJORA = "sin mejora (gana la referencia)"
+REFERENCIAS = ("liga", "liga_condicion")
+
+
+def informe(pred, n_boot: int = 200, semilla: int = 0,
+            referencia_dc: pd.DataFrame | None = None, notas: list[str] | None = None,
+            ruta_figuras: Path | None = None) -> str:
     """Informe en markdown (español): datos, protocolo, resultados por mercado y calibración.
 
-    ``pred``: salida de ``walk_forward`` (uno o varios objetivos concatenados por columnas
-    ya unidos). ``referencia_dc``: frame de ``pronosticos_backtest`` (opcional). La referencia
-    es el modelo ``liga`` (si no existe, el primero). El "modelo elegido" de cada mercado es el
-    de menor log loss entre los que no son la referencia; el veredicto sale del bootstrap de
-    la diferencia de log loss (referencia - modelo) sobre los mismos partidos.
+    ``pred``: salida de ``walk_forward`` o dict ``objetivo -> walk_forward`` (λ distinto por
+    objetivo). ``referencia_dc``: frame de ``pronosticos_backtest`` (opcional). Referencias:
+    ``liga`` y, si existe, ``liga_condicion``. El modelo elegido de cada mercado es el de menor
+    log loss entre TODOS (referencias incluidas); si gana una referencia, el veredicto es
+    "sin mejora (gana la referencia)". Si no, el veredicto sale del bootstrap por partido de la
+    diferencia de log loss (referencia − elegido), contra ``liga`` y contra ``liga_condicion``.
+    ``ruta_figuras``: carpeta donde se guardan las curvas SVG (si es None no se escriben).
     """
     if isinstance(pred, dict):  # un walk_forward por objetivo (λ distinto por objetivo)
         preds = dict(pred)
@@ -290,6 +365,8 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
         mercados = probabilidades_mercados(pred)
     modelos = _modelos_de(next(iter(preds.values())) if preds else pred)
     ref = REFERENCIA if REFERENCIA in modelos else modelos[0]
+    ref2 = "liga_condicion" if "liga_condicion" in modelos and ref == REFERENCIA else None
+    refs = [r for r in (ref, ref2) if r]
     otros = [m for m in modelos if m != ref]
     orden = [ref] + otros
     mercados = _preparar_dc(mercados, referencia_dc) if referencia_dc is not None else mercados
@@ -298,16 +375,18 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
     fechas = pd.to_datetime(pred["fecha"])
     res_md: list[str] = []
     resumen: dict[str, list[tuple]] = {o: [] for o in objs}
-    calib_ref: dict[str, tuple[str, str]] = {}
+    elegidos: dict[str, str] = {}
     res_dc: list[str] = []
     res_conteo: list[str] = []
+    clave_p = ["temporada", "fecha", "local", "visita"]
 
     # ---- Datos
     res_md += ["# Validación walk-forward del modelo de goles, tarjetas y córners", "",
                "## Datos", "",
                f"- Fechas de prueba: {fechas.min():%Y-%m-%d} a {fechas.max():%Y-%m-%d} "
                f"({len(mercados)} partidos).",
-               f"- Modelos: {', '.join(f'`{m}`' for m in orden)}; referencia: `{ref}`."]
+               f"- Modelos: {', '.join(f'`{m}`' for m in orden)}; referencias: "
+               f"{', '.join(f'`{r}`' for r in refs)}."]
     for o in objs:
         n_eq = int((preds[o] if preds else pred)[o].notna().sum())
         mk = mercados[[c for c in mercados.columns if c.startswith(f"obs_{o}_mas_")][0]]
@@ -331,43 +410,58 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
                "- Ventana de entrenamiento: todo lo anterior (ventana creciente, desde el inicio de "
                "los datos). Reentrenamiento por bloques de 7 días corridos (aproxima una jornada); "
                "cada bloque usa una copia nueva del modelo.",
-               "- La dispersión de la binomial negativa se estima por momentos en el entrenamiento "
-               "de cada bloque; con dispersión 0 se usa Poisson.",
+               "- La dispersión de la binomial negativa se estima por momentos con las predicciones "
+               "del propio entrenamiento (dentro de muestra) en cada bloque; con dispersión 0 se "
+               "usa Poisson.",
                "- Mismos partidos para todos los modelos de un mercado (se descartan los que tienen "
                "algún dato faltante).",
-               "- Métricas: log loss y Brier por mercado. Bootstrap por partido (seed fija) de la "
-               f"diferencia de log loss `{ref}` − modelo, con {n_boot} remuestreos; IC 95 % por "
+               "- Referencias: `liga` (promedio de la liga anterior) y `liga_condicion` (promedio de "
+               "entrenamiento separado por local y visita; separa la mejora real de la simple "
+               "localía).",
+               "- Métricas: log loss y Brier por mercado. Bootstrap de la diferencia de log loss "
+               f"(referencia − modelo) con {n_boot} remuestreos y semilla fija; IC 95 % por "
                "percentiles. Positivo = el modelo es mejor.",
-               "- Modelo elegido por mercado: el de menor log loss medio entre los que no son la "
-               "referencia. Es «mejora significativa» solo si el IC 95 % excluye 0 por arriba, "
-               "«peor» si lo excluye por abajo y «sin diferencia significativa» si contiene 0."]
+               "- Valor esperado del conteo: la diferencia de log-verosimilitud por fila se promedia "
+               "por partido y se remuestrean **partidos** (las dos filas de un partido no son "
+               "independientes).",
+               "- Modelo elegido por mercado: el de menor log loss medio entre TODOS, referencias "
+               f"incluidas. Si gana una referencia, el veredicto es «{SIN_MEJORA}». Si no, es «mejora "
+               "significativa» solo si el IC 95 % excluye 0 por arriba, «peor» si lo excluye por "
+               "abajo y «sin diferencia significativa» si contiene 0.",
+               "- Sesgo: la elección del modelo y su prueba usan los mismos datos de prueba, así que "
+               "la mejora medida está levemente inflada (sesgo de selección)."]
 
     # ---- Resultados
     res_md += ["", "## Resultados por mercado", ""]
+    figuras: list[tuple[str, str, dict]] = []
     for o in objs:
         res_md += [f"### {o.capitalize()}", ""]
-        # conteo por equipo
         base = preds[o] if preds else pred
         sub = base[base[o].notna()]
         for m in modelos:
             sub = sub[np.isfinite(sub[f"lambda_{m}"])]
         if len(sub):
             ll = {m: _lv_por_fila(sub, o, m) for m in modelos}
+            partido = sub[clave_p].astype(str).agg("|".join, axis=1).to_numpy()
+            n_part = len(np.unique(partido))
             filas = []
             for m in orden:
                 mae = float(np.mean(np.abs(sub[f"lambda_{m}"] - sub[o])))
-                if m == ref:
-                    filas.append([f"`{m}`", str(len(sub)), _f(ll[m].mean()), _f(mae), "—", "—"])
-                else:
-                    r = bootstrap_diferencia(ll[m], ll[ref], n_boot, semilla)  # modelo - ref (mayor = mejor)
-                    filas.append([f"`{m}`", str(len(sub)), _f(ll[m].mean()), _f(mae), _ic(r),
-                                  veredicto(r)])
-                    res_conteo.append(f"{o}/`{m}`: {veredicto(r)}")
-            res_md += ["Conteo por equipo (log-verosimilitud media, MAE de λ; Δ = modelo − "
-                       f"`{ref}`):", ""]
-            res_md += _tabla(["Modelo", "n", "Log-verosimilitud", "MAE λ", "Δ log-verosim. [IC 95 %]",
-                              "Veredicto"], filas) + [""]
-        # mercados
+                fila = [f"`{m}`", f"{len(sub)} / {n_part}", _f(ll[m].mean()), _f(mae)]
+                for r in refs:
+                    if m == r:
+                        fila += ["—", "—"]
+                    else:
+                        b = bootstrap_diferencia_por_partido(ll[m], ll[r], partido, n_boot, semilla)
+                        fila += [_ic(b), veredicto(b)]
+                        res_conteo.append(f"{o}/`{m}` vs `{r}`: {veredicto(b)}")
+                filas.append(fila)
+            enc = ["Modelo", "n filas / partidos", "Log-verosimilitud", "MAE λ"]
+            for r in refs:
+                enc += [f"Δ vs `{r}` [IC 95 %]", f"Veredicto vs `{r}`"]
+            res_md += ["Conteo por equipo (log-verosimilitud media y MAE de λ; Δ = modelo − "
+                       "referencia, IC por bootstrap de partidos):", ""]
+            res_md += _tabla(enc, filas) + [""]
         filas, filas_dc = [], []
         for mk in _mercados_de(mercados, o):
             obs = mercados[f"obs_{mk}"]
@@ -380,14 +474,25 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
             p = {m: mercados.loc[ok, f"p_{m}_{mk}"].to_numpy() for m in modelos}
             lls = {m: log_loss(p[m], y) for m in modelos}
             brs = {m: brier(p[m], y) for m in modelos}
-            candidatos = otros or [ref]
-            elegido = min(candidatos, key=lambda m: lls[m])
-            r = bootstrap_diferencia(_perdida_log(p[ref], y), _perdida_log(p[elegido], y),
-                                     n_boot, semilla)
-            v = veredicto(r) if elegido != ref else "sin diferencia significativa"
+            elegido = min(modelos, key=lambda m: lls[m])
+            elegidos[mk] = elegido
+            if elegido in refs:
+                celdas = ["—", SIN_MEJORA, "—", SIN_MEJORA] if ref2 else ["—", SIN_MEJORA]
+                v1 = v2 = SIN_MEJORA
+                delta = 0.0
+            else:
+                celdas, vs = [], []
+                for r in refs:
+                    b = bootstrap_diferencia(_perdida_log(p[r], y), _perdida_log(p[elegido], y),
+                                             n_boot, semilla)
+                    celdas += [_ic(b), veredicto(b)]
+                    vs.append((veredicto(b), b["media"]))
+                v1, delta = vs[0]
+                v2 = vs[1][0] if ref2 else None
             filas.append([f"`{mk}`", str(len(y))] + [_f(lls[m]) for m in orden]
-                         + [_f(brs[m]) for m in orden] + [f"`{elegido}`", _ic(r), v])
-            resumen[o].append((mk, elegido, v, r["media"]))
+                         + [_f(brs[m]) for m in orden] + [f"`{elegido}`"] + celdas)
+            resumen[o].append((mk, elegido, v1, v2, delta))
+            figuras.append((mk, elegido, {"p": p, "y": y}))
             if hay_dc and f"p_dc_{mk}" in mercados.columns:
                 okd = ok & mercados[f"p_dc_{mk}"].notna()
                 yd = obs[okd].to_numpy()
@@ -395,7 +500,7 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
                     pdc = mercados.loc[okd, f"p_dc_{mk}"].to_numpy()
                     pm = {m: mercados.loc[okd, f"p_{m}_{mk}"].to_numpy() for m in modelos}
                     lld = {m: log_loss(pm[m], yd) for m in modelos}
-                    el = min(candidatos, key=lambda m: lld[m])
+                    el = min(modelos, key=lambda m: lld[m])
                     rd = bootstrap_diferencia(_perdida_log(pdc, yd), _perdida_log(pm[el], yd),
                                               n_boot, semilla)
                     filas_dc.append([f"`{mk}`", str(len(yd)), _f(log_loss(pdc, yd))]
@@ -403,12 +508,12 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
                                     + [_f(brier(pdc, yd))] + [_f(brier(pm[m], yd)) for m in orden]
                                     + [f"`{el}`", _ic(rd), veredicto(rd)])
                     res_dc.append(f"`{mk}` (n={len(yd)}): {veredicto(rd)} frente a Dixon-Coles "
-                                  f"(Δ LL {rd['media']:+.4f})")
-            if mk in ("goles_mas_2.5", "ambos_marcan", "tarjetas_mas_4.5", "corners_mas_9.5"):
-                calib_ref[mk] = (elegido, mk)
+                                  f"(Δ LL {rd['media']:+.4f}, elegido `{el}`)")
         if filas:
             enc = (["Mercado", "n"] + [f"LL `{m}`" for m in orden] + [f"Brier `{m}`" for m in orden]
-                   + ["Modelo elegido", f"Δ LL vs `{ref}` [IC 95 %]", "Veredicto"])
+                   + ["Modelo elegido"])
+            for r in refs:
+                enc += [f"Δ LL vs `{r}` [IC 95 %]", f"Veredicto vs `{r}`"]
             res_md += ["Mercados binarios (LL = log loss; Δ = referencia − modelo elegido):", ""]
             res_md += _tabla(enc, filas) + [""]
         if filas_dc:
@@ -418,43 +523,71 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
             res_md += ["Frente a Dixon-Coles (solo los partidos que cubre; Δ = DC − modelo elegido):", ""]
             res_md += _tabla(enc, filas_dc) + [""]
 
-    # ---- Calibración
+    # ---- Calibración (todos los mercados)
     res_md += ["## Calibración", "",
-               "Por deciles de probabilidad predicha, del modelo elegido en cada mercado "
-               "representativo (`n` = partidos; una buena calibración tiene `p_media` ≈ "
-               "`frecuencia`).", ""]
-    for mk, (m, _) in calib_ref.items():
-        ok = mercados[f"obs_{mk}"].notna()
-        for mm in modelos:
-            ok &= mercados[f"p_{mm}_{mk}"].notna()
-        tabla = calibracion(mercados.loc[ok, f"p_{m}_{mk}"], mercados.loc[ok, f"obs_{mk}"])
-        tabla = tabla[tabla["n"] > 0]
-        res_md += [f"**{mk}** (modelo `{m}`)", ""]
-        res_md += _tabla(["Decil", "p media", "Frecuencia", "n"],
-                         [[str(int(r.bin) + 1), _f(r.p_media), _f(r.frecuencia), str(int(r.n))]
-                          for r in tabla.itertuples()]) + [""]
+               "Todos los mercados: modelo elegido frente a `liga`, con bins por cuantiles de la "
+               "probabilidad predicha (10 bins; se fusionan si hay menos de 20 partidos por bin). "
+               "Una buena calibración tiene `p media` ≈ `frecuencia`.", ""]
+    if ruta_figuras is not None:
+        Path(ruta_figuras).mkdir(parents=True, exist_ok=True)
+    for mk, elegido, d in figuras:
+        series = {f"{elegido} (elegido)" if elegido != ref else ref:
+                  calibracion_cuantiles(d["p"][elegido], d["y"])}
+        if elegido != ref:
+            series[ref] = calibracion_cuantiles(d["p"][ref], d["y"])
+        res_md += [f"### {mk}", ""]
+        if ruta_figuras is not None:
+            (Path(ruta_figuras) / f"{mk}.svg").write_text(curva_svg(series, mk), encoding="utf-8")
+            res_md += [f"![curva de calibración {mk}](calibracion/{mk}.svg)", ""]
+        nombres = list(series)
+        tablas = list(series.values())
+        enc = ["Bin", "n"] + [c for nm in nombres for c in (f"p media `{nm}`", f"frecuencia `{nm}`")]
+        filas_c = []
+        for i in range(len(tablas[0])):
+            fila = [str(i + 1), str(int(tablas[0].n.iloc[i]))]
+            for t in tablas:
+                fila += [_f(t.p_media.iloc[i]), _f(t.frecuencia.iloc[i])]
+            filas_c.append(fila)
+        res_md += _tabla(enc, filas_c) + [""]
 
     # ---- Conclusiones
     res_md += ["## Conclusiones", ""]
-    total = sum(len(v) for v in resumen.values())
-    mejora = [(o, mk, m) for o, v in resumen.items() for mk, m, ver, _ in v
-              if ver == "mejora significativa"]
-    peor = [(o, mk, m) for o, v in resumen.items() for mk, m, ver, _ in v if ver == "peor"]
-    res_md.append(f"- De {total} mercados evaluados, el modelo elegido mejora de forma significativa "
-                  f"a `{ref}` en {len(mejora)} y es significativamente peor en {len(peor)}; "
-                  f"en {total - len(mejora) - len(peor)} no hay diferencia significativa.")
+    todos = [(o, *x) for o, v in resumen.items() for x in v]
+    total = len(todos)
+    mej1 = [t for t in todos if t[3] == "mejora significativa"]
+    gana_ref = [t for t in todos if t[3] == SIN_MEJORA]
+    peor = [t for t in todos if t[3] == "peor"]
+    res_md.append(
+        f"- De {total} mercados, el modelo elegido mejora de forma significativa a `{ref}` en "
+        f"{len(mej1)}, es significativamente peor en {len(peor)}, no hay diferencia significativa "
+        f"en {total - len(mej1) - len(peor) - len(gana_ref)} y en {len(gana_ref)} gana una "
+        "referencia (sin mejora).")
+    if ref2:
+        sobreviven = [t for t in mej1 if t[4] == "mejora significativa"]
+        solo_localia = [t for t in mej1 if t[4] != "mejora significativa"]
+        res_md.append(
+            f"- Contra la referencia más exigente `{ref2}`: sobreviven {len(sobreviven)} de las "
+            f"{len(mej1)} mejoras frente a `{ref}`"
+            + (": " + ", ".join(f"`{t[1]}`" for t in sobreviven) if sobreviven else "")
+            + ". Las otras "
+            + (f"{len(solo_localia)} (" + ", ".join(f"`{t[1]}`" for t in solo_localia) + ") "
+               if solo_localia else "0 ")
+            + "se explican por la localía (o no son distinguibles de ella).")
     for o in objs:
         v = resumen[o]
         if not v:
             continue
-        mej = [mk for mk, _, ver, _ in v if ver == "mejora significativa"]
-        pe = [mk for mk, _, ver, _ in v if ver == "peor"]
-        sd = [mk for mk, _, ver, _ in v if ver == "sin diferencia significativa"]
+        mej = [mk for mk, _, v1, _, _ in v if v1 == "mejora significativa"]
+        sd = [mk for mk, _, v1, _, _ in v if v1 == "sin diferencia significativa"]
+        gr = [mk for mk, _, v1, _, _ in v if v1 == SIN_MEJORA]
+        pe = [mk for mk, _, v1, _, _ in v if v1 == "peor"]
         partes = []
         if mej:
             partes.append("mejora en " + ", ".join(f"`{x}`" for x in mej))
         if sd:
             partes.append("sin mejora demostrada en " + ", ".join(f"`{x}`" for x in sd))
+        if gr:
+            partes.append("gana la referencia en " + ", ".join(f"`{x}`" for x in gr))
         if pe:
             partes.append("peor en " + ", ".join(f"`{x}`" for x in pe))
         res_md.append(f"- **{o}**: " + "; ".join(partes) + ".")
@@ -465,8 +598,8 @@ def informe(pred: pd.DataFrame, n_boot: int = 200, semilla: int = 0,
                "con pocos partidos de prueba el IC es ancho. La conclusión vale para estos datos y "
                "este periodo."]
     if res_conteo:
-        res_md.append("- Valor esperado del conteo por equipo (log-verosimilitud frente a "
-                      f"`{ref}`): " + "; ".join(res_conteo) + ".")
+        res_md.append("- Valor esperado del conteo por equipo (bootstrap de partidos): "
+                      + "; ".join(res_conteo) + ".")
     if hay_dc:
         res_md.append("- Frente a Dixon-Coles (solo los partidos que cubre): " + "; ".join(res_dc) + ".")
     return "\n".join(res_md) + "\n"
@@ -492,7 +625,7 @@ def main() -> None:
     sys.path.insert(0, str(raiz / "supabase"))
     import db_supabase
 
-    from modelo.modelos import ModeloGBM, ModeloLiga, ModeloPoisson
+    from modelo.modelos import ModeloGBM, ModeloLiga, ModeloLigaCondicion, ModeloPoisson
     from modelo.variables import construir_variables, filas_equipo_partido
 
     def num(df, cols):
@@ -516,20 +649,23 @@ def main() -> None:
 
     preds = {}
     for o in OBJETIVOS:
-        inst = {"liga": ModeloLiga(o), "poisson": ModeloPoisson(o, alpha=1.0),
+        inst = {"liga": ModeloLiga(o), "liga_condicion": ModeloLigaCondicion(o),
+                "poisson": ModeloPoisson(o, alpha=1.0),
                 "gbm": ModeloGBM(o, random_state=0)}
         t1 = time.time()
         preds[o] = walk_forward(X, o, inst, temporadas=temporadas, reentrenar_cada=7)
         print(f"walk-forward {o}: {len(preds[o])} filas en {time.time() - t1:.0f} s")
 
     informe_md = informe(preds, n_boot=2000, semilla=0, referencia_dc=dc,
-                                       notas=[f"Temporadas de prueba: {temporadas[0]}–{temporadas[-1]}; "
-                                              "liga CHI; variables v1 (`modelo.variables`)."])
+                         ruta_figuras=RUTA_INFORME.parent / "calibracion",
+                         notas=[f"Temporadas de prueba: {temporadas[0]}–{temporadas[-1]}; "
+                                "liga CHI; variables v1 (`modelo.variables`)."])
     RUTA_INFORME.parent.mkdir(parents=True, exist_ok=True)
     RUTA_INFORME.write_text(informe_md, encoding="utf-8")
     print(f"informe escrito en {RUTA_INFORME} ({time.time() - t0:.0f} s en total)")
     for linea in informe_md.splitlines():
-        if linea.startswith("- ") and ("mercados evaluados" in linea or linea.startswith("- **")):
+        if linea.startswith("- ") and ("De " in linea[:6] or "Contra la referencia" in linea
+                                       or linea.startswith("- **")):
             print(linea)
 
 

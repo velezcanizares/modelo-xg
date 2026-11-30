@@ -7,6 +7,8 @@ Modelos (todos con ``ajustar(X, y) -> self`` y ``predecir(X) -> λ >= 0``):
 
 - ``ModeloLiga``: referencia. λ = promedio de la liga anterior al partido (columna
   ``liga_<objetivo>_pp``). No aprende nada.
+- ``ModeloLigaCondicion``: referencia más exigente: media de entrenamiento del objetivo por
+  condición (local / visita).
 - ``ModeloPoisson``: regresión de Poisson regularizada (L2, ``alpha``) con enlace log:
   λ = exp(β0 + β·z), z = variables estandarizadas. Los NaN se imputan con la mediana de
   entrenamiento (calculada tras descartar las filas sin objetivo).
@@ -82,6 +84,33 @@ class ModeloLiga:
 
     def predecir(self, X: pd.DataFrame) -> np.ndarray:
         lam = X[_COLUMNA_LIGA[self.objetivo]].to_numpy(dtype=float)
+        return np.maximum(lam, 0.0)
+
+
+class ModeloLigaCondicion:
+    """Referencia más exigente: promedio de entrenamiento del objetivo por condición.
+
+    ``ajustar`` guarda la media de ``y`` para ``es_local == 1`` y para ``es_local == 0`` por
+    separado (y la media global como respaldo). ``predecir`` devuelve esa media según
+    ``es_local`` de cada fila. Separa la mejora real de la simple ventaja de local.
+    """
+
+    def __init__(self, objetivo: str):
+        self.objetivo = _validar_objetivo(objetivo)
+
+    def ajustar(self, X: pd.DataFrame, y) -> "ModeloLigaCondicion":
+        y = np.asarray(pd.Series(y), dtype=float)
+        loc = X["es_local"].to_numpy(dtype=float)
+        ok = ~np.isnan(y)
+        self.media_ = float(y[ok].mean()) if ok.any() else 0.0
+        self.media_local_ = float(y[ok & (loc == 1)].mean()) if (ok & (loc == 1)).any() else self.media_
+        self.media_visita_ = float(y[ok & (loc == 0)].mean()) if (ok & (loc == 0)).any() else self.media_
+        return self
+
+    def predecir(self, X: pd.DataFrame) -> np.ndarray:
+        loc = X["es_local"].to_numpy(dtype=float)
+        lam = np.where(loc == 1, self.media_local_,
+                       np.where(loc == 0, self.media_visita_, self.media_))
         return np.maximum(lam, 0.0)
 
 
