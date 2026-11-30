@@ -337,6 +337,113 @@ SIN_MEJORA = "sin mejora (gana la referencia)"
 REFERENCIAS = ("liga", "liga_condicion")
 
 
+def _unir_mercados(pred):
+    """Devuelve ``(preds, mercados, pred_plano)`` desde un frame o un dict objetivo -> frame.
+
+    ``preds`` es el dict por objetivo (None si se pasó un solo frame); ``mercados`` trae
+    ``obs_*`` y ``p_<modelo>_*`` de todos los mercados; ``pred_plano`` es el frame único.
+    """
+    if isinstance(pred, dict):  # un walk_forward por objetivo (λ distinto por objetivo)
+        preds = dict(pred)
+        mercados = None
+        for o, p in preds.items():
+            otros_obj = [c for c in OBJETIVOS if c != o and c in p.columns]
+            m_o = probabilidades_mercados(p.drop(columns=otros_obj))
+            mercados = m_o if mercados is None else mercados.merge(
+                m_o, on=["temporada", "fecha", "local", "visita"], how="outer")
+        plano = pd.concat([p.drop(columns=[c for c in OBJETIVOS if c != o and c in p.columns])
+                           for o, p in preds.items()], ignore_index=True)
+        return preds, mercados, plano
+    return None, probabilidades_mercados(pred), pred
+
+
+def _mercados_validos(mercados: pd.DataFrame, modelos: list[str], mk: str):
+    """Máscara de partidos con observado y todas las probabilidades, y el observado válido."""
+    obs = mercados[f"obs_{mk}"]
+    ok = obs.notna()
+    for m in modelos:
+        ok &= mercados[f"p_{m}_{mk}"].notna()
+    return ok, obs[ok].to_numpy()
+
+
+def _todos_los_mercados(mercados: pd.DataFrame) -> list[tuple[str, str]]:
+    return [(o, mk) for o in OBJETIVOS for mk in _mercados_de(mercados, o)]
+
+
+COLUMNAS_VALIDACION = [
+    "mercado", "objetivo", "n", "modelo_elegido", "ll_liga", "ll_liga_condicion", "ll_poisson",
+    "ll_gbm", "delta_liga", "ci_bajo_liga", "ci_alto_liga", "veredicto_liga",
+    "delta_liga_condicion", "ci_bajo_liga_condicion", "ci_alto_liga_condicion",
+    "veredicto_liga_condicion", "periodo"]
+
+
+def resumen_mercados(pred, n_boot: int = 2000, semilla: int = 0, periodo: str = "") -> pd.DataFrame:
+    """Una fila por mercado con el resultado de la validación (tabla ``validacion_ml``).
+
+    Misma regla que ``informe``: el modelo elegido es el de menor log loss entre todos; si
+    gana una referencia (``liga`` o ``liga_condicion``) el veredicto es ``SIN_MEJORA`` y
+    Δ/IC quedan vacíos; si no, Δ = referencia − elegido con IC 95 % por bootstrap.
+    Columnas: ``COLUMNAS_VALIDACION`` (``ll_*`` vacío si el modelo no se corrió).
+    """
+    _, mercados, plano = _unir_mercados(pred)
+    modelos = _modelos_de(plano)
+    ref = REFERENCIA if REFERENCIA in modelos else modelos[0]
+    ref2 = "liga_condicion" if "liga_condicion" in modelos and ref == REFERENCIA else None
+    refs = [r for r in (ref, ref2) if r]
+    filas = []
+    for o, mk in _todos_los_mercados(mercados):
+        ok, y = _mercados_validos(mercados, modelos, mk)
+        if len(y) == 0:
+            continue
+        p = {m: mercados.loc[ok, f"p_{m}_{mk}"].to_numpy() for m in modelos}
+        lls = {m: log_loss(p[m], y) for m in modelos}
+        elegido = min(modelos, key=lambda m: lls[m])
+        fila = {"mercado": mk, "objetivo": o, "n": int(len(y)), "modelo_elegido": elegido,
+                "periodo": periodo}
+        for m in ("liga", "liga_condicion", "poisson", "gbm"):
+            fila[f"ll_{m}"] = lls.get(m, np.nan)
+        for nombre, r in (("liga", ref), ("liga_condicion", ref2)):
+            fila.update({f"delta_{nombre}": np.nan, f"ci_bajo_{nombre}": np.nan,
+                         f"ci_alto_{nombre}": np.nan, f"veredicto_{nombre}": None})
+            if r is None:
+                continue
+            if elegido in refs:
+                fila[f"veredicto_{nombre}"] = SIN_MEJORA
+                continue
+            b = bootstrap_diferencia(_perdida_log(p[r], y), _perdida_log(p[elegido], y),
+                                     n_boot, semilla)
+            fila.update({f"delta_{nombre}": b["media"], f"ci_bajo_{nombre}": b["ci_bajo"],
+                         f"ci_alto_{nombre}": b["ci_alto"], f"veredicto_{nombre}": veredicto(b)})
+        filas.append(fila)
+    return pd.DataFrame(filas, columns=COLUMNAS_VALIDACION)
+
+
+def tabla_calibracion(pred, resumen: pd.DataFrame | None = None, bins: int = 10,
+                      min_n: int = 20) -> pd.DataFrame:
+    """Bins de calibración por mercado y modelo (tabla ``calibracion_ml``).
+
+    Para cada mercado, el modelo elegido y ``liga``, con bins por cuantiles
+    (``calibracion_cuantiles``). Columnas: ``mercado, modelo, bin`` (desde 1), ``p_media,
+    frecuencia, n``. ``resumen`` es la salida de ``resumen_mercados`` (si no, se calcula
+    con pocos remuestreos solo para obtener el modelo elegido).
+    """
+    _, mercados, plano = _unir_mercados(pred)
+    modelos = _modelos_de(plano)
+    ref = REFERENCIA if REFERENCIA in modelos else modelos[0]
+    if resumen is None:
+        resumen = resumen_mercados(pred, n_boot=10)
+    filas = []
+    for r in resumen.itertuples():
+        mk = r.mercado
+        ok, y = _mercados_validos(mercados, modelos, mk)
+        for m in dict.fromkeys([r.modelo_elegido, ref]):
+            t = calibracion_cuantiles(mercados.loc[ok, f"p_{m}_{mk}"], y, bins, min_n)
+            for i, f in enumerate(t.itertuples(), start=1):
+                filas.append({"mercado": mk, "modelo": m, "bin": i, "p_media": f.p_media,
+                              "frecuencia": f.frecuencia, "n": int(f.n)})
+    return pd.DataFrame(filas, columns=["mercado", "modelo", "bin", "p_media", "frecuencia", "n"])
+
+
 def informe(pred, n_boot: int = 200, semilla: int = 0,
             referencia_dc: pd.DataFrame | None = None, notas: list[str] | None = None,
             ruta_figuras: Path | None = None) -> str:
@@ -350,19 +457,7 @@ def informe(pred, n_boot: int = 200, semilla: int = 0,
     diferencia de log loss (referencia − elegido), contra ``liga`` y contra ``liga_condicion``.
     ``ruta_figuras``: carpeta donde se guardan las curvas SVG (si es None no se escriben).
     """
-    if isinstance(pred, dict):  # un walk_forward por objetivo (λ distinto por objetivo)
-        preds = dict(pred)
-        mercados = None
-        for o, p in preds.items():
-            otros_obj = [c for c in OBJETIVOS if c != o and c in p.columns]
-            m_o = probabilidades_mercados(p.drop(columns=otros_obj))
-            mercados = m_o if mercados is None else mercados.merge(
-                m_o, on=["temporada", "fecha", "local", "visita"], how="outer")
-        pred = pd.concat([p.drop(columns=[c for c in OBJETIVOS if c != o and c in p.columns])
-                          for o, p in preds.items()], ignore_index=True)
-    else:
-        preds = None
-        mercados = probabilidades_mercados(pred)
+    preds, mercados, pred = _unir_mercados(pred)
     modelos = _modelos_de(next(iter(preds.values())) if preds else pred)
     ref = REFERENCIA if REFERENCIA in modelos else modelos[0]
     ref2 = "liga_condicion" if "liga_condicion" in modelos and ref == REFERENCIA else None
@@ -618,6 +713,40 @@ def _lv_por_fila(sub: pd.DataFrame, objetivo: str, modelo: str) -> np.ndarray:
 # ------------------------------------------------------------------ ejecución
 
 
+def cargar_datos(db_supabase) -> dict[str, pd.DataFrame]:
+    """Lee de Supabase las tablas del modelo y convierte las columnas numéricas."""
+    def num(df, cols):
+        for c in cols:
+            if c in df.columns:
+                df[c] = pd.to_numeric(df[c], errors="coerce")
+        return df
+
+    return {
+        "partidos": num(db_supabase.leer("partidos"),
+                        ["temporada", "goles_local", "goles_visita", "neutral"]),
+        "eventos": num(db_supabase.leer("eventos_partido"), ["temporada", "minuto"]),
+        "estadisticas": num(db_supabase.leer("estadisticas_equipo_partido"),
+                            ["temporada", "corners", "tiros_al_arco", "faltas"]),
+        "calendario": num(db_supabase.leer("fbref_calendario"), ["temporada"]),
+        "dc": num(db_supabase.leer("pronosticos_backtest"), ["temporada"]),
+    }
+
+
+def correr_walk_forward(X: pd.DataFrame, temporadas=(2025, 2026), reentrenar_cada: int = 7,
+                        verbose: bool = True) -> dict[str, pd.DataFrame]:
+    """Walk-forward de los cuatro modelos (liga, liga_condicion, poisson, gbm) por objetivo."""
+    from modelo.modelos import ModeloGBM, ModeloLiga, ModeloLigaCondicion, ModeloPoisson
+    preds = {}
+    for o in OBJETIVOS:
+        inst = {"liga": ModeloLiga(o), "liga_condicion": ModeloLigaCondicion(o),
+                "poisson": ModeloPoisson(o, alpha=1.0), "gbm": ModeloGBM(o, random_state=0)}
+        t1 = time.time()
+        preds[o] = walk_forward(X, o, inst, temporadas=temporadas, reentrenar_cada=reentrenar_cada)
+        if verbose:
+            print(f"walk-forward {o}: {len(preds[o])} filas en {time.time() - t1:.0f} s")
+    return preds
+
+
 def main() -> None:
     """Descarga datos de Supabase, corre el walk-forward y escribe ``docs/modelo/validacion.md``."""
     t0 = time.time()
@@ -625,36 +754,19 @@ def main() -> None:
     sys.path.insert(0, str(raiz / "supabase"))
     import db_supabase
 
-    from modelo.modelos import ModeloGBM, ModeloLiga, ModeloLigaCondicion, ModeloPoisson
     from modelo.variables import construir_variables, filas_equipo_partido
 
-    def num(df, cols):
-        for c in cols:
-            if c in df.columns:
-                df[c] = pd.to_numeric(df[c], errors="coerce")
-        return df
+    d = cargar_datos(db_supabase)
+    dc = d["dc"]
+    print(f"datos leídos en {time.time() - t0:.0f} s: partidos={len(d['partidos'])}, "
+          f"eventos={len(d['eventos'])}, estadisticas={len(d['estadisticas'])}, "
+          f"calendario={len(d['calendario'])}, dc={len(dc)}")
 
-    partidos = num(db_supabase.leer("partidos"), ["temporada", "goles_local", "goles_visita", "neutral"])
-    eventos = num(db_supabase.leer("eventos_partido"), ["temporada", "minuto"])
-    est = num(db_supabase.leer("estadisticas_equipo_partido"),
-              ["temporada", "corners", "tiros_al_arco", "faltas"])
-    cal = num(db_supabase.leer("fbref_calendario"), ["temporada"])
-    dc = num(db_supabase.leer("pronosticos_backtest"), ["temporada"])
-    print(f"datos leídos en {time.time() - t0:.0f} s: partidos={len(partidos)}, "
-          f"eventos={len(eventos)}, estadisticas={len(est)}, calendario={len(cal)}, dc={len(dc)}")
-
-    filas = filas_equipo_partido(partidos, est, eventos, cal, liga="CHI")
+    filas = filas_equipo_partido(d["partidos"], d["estadisticas"], d["eventos"], d["calendario"],
+                                 liga="CHI")
     X = construir_variables(filas)
     temporadas = (2025, 2026)
-
-    preds = {}
-    for o in OBJETIVOS:
-        inst = {"liga": ModeloLiga(o), "liga_condicion": ModeloLigaCondicion(o),
-                "poisson": ModeloPoisson(o, alpha=1.0),
-                "gbm": ModeloGBM(o, random_state=0)}
-        t1 = time.time()
-        preds[o] = walk_forward(X, o, inst, temporadas=temporadas, reentrenar_cada=7)
-        print(f"walk-forward {o}: {len(preds[o])} filas en {time.time() - t1:.0f} s")
+    preds = correr_walk_forward(X, temporadas)
 
     informe_md = informe(preds, n_boot=2000, semilla=0, referencia_dc=dc,
                          ruta_figuras=RUTA_INFORME.parent / "calibracion",

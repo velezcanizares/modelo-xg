@@ -79,7 +79,7 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
   - **`variables_para_pronostico(...)`:** agrega a las filas históricas una fila por equipo y partido por jugar, con objetivos NaN, y calcula las variables con `construir_variables`. Las filas por jugar **no aportan nada** al historial: un partido por jugar nunca afecta a otro por jugar.
   - **`pronosticar(X_hist, X_futuro, modelos=None)`:** por cada objetivo (goles, tarjetas, córners) entrena el modelo de producción `ModeloPoisson(alpha=1.0)` con todas las filas entrenables. La dispersión se estima en entrenamiento. Devuelve, por partido por jugar y mercado (los 24 de S14), `fecha, jornada, local, visita, mercado, prob, lambda_local, lambda_visita, modelo`.
   - **Confiabilidad:** `pronostico_con_confianza(pron, validacion)` agrega a cada mercado el veredicto de la última validación frente a `liga` y a `liga_condicion`, con la etiqueta "confiable" solo si mejora a las dos.
-  - **Tablas nuevas** (migración `003_modelo_ml.sql`, con lectura pública y escritura solo con la clave secreta, igual que las demás):
+  - **Tablas nuevas** (migración `004_modelo_ml.sql`; 003 ya lo usaba otro agente, con lectura pública y escritura solo con la clave secreta, igual que las demás):
     - `pronosticos_ml`: una fila por partido y mercado, con `generado` y `version_modelo`.
     - `validacion_ml`: resumen por mercado de la última validación, con `generado`, n, modelo elegido, log loss de cada modelo, Δ e IC frente a cada referencia y veredictos.
     - `calibracion_ml`: bins de calibración por mercado y modelo.
