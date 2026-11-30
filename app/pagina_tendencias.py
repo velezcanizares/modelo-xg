@@ -258,7 +258,11 @@ def mapa_calor(sel, temp, resaltado):
     if temp < 2024:
         st.info(AVISO_MINUTOS)
         return
-    eventos = datos.cargar_eventos()
+    try:
+        eventos = datos.cargar_eventos()
+    except Exception as e:  # noqa: BLE001 - se muestra explicado, sin traceback
+        st.error(f"No se pudieron leer los datos de Supabase: {e}")
+        return
     if len(eventos) == 0 or not (eventos["temporada"] == temp).any():
         st.info(AVISO_SIN_EVENTOS)
         return

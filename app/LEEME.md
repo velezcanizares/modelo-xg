@@ -128,3 +128,9 @@ Debajo de los indicadores y de la ficha hay dos pestañas:
 
 - **Tablero comparativo**: el tablero de calor (con «Todos / 6 primeros» y «Ordenar por»), el ranking de árbitros y los minutos de las tarjetas.
 - **Por mercado**: subpestañas *Córners* (mercado Partido o Por equipo y su línea; % sobre la línea y córners por partido con delta; córners por jornada con el histórico punteado; ranking con escudos: barra a favor, rombo en contra, promedio de la liga punteado y a la derecha favor · contra · %), *Tarjetas* (línea 3,5/4,5/5,5; ranking de tarjetas propias y del rival; árbitros y minutos), *Tiros y eficacia* (dispersión de tiros al arco por partido contra goles por tiro al arco, un escudo por equipo, A favor/En contra, promedios de la liga punteados) y *Faltas* (cometidas y recibidas por partido, y la correlación entre faltas y tarjetas).
+
+### Jugadores (S25)
+
+Filtros: temporada, jornadas, equipos (con «Los 6 primeros»), condición, mínimo de minutos y Totales/Por 90'. Pestañas Goles, Asistencias, Goles + asistencias, Tiros, Tiros al arco y Tarjetas (amarillas, amarillas por 90' y % de partidos con tarjeta, más el reparto por tramo de minutos), con escudos. Debajo, «Ficha del jugador» (resumen y tabla partido a partido con el escudo del rival) y «Dependencia goleadora» (% de los goles del equipo por jugador, sin contar goles en contra).
+
+App publicada: https://modelo-xg-chile.streamlit.app (Streamlit Community Cloud; se actualiza al subir a `main`; los datos se guardan en caché 1 hora).

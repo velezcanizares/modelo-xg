@@ -53,10 +53,14 @@ COLUMNAS_EVENTOS = ["temporada", "fecha", "match_id", "local", "visita", "equipo
 
 @st.cache_data(ttl=3600)
 def cargar_eventos() -> pd.DataFrame:
-    """Tabla ``eventos_partido`` (S16). Si falta o está vacía devuelve un DataFrame vacío."""
+    """Tabla ``eventos_partido`` (S16). Si falta (tabla inexistente) o está vacía devuelve un DataFrame vacío;
+    cualquier otro error se propaga."""
     try:
         df = db_supabase.leer("eventos_partido")
-    except Exception:  # noqa: BLE001 - la tabla puede no existir todavía
+    except Exception as e:  # noqa: BLE001 - solo se silencia la tabla inexistente
+        texto = str(e).lower()
+        if "does not exist" not in texto and "could not find the table" not in texto:
+            raise
         df = pd.DataFrame()
     if len(df) == 0:
         return pd.DataFrame(columns=COLUMNAS_EVENTOS)

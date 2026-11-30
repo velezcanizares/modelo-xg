@@ -23,13 +23,14 @@
       "previewUrl": "http://127.0.0.1:8501/equipos"
     },
     "01-por-mercado.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": true,
       "sentAt": "2026-11-29T22:19:24.395Z",
       "startedAt": "2026-11-29T23:48:28.956Z",
-      "implementedAt": null,
+      "implementedAt": "2026-11-30T02:46:47.835Z",
       "feature": "odd/tasks/app-estadisticas.md",
-      "note": "Se integra en la página Equipos como pestaña «Por mercado», al lado del «Tablero comparativo»."
+      "note": "Pestaña «Por mercado» de la página Equipos; 371 pruebas pasan.",
+      "previewUrl": "http://127.0.0.1:8501/equipos"
     }
   }
 }

@@ -397,21 +397,45 @@ def ficha_barras(etiquetas, equipo, liga, historico, nombre_equipo: str, sufijo:
     return fig
 
 
-def ranking_jugadores_barras(df, columna: str, etiqueta: str) -> go.Figure:
-    """Barras horizontales de un ranking de jugadores (del mayor al menor), con «Jugador · Equipo»."""
+def ranking_jugadores_barras(df, columna: str, etiqueta: str, escudos: dict | None = None,
+                             decimales: int = 0) -> go.Figure:
+    """Barras horizontales de un ranking de jugadores (del mayor al menor), con «Jugador · Equipo».
+
+    ``escudos``: equipo -> data URI; se dibuja junto a la etiqueta de cada jugador (con ``_con_escudos``).
+    """
     n = len(df)
     pos = list(range(n))
     etiquetas = [f"{j} · {e}" for j, e in zip(df["jugador"], df["equipo"])]
     vals = [float(v) for v in df[columna]]
     fig = go.Figure(go.Bar(
         x=vals, y=pos, orientation="h", name=etiqueta, marker=dict(color=ACENTO),
-        text=[_num(v, 0) for v in vals], textposition="inside", insidetextanchor="end",
+        text=[_num(v, decimales) for v in vals], textposition="inside", insidetextanchor="end",
         textfont=dict(color="#ffffff", size=12), customdata=etiquetas,
-        hovertemplate=f"<b>%{{customdata}}</b><br>%{{x:.0f}} {etiqueta.lower()}<extra></extra>"))
+        hovertemplate=f"<b>%{{customdata}}</b><br>%{{x:.{decimales}f}} {etiqueta.lower()}<extra></extra>"))
     _base(fig, max(260, 28 * n + 70))
     fig.update_layout(bargap=0.3, margin=dict(l=10, r=30, t=10, b=10), showlegend=False)
-    fig.update_xaxes(range=[0, (max(vals) if vals else 1) * 1.15], title=etiqueta, dtick=1 if vals and max(vals) <= 12 else None)
+    entero = decimales == 0 and vals and max(vals) <= 12
+    fig.update_xaxes(range=[0, (max(vals) if vals else 1) * 1.15], title=etiqueta, dtick=1 if entero else None)
     fig.update_yaxes(tickvals=pos, ticktext=etiquetas, range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
+    _con_escudos(fig, list(df["equipo"]), escudos, sizex=0.05, standoff=34)
+    return fig
+
+
+def dependencia_barras(dep, total: int, equipo: str) -> go.Figure:
+    """% de los goles del equipo que hace cada jugador (barras ordenadas, goles entre paréntesis)."""
+    n = len(dep)
+    pos = list(range(n))
+    vals = [float(v) for v in dep["pct_goles"]]
+    fig = go.Figure(go.Bar(
+        x=vals, y=pos, orientation="h", marker=dict(color=ACENTO),
+        text=[f"{_num(v)} % ({int(g)})" for v, g in zip(vals, dep["goles"])], textposition="inside",
+        insidetextanchor="end", textfont=dict(color="#ffffff", size=12), customdata=dep["jugador"],
+        hovertemplate=f"<b>%{{customdata}}</b><br>%{{x:.1f}} % de los {total} goles de {equipo}<extra></extra>"))
+    _base(fig, max(220, 30 * n + 70))
+    fig.update_layout(bargap=0.3, margin=dict(l=10, r=30, t=10, b=10), showlegend=False)
+    fig.update_xaxes(range=[0, 100], ticksuffix=" %", dtick=20)
+    fig.update_yaxes(tickvals=pos, ticktext=list(dep["jugador"]), range=[n - 0.5, -0.5],
+                     gridcolor="rgba(0,0,0,0)")
     return fig
 
 

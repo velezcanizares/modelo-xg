@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### Agregado
+- Página Jugadores completa (E11, S25): filtros de condición Local/Visita, «Mínimo de minutos» (270 por defecto) y «Totales / Por 90'»; pestañas Goles, Asistencias, Goles + asistencias, Tiros, Tiros al arco y Tarjetas (amarillas por 90' y % de partidos con tarjeta); escudos en gráficos y tablas; «Ficha del jugador» partido a partido y «Dependencia goleadora» por equipo. Correcciones: selección vacía bien informada, `cargar_eventos` ya no oculta errores de Supabase, equipos del selector solo con partidos válidos y aviso «Jornadas disponibles desde 2024». 31 pruebas nuevas.
 - Repositorio git en `main` (T0).
 - `.gitignore` con entorno virtual, cachés, credenciales (`.env`, `.streamlit/secrets.toml`) y respaldos locales (T0).
 - `requirements.txt` con las dependencias de los scripts y de las pruebas (T0).

@@ -181,7 +181,8 @@ def test_pagina_posiciones(fake_db):
 def test_pagina_jugadores_todos_y_primeros(fake_db):
     at = _correr("pagina_jugadores.py")
     assert at.title[0].value == "Jugadores"
-    assert [t.label for t in at.tabs] == ["Goleadores", "Asistidores", "Goles + asistencias", "Tarjetas"]
+    assert [t.label for t in at.tabs] == ["Goles", "Asistencias", "Goles + asistencias", "Tiros",
+                                          "Tiros al arco", "Tarjetas"]  # S25
     assert len(at.get("plotly_chart")) >= 4
     at.selectbox(key="ju_alcance").select("Los 6 primeros de la tabla").run()
     assert not at.exception
