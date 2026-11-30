@@ -1,0 +1,59 @@
+# Modelo de machine learning para pronosticar goles, tarjetas y córners
+
+Modelo que estima, para un partido que todavía no se jugó, cuántos goles, tarjetas y córners puede hacer cada equipo, y de ahí la probabilidad de cada línea de apuesta. Se valida de punta a punta, desde la declaración de las variables hasta las pruebas de efectividad.
+Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) programa; `explorador` (Haiku 5.5) escribe las pruebas y la documentación. Al final, `gentle-ai-verify` hace una verificación independiente. Una rama por etapa, y de ahí a `main` y GitHub.
+
+## Specs
+
+- **S1** (usuario, literal): "necesito que hagamos un modelo de machine learning para predicción de eventos como tarjeta amarilla o goles que podría haber en un partido que aun no se ha jugado. La validación debe ser completa, desde declaración de variables hasta pruebas de efectividad del modelo."
+- **S2** (cuestionario): primera versión con "Goles del partido, Tarjetas del partido, Córners del partido". Los eventos de jugador quedan fuera. Cuotas: "Investigar una fuente de cuotas". Dónde se ve: "Página nueva en la app (recomendado)". Actualización: "Automático en la nube".
+- **S3** Objetivos (conteos por equipo y partido): goles (2020–2026), tarjetas (amarilla + segunda amarilla + roja, 2024–2026) y córners (2024–2026). Para cada partido, el modelo estima el valor esperado de cada equipo. De ahí salen, con una distribución de conteo (Poisson, o binomial negativa si hay sobredispersión), las probabilidades de:
+  - goles: más/menos 1,5/2,5/3,5 del partido, ambos marcan y goles de cada equipo;
+  - tarjetas: partido 3,5/4,5/5,5 y por equipo 1,5/2,5;
+  - córners: partido 8,5/9,5/10,5 y por equipo 3,5/4,5/5,5.
+  Los partidos adjudicados en mesa (ADJ) se excluyen.
+- **S4** Variables (M1):
+  - **Diccionario versionado.** Cada variable tiene nombre, definición, fuente (tabla y columnas), momento en que se conoce ("antes del partido") y tratamiento de faltantes.
+  - **Regla anti-fuga:** las variables de un partido con fecha d usan solo partidos con fecha anterior a d (estrictamente). Nunca el propio partido, ni partidos del mismo día, ni posteriores.
+  - **Variables de v1**, para el equipo y para el rival, con promedios ponderados por recencia (vida media en partidos, configurable) y encogidas hacia el promedio de la liga anterior a d (shrinkage con k partidos ficticios):
+    - goles a favor y en contra;
+    - tarjetas propias y del rival;
+    - córners a favor y en contra;
+    - tiros al arco a favor y en contra;
+    - faltas cometidas y recibidas;
+    - lo mismo separado por condición (de local o de visita).
+  - **Variables de contexto:** es_local, neutral, días de descanso desde el partido anterior del equipo, partidos previos en la temporada, promedio de la liga anterior a d (goles, tarjetas y córners por equipo) y tarjetas por partido del árbitro designado en partidos anteriores (encogidas hacia la liga; faltante si no hay árbitro).
+  - **Excluidas en v1, con el motivo en el diccionario:** clima (los datos son observados, no pronosticados), alineaciones (no se conocen antes) y el historial directo entre ambos equipos (muestra muy chica).
+- **S5** Pruebas anti-fuga (M1):
+  1. Cambiar el resultado o las estadísticas de un partido con fecha d no cambia ninguna variable de partidos con fecha ≤ d (ni del mismo día), y sí cambia las de algún partido posterior del mismo equipo.
+  2. El diccionario y las columnas generadas coinciden exactamente (ni variables sin documentar ni documentadas sin generar).
+  3. Las variables de un equipo sin partidos previos usan el promedio de la liga y quedan marcadas.
+- **S6** Modelos (M2): referencias (promedio de la liga anterior a d; para goles, además Dixon-Coles de `pronosticos_backtest` donde haya); regresión de Poisson regularizada; y gradient boosting con pérdida Poisson. Se elige con la validación de M3, nunca a ojo.
+- **S7** Validación (M3):
+  - Backtest walk-forward jornada a jornada en 2025 y 2026: para cada jornada se entrena con lo anterior y se predice esa jornada.
+  - Métricas por mercado: log loss, Brier, error del valor esperado y calibración (tabla y curva por deciles), cada una comparada con las referencias.
+  - Intervalos bootstrap de la diferencia y conclusión explícita de si mejora o no.
+  - Informe en `docs/modelo/validacion.md`.
+- **S8** Cuotas (M4): **en pausa** por pedido del usuario. El dataset de Kaggle (OddsPortal) trae Chile 2019–2021 con 1X2 y más/menos 2,5 (Pinnacle, Bet365 y máximo). Está guardado localmente en `datos_externos/` (no se publica, licencia sin verificar).
+- **S9** Persistencia (M5): tablas `pronosticos_ml` y `validacion_ml` en Supabase.
+- **S10** App (M6): páginas "Pronósticos" y "Confiabilidad del modelo".
+- **S11** Automatización (M7): GitHub Actions entrena y pronostica cada día con los datos de Supabase. El usuario carga la clave en los Secrets de GitHub. La descarga desde FBref sigue en el Mac (Cloudflare bloquea la nube).
+- **S12** Dependencias: `scikit-learn` y `scipy` en el entorno del modelo y en `requirements.txt` de la raíz, pero no en `app/requirements.txt`.
+
+## Tasks
+
+| ID | Specs | Ruta | Estado | Commit |
+|---|---|---|---|---|
+| M1 | S3-S5, S12 | variables + diccionario + pruebas anti-fuga: explorador RED → implementador → explorador GREEN + docs | en curso | — |
+| M2 | S6 | modelos | pendiente | — |
+| M3 | S7 | validación walk-forward + informe + verificación independiente (Risk: item 6) | pendiente | — |
+| M4 | S8 | cuotas | en pausa (usuario) | — |
+| M5 | S9 | tablas en Supabase (MCP) | pendiente | — |
+| M6 | S10 | páginas de la app | pendiente | — |
+| M7 | S11 | GitHub Actions (Risk: items 2 y 5) | pendiente | — |
+
+## Log
+
+- **L1** (usuario): el texto de S1.
+- **L2** (usuario, cuestionario): las respuestas de S2. Investigación de cuotas: football-data.co.uk no tiene Chile; OddsPortal prohíbe el scraping; The Odds API cubre Chile desde 2022 (pago). El dataset de Kaggle tiene Chile 2019–2021 con más/menos 2,5 (verificado: la probabilidad implícita media 0,506 frente a una frecuencia real de 0,491, y un margen de Pinnacle de 3,8 %).
+- **L3** (usuario): "tratemos con kaggle", y después "arranca dejando lo de las cuotas en pausa de momento (m4)". Plan aprobado; M4 queda en pausa. Rama `feat/ml-variables`. Se instalaron scikit-learn y scipy en `.venv`.

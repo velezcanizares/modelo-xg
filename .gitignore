@@ -16,3 +16,6 @@ respaldos/
 # Respuestas cacheadas de bajar_imagenes.py
 cache_imagenes/
 jugadores/
+
+# Datos de terceros sin licencia verificada (no se publican)
+datos_externos/

@@ -13,3 +13,6 @@ curl_cffi          # opcional: bajar_jugadores_fbref.py
 seleniumbase       # opcional: bajar_jugadores_fbref.py
 # Pruebas
 pytest
+# Modelo de pronósticos (modelo/)
+scikit-learn
+scipy
