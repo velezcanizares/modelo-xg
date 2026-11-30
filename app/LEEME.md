@@ -14,6 +14,12 @@ App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estad�
 - **Fuente:** Chile, FBref; las demás ligas, la API pública de ESPN (`bajar_espn.py`). La jornada de las ligas ESPN es aproximada: el número de partido de cada equipo en la fase regular (un partido postergado cae en una jornada posterior). Los minutos por jugador salen de titularidad, cambios y rojas (hasta el 90).
 - La tabla de posiciones usa solo la fase regular.
 
+## Actualizar datos (E13)
+
+- En la barra lateral: «Última actualización: <fecha y hora de Chile> (correcta / con errores / en curso)» y el botón **Actualizar datos**, que trae de ESPN los partidos nuevos de todas las ligas (cerca de 1 minuto) y limpia la caché de la app.
+- Para escribir, la app necesita `SUPABASE_SECRET_KEY` en sus secrets (Streamlit Cloud → Settings → Secrets); sin ella el botón avisa y no hace nada. Entre una corrida y la siguiente deben pasar 15 minutos.
+- Además corre sola los lunes y jueves a las 00:00 y los sábados a las 20:00 (hora de Chile). Cada corrida queda en la tabla `actualizaciones`.
+
 ## Tendencias de la liga: qué muestra
 
 - **Encabezado**: "Datos hasta el <fecha del último partido> · <n> partidos" de la temporada elegida.

@@ -62,7 +62,7 @@ def leer_jugadores(ruta: Path) -> pd.DataFrame:
 
 def subir_calendarios(calendarios):
     for f in calendarios:
-        n = db.reemplazar("fbref_calendario", f, temporada=int(f.temporada.iloc[0]))
+        n = db.reemplazar("fbref_calendario", f, temporada=int(f.temporada.iloc[0]), liga="CHI")
         print(f"  fbref_calendario {int(f.temporada.iloc[0])}: {n} filas")
 
 
@@ -72,7 +72,7 @@ def subir_partidos(r: pd.DataFrame):
 
 def subir_jugadores(j: pd.DataFrame):
     for t, g in j.groupby("temporada"):
-        print(f"  jugadores_partido {t}: {db.reemplazar('jugadores_partido', g, temporada=int(t))} filas")
+        print(f"  jugadores_partido {t}: {db.reemplazar('jugadores_partido', g, temporada=int(t), liga='CHI')} filas")
 
 
 def main():

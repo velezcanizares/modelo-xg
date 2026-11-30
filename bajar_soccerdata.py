@@ -202,7 +202,8 @@ def main():
     calendarios = []
     for (temporada, _), tabla in zip(tablas, homologados):
         n = db_supabase.reemplazar("fbref_calendario",
-                                   cargar_supabase.tabla_calendario(tabla, temporada), temporada=temporada)
+                                   cargar_supabase.tabla_calendario(tabla, temporada), temporada=temporada,
+                                   liga="CHI")  # solo Chile: la tabla tiene otras ligas (E12)
         print(f"  fbref_calendario {temporada}: {n} filas guardadas")
         if args.csv:
             FUENTES.mkdir(exist_ok=True)
@@ -213,7 +214,7 @@ def main():
 
     if df is not None:
         for t, g in df.groupby("temporada"):
-            n = db_supabase.reemplazar("jugadores_partido", g, temporada=int(str(t)[:4]))
+            n = db_supabase.reemplazar("jugadores_partido", g, temporada=int(str(t)[:4]), liga="CHI")
             print(f"  jugadores_partido {t}: {n} filas, {g.match_id.nunique()} partidos")
         if args.csv:
             df.to_csv(FUENTES / "fbref_jugadores_partido.csv", index=False)
