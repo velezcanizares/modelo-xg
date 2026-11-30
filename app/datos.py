@@ -1,4 +1,8 @@
-"""Lectura de datos desde Supabase para la app (S13). Caché de 1 hora."""
+"""Lectura de datos desde Supabase para la app (S13). Caché de 1 hora.
+
+E12: todas las lecturas se filtran por la liga elegida (``liga_actual``, guardada en ``st.session_state``
+por el selector de ``app.py``; por defecto Chile). La caché se guarda por liga.
+"""
 from __future__ import annotations
 
 import sys
@@ -13,11 +17,97 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import db_supabase  # noqa: E402
 import estadisticas  # noqa: E402
 
+LIGA_POR_DEFECTO = "CHI"
+LIGAS_RESPALDO = [{"codigo": "CHI", "nombre": "Primera División de Chile", "pais": "Chile", "orden": 1,
+                   "temporada_cruzada": False}]
+
+
+def liga_actual() -> str:
+    """Código de la liga elegida en el selector (``CHI`` si no hay selector, como en las pruebas)."""
+    try:
+        return st.session_state.get("liga") or LIGA_POR_DEFECTO
+    except Exception:  # noqa: BLE001 - fuera de Streamlit
+        return LIGA_POR_DEFECTO
+
 
 @st.cache_data(ttl=3600)
+def cargar_ligas() -> list[dict]:
+    """Tabla ``ligas`` (migración 002) ordenada; si no existe, solo Chile."""
+    try:
+        df = db_supabase.leer("ligas", orden="orden")
+    except Exception:  # noqa: BLE001 - base sin la migración 002
+        return LIGAS_RESPALDO
+    if len(df) == 0 or "codigo" not in df:
+        return LIGAS_RESPALDO
+    return df.to_dict("records")
+
+
+def info_liga(codigo: str | None = None) -> dict:
+    codigo = codigo or liga_actual()
+    return next((x for x in cargar_ligas() if x.get("codigo") == codigo),
+                {"codigo": codigo, "nombre": codigo, "pais": "", "temporada_cruzada": False})
+
+
+def nombre_liga(codigo: str | None = None) -> str:
+    return info_liga(codigo).get("nombre") or (codigo or liga_actual())
+
+
+TORNEOS = {1: "Apertura", 2: "Apertura (playoffs)", 3: "Clausura", 4: "Clausura (playoffs)"}
+
+
+FUENTE_ESPN = ("**Fuente:** base Supabase del proyecto (API pública de ESPN, cargada con `bajar_espn.py`). "
+               "Jornada aproximada: número de partido de cada equipo en la fase regular.")
+
+
+def fuente(texto_chile: str, reemplazo: tuple[str, str] | None = None) -> str:
+    """Nota de fuente de la página: la de Chile tal cual; en las ligas ESPN, la fuente cambia."""
+    if liga_actual() == LIGA_POR_DEFECTO:
+        return texto_chile
+    if reemplazo and reemplazo[0] in texto_chile:
+        return texto_chile.replace(reemplazo[0], reemplazo[1])
+    return FUENTE_ESPN
+
+
+def indice_temporada(temporadas: list[int]) -> int:
+    """Índice de la temporada que se elige por defecto: la última, salvo que sea de playoffs (Argentina),
+    en cuyo caso la última de fase regular."""
+    for i in range(len(temporadas) - 1, -1, -1):
+        t = int(temporadas[i])
+        if not (t > 9999 and t % 10 in (2, 4)):
+            return i
+    return max(len(temporadas) - 1, 0)
+
+
+def etiqueta_temporada(temporada: int, codigo: str | None = None) -> str:
+    """2025 -> «2025-26» en las ligas de temporada cruzada (Europa); si no, «2025»."""
+    t = int(temporada)
+    if t > 9999:  # año*10 + torneo (Argentina, ver bajar_espn.codigo_temporada)
+        return f"{t // 10} {TORNEOS.get(t % 10, '')}".strip()
+    return f"{t}-{str(t + 1)[-2:]}" if info_liga(codigo).get("temporada_cruzada") else str(t)
+
+
+def _leer(tabla: str, liga: str, orden: str | None = None, **filtros) -> pd.DataFrame:
+    """Lee ``tabla`` filtrada por liga. Una base sin la columna ``liga`` (antes de la migración 002) solo
+    tiene Chile: se lee sin filtro y se devuelve vacía para las demás ligas."""
+    try:
+        return db_supabase.leer(tabla, orden=orden, liga=liga, **filtros)
+    except Exception as e:  # noqa: BLE001
+        if "liga" not in str(e).lower():
+            raise
+        return db_supabase.leer(tabla, orden=orden, **filtros) if liga == LIGA_POR_DEFECTO else pd.DataFrame()
+
+
 def cargar_partidos() -> pd.DataFrame:
-    """Tabla ``partidos``; los números llegan como JSON, así que se convierten."""
-    df = db_supabase.leer("partidos", orden="fecha")
+    """Tabla ``partidos`` de la liga elegida; los números llegan como JSON, así que se convierten."""
+    return _cargar_partidos(liga_actual())
+
+
+@st.cache_data(ttl=3600)
+def _cargar_partidos(liga: str) -> pd.DataFrame:
+    df = _leer("partidos", liga, orden="fecha")
+    if len(df) == 0:
+        return pd.DataFrame(columns=["temporada", "fecha", "local", "visita", "goles_local", "goles_visita",
+                                     "neutral", "fin_partido", "total_goles"])
     for c in ("temporada", "goles_local", "goles_visita", "total_goles", "neutral"):
         if c in df:
             df[c] = pd.to_numeric(df[c], errors="coerce")
@@ -29,10 +119,14 @@ def cargar_partidos() -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
-@st.cache_data(ttl=3600)
 def cargar_calendario() -> pd.DataFrame:
-    """Tabla ``fbref_calendario`` (temporada, local, visita, wk)."""
-    df = db_supabase.leer("fbref_calendario")
+    """Tabla ``fbref_calendario`` de la liga elegida (temporada, local, visita, wk)."""
+    return _cargar_calendario(liga_actual())
+
+
+@st.cache_data(ttl=3600)
+def _cargar_calendario(liga: str) -> pd.DataFrame:
+    df = _leer("fbref_calendario", liga)
     if len(df) == 0:
         return pd.DataFrame(columns=["temporada", "local", "visita", "wk"])
     df = df[["temporada", "local", "visita", "wk"]].copy()
@@ -51,12 +145,16 @@ COLUMNAS_EVENTOS = ["temporada", "fecha", "match_id", "local", "visita", "equipo
                     "jugador", "tipo", "minuto", "minuto_extra"]
 
 
-@st.cache_data(ttl=3600)
 def cargar_eventos() -> pd.DataFrame:
-    """Tabla ``eventos_partido`` (S16). Si falta (tabla inexistente) o está vacía devuelve un DataFrame vacío;
-    cualquier otro error se propaga."""
+    """Tabla ``eventos_partido`` (S16) de la liga elegida. Si falta (tabla inexistente) o está vacía devuelve
+    un DataFrame vacío; cualquier otro error se propaga."""
+    return _cargar_eventos(liga_actual())
+
+
+@st.cache_data(ttl=3600)
+def _cargar_eventos(liga: str) -> pd.DataFrame:
     try:
-        df = db_supabase.leer("eventos_partido")
+        df = _leer("eventos_partido", liga)
     except Exception as e:  # noqa: BLE001 - solo se silencia la tabla inexistente
         texto = str(e).lower()
         if "does not exist" not in texto and "could not find the table" not in texto:
@@ -79,14 +177,18 @@ COLUMNAS_STATS = ["temporada", "fecha", "match_id", "local", "visita", "equipo",
                   "posesion", "faltas", "corners", "tiros", "tiros_al_arco"]
 
 
-@st.cache_data(ttl=3600)
 def cargar_estadisticas_equipo() -> pd.DataFrame:
-    """Tabla ``estadisticas_equipo_partido`` (S16): una fila por equipo y partido.
+    """Tabla ``estadisticas_equipo_partido`` (S16) de la liga elegida: una fila por equipo y partido.
 
     Si está vacía devuelve un DataFrame vacío con las columnas esperadas. Un fallo de lectura se propaga
     (la página lo muestra como error de Supabase).
     """
-    df = db_supabase.leer("estadisticas_equipo_partido")
+    return _cargar_estadisticas_equipo(liga_actual())
+
+
+@st.cache_data(ttl=3600)
+def _cargar_estadisticas_equipo(liga: str) -> pd.DataFrame:
+    df = _leer("estadisticas_equipo_partido", liga)
     if len(df) == 0:
         return pd.DataFrame(columns=COLUMNAS_STATS)
     for c in ("temporada", "posesion", "faltas", "corners", "tiros", "tiros_al_arco"):
@@ -98,11 +200,15 @@ def cargar_estadisticas_equipo() -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
-@st.cache_data(ttl=3600)
 def cargar_calendario_arbitro() -> pd.DataFrame:
-    """Tabla ``fbref_calendario`` con ``arbitro`` (temporada, local, visita, wk, arbitro)."""
+    """Tabla ``fbref_calendario`` de la liga elegida, con ``arbitro`` (temporada, local, visita, wk, arbitro)."""
+    return _cargar_calendario_arbitro(liga_actual())
+
+
+@st.cache_data(ttl=3600)
+def _cargar_calendario_arbitro(liga: str) -> pd.DataFrame:
     columnas = ["temporada", "local", "visita", "wk", "arbitro"]
-    df = db_supabase.leer("fbref_calendario")
+    df = _leer("fbref_calendario", liga)
     if len(df) == 0:
         return pd.DataFrame(columns=columnas)
     if "arbitro" not in df:
@@ -122,10 +228,14 @@ def cargar_equipos() -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- E11: Jugadores y posiciones
-@st.cache_data(ttl=3600)
 def cargar_jugadores_crudo(temporada: int) -> pd.DataFrame:
-    """Tabla ``jugadores_partido`` de una temporada (se filtra en Supabase para no traer las ~21.000 filas)."""
-    return db_supabase.leer("jugadores_partido", temporada=int(temporada))
+    """Tabla ``jugadores_partido`` de una temporada de la liga elegida (se filtra en Supabase)."""
+    return _cargar_jugadores_crudo(liga_actual(), int(temporada))
+
+
+@st.cache_data(ttl=3600)
+def _cargar_jugadores_crudo(liga: str, temporada: int) -> pd.DataFrame:
+    return _leer("jugadores_partido", liga, temporada=int(temporada))
 
 
 def cargar_jugadores(temporada: int) -> pd.DataFrame:

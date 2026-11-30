@@ -24,7 +24,7 @@ AVISO_JORNADAS = "Jornadas disponibles desde 2024"
 CONDICIONES = {"Todos": "todos", "Local": "local", "Visita": "visita"}
 MODOS = {"Totales": "totales", "Por 90'": "por90"}
 DEFINICIONES = ("**Definiciones:** goles, asistencias, penales, tiros y minutos salen de las planillas de "
-                "jugadores de FBref (`jugadores_partido`); tarjetas y su minuto, de `eventos_partido` "
+                "jugadores (FBref en Chile, ESPN en las demás ligas; `jugadores_partido`); tarjetas y su minuto, de `eventos_partido` "
                 "(amarilla + segunda amarilla + roja). Se excluyen los partidos ADJ. PJ = partidos con "
                 "minutos. Por 90' = valor ÷ minutos × 90. El mínimo de minutos aplica a los rankings. "
                 "% de partidos con tarjeta = partidos con al menos una tarjeta ÷ PJ. Un jugador que "
@@ -51,7 +51,7 @@ def uris(equipos) -> dict:
 def filtros(partidos, calendario):
     temporadas = sorted(int(t) for t in partidos["temporada"].unique())
     c1, c2, c3 = st.columns([1, 1.6, 2])
-    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, key="ju_temporada")
+    temp = c1.selectbox("Temporada", temporadas, index=datos.indice_temporada(temporadas), format_func=datos.etiqueta_temporada, key="ju_temporada")
     jornadas = sorted(int(j) for j in est.preparar(partidos[partidos["temporada"] == temp], calendario)
                       ["jornada"].dropna().unique())
     desde = hasta = None
@@ -174,7 +174,7 @@ def seccion_tarjetas(sel, ev_sel, equipos, temp, modo, minimo):
     fila = tarj.iloc[nombres.index(elegido)]
     pc = js.minutos_tarjetas_jugador(ev_sel, fila["jugador"], fila["equipo"])
     liga = eqs.minutos_tarjetas(ev_sel)
-    st.plotly_chart(gr.minutos_tarjetas_barras(pc, liga, fila["jugador"], nombre_ref=f"Liga {temp}"),
+    st.plotly_chart(gr.minutos_tarjetas_barras(pc, liga, fila["jugador"], nombre_ref=f"Liga {datos.etiqueta_temporada(temp)}"),
                     width="stretch", key="tarjetas_minuto")
     st.caption(f"{fila['jugador']}: {int(fila['total'])} tarjetas en la selección. El trazo punteado es el "
                "reparto de todas las tarjetas de la liga en la misma selección. Muestra chica: con pocas "
@@ -233,7 +233,7 @@ def main():
         st.warning("No hay partidos cargados en Supabase.")
         st.stop()
     st.title("Jugadores")
-    st.caption("Primera División de Chile · goleadores, asistidores, tarjetas, ficha y dependencia goleadora")
+    st.caption(f"{datos.nombre_liga()} · goleadores, asistidores, tarjetas, ficha y dependencia goleadora")
     temp, desde, hasta, alcance, equipos, condicion, minimo, modo, disponibles = filtros(partidos, calendario)
     try:
         jug = datos.cargar_jugadores(temp)
@@ -246,9 +246,9 @@ def main():
     sel = js.filtrar_condicion(est.filtrar(jug, temp, desde, hasta), condicion)
     jugados = est.filtrar(est.preparar(partidos, calendario), temp, desde, hasta)
     ev_sel = eqs.eventos_de(eventos, jugados)
-    st.caption(f"{alcance} · {temp} · {len(jugados)} partidos")
+    st.caption(f"{alcance} · {datos.etiqueta_temporada(temp)} · {len(jugados)} partidos")
     if jug.attrs.get("sin_cruce"):
-        st.caption(f"⚠ {jug.attrs['sin_cruce']} filas de planillas de {temp} no cruzan con un partido jugado "
+        st.caption(f"⚠ {jug.attrs['sin_cruce']} filas de planillas de {datos.etiqueta_temporada(temp)} no cruzan con un partido jugado "
                    "(adjudicado en mesa o equipo fuera del catálogo) y no se cuentan.")
     if len(js.ranking_metrica(sel, "goles", "totales", minimo, equipos)) == 0:
         st.info("No hay datos de jugadores con estos filtros")

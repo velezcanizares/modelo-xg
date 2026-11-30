@@ -54,6 +54,7 @@ def signo(v, d):
 
 def rango_hist(hist: pd.DataFrame) -> str:
     a, b = int(hist["temporada"].min()), int(hist["temporada"].max())
+    a, b = datos.etiqueta_temporada(a), datos.etiqueta_temporada(b)
     return f"{a}" if a == b else f"{a}–{b}"
 
 
@@ -72,7 +73,7 @@ def cargar_filas() -> pd.DataFrame:
 def filtros(filas: pd.DataFrame):
     temporadas = sorted(int(t) for t in filas["temporada"].unique())
     c1, c2, c3, c4 = st.columns([1, 1.6, 1.8, 2])
-    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, key="eq_temporada")
+    temp = c1.selectbox("Temporada", temporadas, index=datos.indice_temporada(temporadas), format_func=datos.etiqueta_temporada, key="eq_temporada")
     de_temp = filas[filas["temporada"] == temp]
     jornadas = sorted(int(j) for j in de_temp["jornada"].dropna().unique())
     with c2:
@@ -103,7 +104,7 @@ def encabezado(sel_todos: pd.DataFrame):
     izq, der = st.columns([3, 2])
     with izq:
         st.title("Equipos")
-        st.caption("Primera División de Chile · córners, tarjetas, tiros y faltas")
+        st.caption(f"{datos.nombre_liga()} · córners, tarjetas, tiros y faltas")
     with der:
         u = eqs.partidos_unicos(sel_todos)
         fecha = u["fecha"].max() if len(u) else pd.NaT
@@ -137,7 +138,7 @@ def indicadores(caja, sel, hist, temp, lc, lt, lc_txt, lt_txt):
                           delta_color="off")
                 st.caption(f"frente al histórico {rango_hist(hist)} ({est.fmt_num(ref, d)}{suf})"
                            if ref is not None else "sin histórico para comparar")
-        st.caption(f"{temp} · n = {n} partidos")
+        st.caption(f"{datos.etiqueta_temporada(temp)} · n = {n} partidos")
 
 
 # ---------- ficha de equipo (S23) ----------
@@ -168,7 +169,7 @@ def ficha_equipo(sel, hist, resaltado, temp, lc_txt, lt_txt):
     with c_tit:
         st.subheader(f"Ficha de {resaltado}")
         pos = mios["posesion"].mean()
-        st.caption(f"PJ {len(mios)} · Temporada {temp} · Posesión media "
+        st.caption(f"PJ {len(mios)} · Temporada {datos.etiqueta_temporada(temp)} · Posesión media "
                    f"{'—' if pos != pos else est.fmt_num(pos, 1) + ' %'}")
     etiquetas = {"corners_favor_pp": "Córners a favor / partido", "tarjetas_pp": "Tarjetas propias / partido",
                  "arco_favor_pp": "Tiros al arco / partido", "faltas_pp": "Faltas / partido"}
@@ -426,7 +427,7 @@ def tablero_seccion(sel, temp, lc_txt, lt_txt, lc, lt, resaltado):
              "width:130px;height:12px;border-radius:3px;border:1px solid #dde2ea;vertical-align:middle")
     st.markdown(f"<p style='font-size:13px;color:#1b2430'>Percentil en la columna: bajo "
                 f"<span style='{barra}'></span> alto · Ordena con «Ordenar por» · «/pp» = por partido · "
-                f"% sobre la línea = partidos de {temp} que la superan · el nombre completo de cada "
+                f"% sobre la línea = partidos de {datos.etiqueta_temporada(temp)} que la superan · el nombre completo de cada "
                 f"columna aparece al pasar el cursor por el encabezado</p>", unsafe_allow_html=True)
     with st.expander("Ver tabla de datos"):
         st.dataframe(tabla_datos(tab, prom, lc_txt, lt_txt), hide_index=True, width="stretch")
@@ -445,7 +446,7 @@ def seccion_arbitros(sel_todos, hist, temp, lt, lt_txt, clave="arbitros"):
         st.info("Esta selección no tiene árbitros registrados.")
         return
     ref = eqs.kpis_liga(hist, 9.5, lt)["tarjetas_pp"] if len(hist) else None
-    st.caption(f"Ranking {temp} por tarjetas por partido. La línea punteada es el promedio de la liga "
+    st.caption(f"Ranking {datos.etiqueta_temporada(temp)} por tarjetas por partido. La línea punteada es el promedio de la liga "
                f"en {rango_hist(hist) if len(hist) else 'el histórico'}"
                + (f" ({est.fmt_num(ref, 2)})" if ref is not None else "")
                + f". En gris, árbitros con menos de {eqs.MUESTRA_MINIMA_ARBITRO} partidos: muestra baja.")
@@ -469,13 +470,13 @@ def seccion_minutos(sel_todos, hist, eventos, temp, clave="minutos"):
     ph = eqs.minutos_tarjetas(eqs.eventos_de(eventos, hist)) if len(hist) else None
     if ph is not None and ph.isna().all():
         ph = None
-    st.caption(f"% de las tarjetas de {temp} por tramo del partido. El trazo punteado indica el histórico"
+    st.caption(f"% de las tarjetas de {datos.etiqueta_temporada(temp)} por tramo del partido. El trazo punteado indica el histórico"
                + (f" {rango_hist(hist)}." if ph is not None else ": no hay histórico para comparar."))
     st.plotly_chart(gr.minutos_tarjetas_barras(pct, ph, str(temp)), width="stretch", key=clave)
     top = pct.idxmax()
-    st.caption(f"El tramo {top}' concentra el {est.fmt_num(pct.max())} % de las tarjetas de {temp}.")
+    st.caption(f"El tramo {top}' concentra el {est.fmt_num(pct.max())} % de las tarjetas de {datos.etiqueta_temporada(temp)}.")
     t = pd.DataFrame({"Tramo": [f"{x}'" for x in pct.index],
-                      f"{temp} %": [est.fmt_num(v) for v in pct]})
+                      f"{datos.etiqueta_temporada(temp)} %": [est.fmt_num(v) for v in pct]})
     if ph is not None:
         t["Histórico %"] = [est.fmt_num(v) for v in ph]
     tabla_en_expander(t)
@@ -536,7 +537,7 @@ def mercado_corners(sel, hist, temp, resaltado):
     if len(jor) == 0:
         st.info(AVISO_JORNADAS)
     else:
-        st.caption(f"Córners totales por partido de cada jornada de {temp}; la línea punteada es el histórico.")
+        st.caption(f"Córners totales por partido de cada jornada de {datos.etiqueta_temporada(temp)}; la línea punteada es el histórico.")
         st.plotly_chart(gr.mercado_jornada_barras(jor, h["corners_pp"] if h else None, "Córners por partido",
                                                   1), width="stretch", key="pm_corners_jornada")
         tabla_en_expander(pd.DataFrame({"Jornada": jor["jornada"], "Partidos": jor["partidos"],
@@ -657,7 +658,7 @@ def main():
     with tab_tablero:
         with st.container(border=True):
             izq, c0, c1, c2 = st.columns([2, 1.4, 2, 2], vertical_alignment="bottom")
-            izq.subheader(f"Tablero por equipo, {temp}")
+            izq.subheader(f"Tablero por equipo, {datos.etiqueta_temporada(temp)}")
             with c0:
                 alcance = segmentado("Equipos", ALCANCE_TABLERO, ALCANCE_TABLERO[0], "eq_alcance")
             with c1:
@@ -687,7 +688,7 @@ def main():
     with indicadores_ficha:
         ficha_equipo(sel, hist, resaltado, temp, lc_txt, lt_txt)
     st.divider()
-    st.caption(FUENTE)
+    st.caption(datos.fuente(FUENTE))
     st.caption(DEFINICIONES)
 
 

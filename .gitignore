@@ -19,3 +19,5 @@ jugadores/
 
 # Datos de terceros sin licencia verificada (no se publican)
 datos_externos/
+# Respuestas cacheadas de bajar_espn.py
+cache_espn/
