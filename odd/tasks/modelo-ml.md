@@ -74,6 +74,20 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
   - **Elección:** el modelo elegido de cada mercado es el de menor log loss entre **todos**, incluida la referencia. Si gana la referencia, el veredicto es "sin mejora (gana la referencia)". El informe aclara que la elección y la prueba usan los mismos datos, con sesgo leve.
   - **Referencia más exigente, `liga_condicion`:** promedio del objetivo en entrenamiento separado por local y visita. Separa la mejora real de la simple localía. El informe muestra la diferencia y el IC también contra `liga_condicion`, y en la conclusión distingue las mejoras que sobreviven a esa referencia.
 
+- **S16** Pronósticos y persistencia (M5), en `modelo/pronosticar.py`:
+  - **`partidos_por_jugar(calendario, partidos, liga="CHI", desde=None)`:** filas del calendario de la liga sin marcador, sin partido jugado y con fecha mayor o igual a `desde` (por defecto, hoy en Chile).
+  - **`variables_para_pronostico(...)`:** agrega a las filas históricas una fila por equipo y partido por jugar, con objetivos NaN, y calcula las variables con `construir_variables`. Las filas por jugar **no aportan nada** al historial: un partido por jugar nunca afecta a otro por jugar.
+  - **`pronosticar(X_hist, X_futuro, modelos=None)`:** por cada objetivo (goles, tarjetas, córners) entrena el modelo de producción `ModeloPoisson(alpha=1.0)` con todas las filas entrenables. La dispersión se estima en entrenamiento. Devuelve, por partido por jugar y mercado (los 24 de S14), `fecha, jornada, local, visita, mercado, prob, lambda_local, lambda_visita, modelo`.
+  - **Confiabilidad:** `pronostico_con_confianza(pron, validacion)` agrega a cada mercado el veredicto de la última validación frente a `liga` y a `liga_condicion`, con la etiqueta "confiable" solo si mejora a las dos.
+  - **Tablas nuevas** (migración `003_modelo_ml.sql`, con lectura pública y escritura solo con la clave secreta, igual que las demás):
+    - `pronosticos_ml`: una fila por partido y mercado, con `generado` y `version_modelo`.
+    - `validacion_ml`: resumen por mercado de la última validación, con `generado`, n, modelo elegido, log loss de cada modelo, Δ e IC frente a cada referencia y veredictos.
+    - `calibracion_ml`: bins de calibración por mercado y modelo.
+  - **CLI:** `python -m modelo.pronosticar [--guardar] [--validar]`.
+    - Sin `--guardar` solo imprime y no escribe.
+    - Con `--guardar` reemplaza los pronósticos de partidos por jugar (borra los de fecha ≥ hoy en Chile e inserta los nuevos) y valida antes de escribir.
+    - Con `--validar` además corre la validación de M3 y reemplaza `validacion_ml` y `calibracion_ml`.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -82,7 +96,7 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 | M2 | S6, S13 | modelos: explorador RED → implementador → GREEN | hecho | ver git log |
 | M3 | S7, S14, S15 | validación walk-forward + informe + verificación independiente (Risk: item 6) | hecho (verificado) | b63e7f0, ab048bf |
 | M4 | S8 | cuotas | en pausa (usuario) | — |
-| M5 | S9 | tablas en Supabase (MCP) | pendiente | — |
+| M5 | S9, S16 | pronósticos + tablas en Supabase: explorador RED → implementador → migración por MCP → carga | en curso | — |
 | M6 | S10 | páginas de la app | pendiente | — |
 | M7 | S11 | GitHub Actions (Risk: items 2 y 5) | pendiente | — |
 
@@ -99,3 +113,4 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 - **L6** M2 hecho: `modelo/modelos.py` (ModeloLiga, ModeloPoisson, ModeloGBM, dispersión y probabilidades); la suite da 624 passed. Control rápido del orquestador (no reemplaza a M3): entrenar con <2026 y probar en 2026. Log-verosimilitud media liga / Poisson / GBM: goles −1,541 / −1,516 / −1,524; tarjetas −1,795 / −1,778 / −1,818; córners −2,406 / −2,386 / −2,490. El Poisson mejora en los tres; el GBM sobreajusta en tarjetas y córners. En el árbol de trabajo hay archivos duplicados con " 2" en el nombre (escudos, tests y migración 002), creados fuera de esta sesión, probablemente por una copia de Finder o iCloud; no se tocan.
 - **L7** Verificación independiente de M3 (gentle-ai-verify, candidato b63e7f0). **Sin fugas**: una perturbación de todo lo posterior a D da 0 cambios en 4 fechas, un espía en 62 bloques no ve fechas ≥ inicio, y una prueba nula da 0 de 240 veredictos "mejora" con ruido puro. El emparejamiento, las fórmulas y la comparación con Dixon-Coles están bien. Bloqueantes: B1, el bootstrap del conteo por fila en vez de por partido (`validacion.py:362`), y B2, una calibración incompleta frente a S7. Advertencias: bins de ancho fijo, el modelo elegido muestra `poisson` aunque gane la referencia, la dispersión se calcula dentro de la muestra y las 9 mejoras son líneas por equipo, posiblemente solo localía. Se resuelve con S15.
 - **L8** Recheck del verificador sobre ab048bf: B1 cumplido (bootstrap por partido, IC idéntico a su cálculo propio), B2 cumplido (24 mercados, bins por cuantiles, 24 SVG válidos y enlazados), y sin fugas en `ModeloLigaCondicion` ni en la nueva regla de elección. Resultado final sobre 2025–2026 (470 partidos): frente a `liga`, 9 mejoras; frente a `liga_condicion` (localía) sobreviven 5, todas en córners por equipo (más de 3,5/4,5 local y visita, más de 5,5 local). Ningún mercado del partido (goles, ambos marcan, tarjetas o córners totales) mejora a las referencias ni a Dixon-Coles. M3 queda cerrado.
+- **L9** (usuario): "sigamos con lo que estabamos". M3 se subió a main (1669065). La revisión nativa no fue posible porque el cambio excede el presupuesto de contexto (2.889 líneas, en su mayoría 24 SVG); lo cubren dos rondas de verificación independiente. M5 arranca en la rama `feat/ml-pronosticos`.
