@@ -54,13 +54,27 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
     - Todas devuelven valores en [0, 1] y son consistentes: la probabilidad baja al subir la línea.
   - **Selección:** la hace M3 por log loss walk-forward; M2 no elige.
 
+- **S14** Contrato de M3 (decisión del orquestador), en `modelo/validacion.py`:
+  - **`walk_forward(X, objetivo, modelos, temporadas=(2025, 2026), por="jornada")`.** Para cada fecha de partido de las temporadas de prueba, en orden (la jornada se aproxima por la fecha cuando falta), entrena cada modelo solo con filas entrenables de fechas anteriores y predice las filas de esa fecha. La dispersión se estima en entrenamiento.
+    - Devuelve una fila por equipo-partido de prueba: identificadores, objetivo observado, λ de cada modelo y dispersión.
+    - Para que no sea lento se reentrena por bloque: cada `reentrenar_cada` fechas, por defecto 7 días. Nunca se usan datos de la fecha predicha ni posteriores.
+  - **`probabilidades_mercados(pred)`**, por partido (local + visita) y modelo:
+    - goles: más de 1,5/2,5/3,5 del partido, ambos marcan y goles por equipo más de 0,5/1,5;
+    - tarjetas: partido más de 3,5/4,5/5,5 y por equipo más de 1,5/2,5;
+    - córners: partido más de 8,5/9,5/10,5 y por equipo más de 3,5/4,5/5,5;
+    - más el resultado observado (0/1).
+  - **Métricas:** `log_loss` y `brier` binarias por mercado; `log_verosimilitud` del conteo; MAE de λ; `calibracion(p, y, bins=10)` (por decil: p media, frecuencia observada y n); y `bootstrap_diferencia(métrica_a, métrica_b, n=2000, semilla)` por partido, con media e IC 95 %.
+  - **Referencia Dixon-Coles para goles:** cuando `pronosticos_backtest` tenga el partido, sus probabilidades de más de 2,5 y ambos marcan se evalúan con las mismas métricas.
+  - **`informe(...) -> str`:** markdown en español con datos, protocolo, tablas por mercado (modelo frente a las referencias, IC y veredicto "mejora significativa", "sin diferencia significativa" o "peor") y calibración. Se escribe en `docs/modelo/validacion.md` con `python -m modelo.validacion`.
+  - **Regla de veredicto:** se elige el modelo de menor log loss medio por mercado; es "significativo" solo si el IC 95 % del bootstrap de la diferencia frente a la referencia excluye 0.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | M1 | S3-S5, S12 | variables + diccionario + pruebas anti-fuga: explorador RED → implementador → explorador GREEN + docs | hecho (422 passed) | ver git log |
 | M2 | S6, S13 | modelos: explorador RED → implementador → GREEN | hecho | ver git log |
-| M3 | S7 | validación walk-forward + informe + verificación independiente (Risk: item 6) | pendiente | — |
+| M3 | S7, S14 | validación walk-forward + informe + verificación independiente (Risk: item 6) | en curso | — |
 | M4 | S8 | cuotas | en pausa (usuario) | — |
 | M5 | S9 | tablas en Supabase (MCP) | pendiente | — |
 | M6 | S10 | páginas de la app | pendiente | — |
