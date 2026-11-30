@@ -124,6 +124,22 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
     - **Faltas:** gráfico de mancuerna con cometidas y recibidas por partido de cada equipo, ordenado por cometidas, con el promedio de la liga, más una frase sobre la relación entre faltas y tarjetas (correlación de Pearson entre faltas cometidas por partido y tarjetas propias por partido de los equipos de la selección).
   - **Cálculos:** funciones puras en `app/equipos_stats.py`, con pruebas; los gráficos van en `app/graficos.py`. Mismos estados (S12) y paleta.
 
+- **S25** (usuario, literal): "haz esto ¿Completamos la página Jugadores con lo que falta y los 4 errores?". Es lo que falta de S19 en la página Jugadores del PR #1, según la revisión de L29:
+  - **Filtros:** se agregan condición Todos/Local/Visita (de la columna `condicion` de `jugadores_partido`) y "Mínimo de minutos" (número, por defecto 270, que se aplica a los rankings). Se mantienen temporada, jornadas y equipos.
+  - **Selector "Totales / Por 90'"**, que aplica a todos los rankings. Por 90' = valor ÷ minutos × 90, solo con minutos > 0.
+  - **Rankings** (pestañas): Goles, Asistencias, Goles + asistencias, Tiros, Tiros al arco y Tarjetas.
+    - En Tarjetas: amarillas por 90' y % de partidos con tarjeta (partidos con al menos una amarilla, segunda amarilla o roja ÷ partidos jugados). Se conserva la distribución por tramo de minutos que ya existe.
+    - Cada ranking muestra jugador, equipo con escudo, PJ y minutos. Los empates en el puesto 10 se mantienen, como ya hace la página.
+  - **Ficha del jugador:** selector de jugador (los del filtro, como «Jugador · Equipo»). Muestra una tabla partido a partido (fecha, rival con escudo, local o visita, minutos, titular, goles, asistencias, tiros, tiros al arco y tarjetas) y una línea resumen (PJ, titularidades, minutos, goles por 90' y % de partidos con tarjeta).
+  - **Dependencia goleadora:** con un equipo elegido, el % de los goles del equipo que hace cada jugador (goles del jugador ÷ goles del equipo en la selección, sin contar goles en contra), en barras ordenadas, junto con el total de goles del equipo. Sin equipo elegido, una línea invita a elegir uno.
+  - **Escudos** en los gráficos y en las tablas de jugadores, como en Equipos.
+  - **Correcciones de la revisión:**
+    1. Si los filtros dejan la selección vacía, se muestra "No hay datos de jugadores con estos filtros" y se sugiere ampliarlos; el mensaje "Todavía no hay planillas…" queda solo para cuando no hay datos cargados.
+    2. `cargar_eventos` solo silencia el caso de tabla inexistente; cualquier otro error muestra el error de S12.
+    3. El selector de equipos ofrece solo los equipos que tienen partidos válidos (sin ADJ) en la temporada.
+    4. En temporadas sin jornadas aparece el aviso "Jornadas disponibles desde 2024".
+  - **Cálculos:** funciones puras en `app/jugadores_stats.py`, con pruebas.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -136,7 +152,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
 | E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22-S24 (371 passed) | b4ab02e, 18ae62a + ver git log |
-| E11 | S18, S19 | página Jugadores (ranking, ficha, dependencia goleadora): bocetos → implementación | pendiente | — |
+| E11 | S18, S19, S25 | página Jugadores (PR #1 + lo que falta): explorador RED → implementador → explorador GREEN + docs | en curso | e298a37 (PR #1) |
 | E6 | S5 | ficha de equipo | pendiente | — |
 | E7 | S5 | previa de un partido | pendiente | — |
 | E8 | S5 | confiabilidad del modelo | pendiente | — |
@@ -173,3 +189,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L27** El push de S23 a `main` fue rechazado: GitHub tenía el PR #1 (`feat/jugadores-posiciones`, commit e298a37, autor Mario Velez), con las páginas Jugadores y Posiciones y el filtro "6 primeros" en Equipos, hecho fuera de esta sesión. Se integró con merge, sin reescribir historia. Hubo un único conflicto en `app/graficos.py` (funciones nuevas al final del archivo en las dos ramas) y se conservaron ambas. La suite da 349 passed. Revisión en pantalla con Supabase real: las 4 páginas (Tendencias, Equipos, Jugadores, Posiciones) cargan sin errores. E11 llegó implementada por el PR; queda pendiente revisarla contra S19.
 - **L28** (handoff del canvas): `design/equipos/01-por-mercado.html`. Los otros dos bocetos de Equipos ya están implementados; el orquestador integra este como pestaña "Por mercado" (S24). Rama `feat/equipos-por-mercado`.
 - **L29** S24 hecho: pestañas "Tablero comparativo" y "Por mercado" en Equipos. El orquestador corrigió tres pruebas (el conteo de métricas, que ahora se acota a la liga y a la ficha, y la comparación de una Series con approx). Revisión visual con Supabase real de Córners, Tiros y eficacia y Faltas: sin errores. La suite da 371 passed. En paralelo, el explorador revisó la página Jugadores del PR #1 contra S19 y la encontró parcial: tiene rankings de goles, asistencias y tarjetas en totales y por tramo; le faltan el selector totales/por 90', la condición, el mínimo de minutos, la ficha del jugador, la dependencia goleadora, amarillas por 90' y % con tarjeta, y escudos; además, 4 bugs (selección vacía mal informada, `cargar_eventos` traga errores, equipos ADJ en el selector y sin aviso de jornadas).
+- **L30** (usuario): aprobó completar la página Jugadores y pasó el link de la app publicada, https://modelo-xg-chile.streamlit.app. El orquestador revisó las 4 páginas en la nube: sin errores, con datos hasta el 28-11-2026. Pedido urgente del usuario: "podemos cargar la jornada 29? me parece que falta, esta tarea es urgente". En la base faltan los 6 partidos del 29-11 (los 2 del 28-11 ya estaban).
