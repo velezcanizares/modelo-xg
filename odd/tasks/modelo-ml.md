@@ -40,12 +40,26 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 - **S11** Automatización (M7): GitHub Actions entrena y pronostica cada día con los datos de Supabase. El usuario carga la clave en los Secrets de GitHub. La descarga desde FBref sigue en el Mac (Cloudflare bloquea la nube).
 - **S12** Dependencias: `scikit-learn` y `scipy` en el entorno del modelo y en `requirements.txt` de la raíz, pero no en `app/requirements.txt`.
 
+- **S13** Contrato de M2 (decisión del orquestador), en `modelo/modelos.py`, con funciones puras y sin I/O:
+  - **Objetivos:** `goles`, `tarjetas` y `corners`. Cada fila de equipo y partido es una muestra; se entrena solo con filas cuyo objetivo no es NaN.
+  - **Modelos** (los tres con `ajustar(X, y)` y `predecir(X) -> λ ≥ 0`):
+    - `ModeloLiga` (referencia): λ = valor de la liga anterior al partido (`liga_goles_pp`, `liga_tarjetas_pp` o `liga_corners_pp`).
+    - `ModeloPoisson`: `PoissonRegressor` regularizado (alpha configurable) sobre las variables del diccionario estandarizadas; los NaN se imputan con el valor de la liga de la fila o con la mediana de entrenamiento.
+    - `ModeloGBM`: `HistGradientBoostingRegressor(loss="poisson")`, poco profundo y con semilla fija; acepta NaN.
+  - **Dispersión:** `estimar_dispersion(y, λ)` por momentos para la binomial negativa; queda en 0 si no hay sobredispersión.
+  - **Probabilidades:**
+    - `prob_mas_de(λ, linea, dispersion)` para un equipo.
+    - `prob_total_mas_de(λ_a, λ_b, linea, dispersion)` para el partido, sumando dos conteos independientes: suma de Poisson, o binomial negativa con los momentos combinados.
+    - `prob_ambos_marcan(λ_a, λ_b, dispersion)`.
+    - Todas devuelven valores en [0, 1] y son consistentes: la probabilidad baja al subir la línea.
+  - **Selección:** la hace M3 por log loss walk-forward; M2 no elige.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | M1 | S3-S5, S12 | variables + diccionario + pruebas anti-fuga: explorador RED → implementador → explorador GREEN + docs | hecho (422 passed) | ver git log |
-| M2 | S6 | modelos | pendiente | — |
+| M2 | S6, S13 | modelos: explorador RED → implementador → GREEN | en curso | — |
 | M3 | S7 | validación walk-forward + informe + verificación independiente (Risk: item 6) | pendiente | — |
 | M4 | S8 | cuotas | en pausa (usuario) | — |
 | M5 | S9 | tablas en Supabase (MCP) | pendiente | — |
@@ -61,3 +75,4 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
   (1) la columna real se llama `tiros_al_arco`; las pruebas ahora usan ese nombre.
   (2) **Incidente:** entre las 03:39 y las 04:42 del 30-11, otro agente cargó 8 ligas en las mismas tablas, con una columna `liga` nueva y una tabla `ligas`; Chile queda intacto. `filas_equipo_partido` filtra `liga="CHI"` por defecto, con su prueba. El usuario decidió que la app la arregla el otro agente; esta sesión no la toca.
   Control con datos reales: 3.538 filas, 1,2 s. Al sumar +7 goles a un partido de 2025 hay 0 cambios en las filas con fecha ≤ d y 728 filas posteriores que cambian. Las variables de tarjetas y córners quedan vacías en 2020–2023 (no hay datos).
+- **L5** M2 arranca en la rama `feat/ml-modelos` con el contrato S13. Por la carga multi-liga (PR #2 del otro agente, integrado), el modelo sigue usando solo `liga = CHI`.
