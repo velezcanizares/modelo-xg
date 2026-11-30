@@ -102,3 +102,10 @@ def test_etiquetas_de_temporada(fake_db):
     assert datos.etiqueta_temporada(20251, "ARG") == "2025 Apertura"
     assert datos.etiqueta_temporada(20254, "ARG") == "2025 Clausura (playoffs)"
     assert datos.nombre_liga("ARG") == "Liga Profesional Argentina"
+
+
+def test_temporada_por_defecto_evita_playoffs(fake_db):
+    import datos
+    assert datos.indice_temporada([2024, 20251, 20252, 20253, 20254]) == 3
+    assert datos.indice_temporada([2024, 2025]) == 1
+    assert datos.indice_temporada([]) == 0

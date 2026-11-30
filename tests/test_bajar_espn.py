@@ -138,3 +138,14 @@ def test_codigo_y_nombre_temporada():
     assert b.codigo_temporada(2025, "Clausura", "regular") == 20253
     assert b.codigo_temporada(2025, "Clausura", "Octavos") == 20254
     assert b.nombre_temporada(20253) == "2025 Clausura" and b.nombre_temporada(2025) == "2025"
+
+
+def test_renombre_por_choque_entre_ligas(eng):
+    d = _cargar("eng_740897")
+    ev = json.loads(json.dumps(d["evento"]))
+    res = json.loads(json.dumps(d["resumen"]))
+    ev["competitions"][0]["competitors"][0]["team"]["displayName"] = "Everton"
+    p = b.leer_partido(ev, res, "ENG", 2025)
+    assert "Everton FC" in (p["local"], p["visita"])
+    assert {s["equipo"] for s in p["stats"]} == {p["local"], p["visita"]}
+    assert b.leer_partido(ev, res, "ARG", 2025)["local"] in ("Everton", "AFC Bournemouth", "Manchester United")

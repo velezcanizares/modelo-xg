@@ -34,7 +34,7 @@ def main():
     st.caption(f"{datos.nombre_liga()} · tabla calculada desde los marcadores de la base")
     temporadas = sorted(int(t) for t in partidos["temporada"].unique())
     c1, c2, c3 = st.columns([1, 1, 2])
-    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, format_func=datos.etiqueta_temporada, key="pos_temporada")
+    temp = c1.selectbox("Temporada", temporadas, index=datos.indice_temporada(temporadas), format_func=datos.etiqueta_temporada, key="pos_temporada")
     completa = pos.tabla(partidos, calendario, temp)
     jornadas = sorted(int(j) for j in pos._con_jornada(partidos[partidos["temporada"] == temp], calendario)  # noqa: SLF001
                       ["jornada"].dropna().unique())

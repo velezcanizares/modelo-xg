@@ -55,6 +55,29 @@ def nombre_liga(codigo: str | None = None) -> str:
 TORNEOS = {1: "Apertura", 2: "Apertura (playoffs)", 3: "Clausura", 4: "Clausura (playoffs)"}
 
 
+FUENTE_ESPN = ("**Fuente:** base Supabase del proyecto (API pública de ESPN, cargada con `bajar_espn.py`). "
+               "Jornada aproximada: número de partido de cada equipo en la fase regular.")
+
+
+def fuente(texto_chile: str, reemplazo: tuple[str, str] | None = None) -> str:
+    """Nota de fuente de la página: la de Chile tal cual; en las ligas ESPN, la fuente cambia."""
+    if liga_actual() == LIGA_POR_DEFECTO:
+        return texto_chile
+    if reemplazo and reemplazo[0] in texto_chile:
+        return texto_chile.replace(reemplazo[0], reemplazo[1])
+    return FUENTE_ESPN
+
+
+def indice_temporada(temporadas: list[int]) -> int:
+    """Índice de la temporada que se elige por defecto: la última, salvo que sea de playoffs (Argentina),
+    en cuyo caso la última de fase regular."""
+    for i in range(len(temporadas) - 1, -1, -1):
+        t = int(temporadas[i])
+        if not (t > 9999 and t % 10 in (2, 4)):
+            return i
+    return max(len(temporadas) - 1, 0)
+
+
 def etiqueta_temporada(temporada: int, codigo: str | None = None) -> str:
     """2025 -> «2025-26» en las ligas de temporada cruzada (Europa); si no, «2025»."""
     t = int(temporada)

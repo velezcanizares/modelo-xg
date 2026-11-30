@@ -45,7 +45,7 @@ def metrica(etiqueta, valor, ref, n, temp, hist):
         ref_txt = f"frente al histórico {rango} ({est.fmt_num(ref)} %)"
     else:
         ref_txt = "sin histórico para comparar"
-    st.caption(f"{ref_txt} · {temp} · n = {n} partidos")
+    st.caption(f"{ref_txt} · {datos.etiqueta_temporada(temp)} · n = {n} partidos")
 
 
 def segmentado(etiqueta, opciones, defecto):
@@ -109,7 +109,7 @@ def encabezado(temp_df: pd.DataFrame, temp: int):
 def filtros(df: pd.DataFrame):
     temporadas = sorted(int(t) for t in df["temporada"].unique())
     c1, c2, c3, c4 = st.columns([1, 1.6, 1.6, 2.2])
-    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, format_func=datos.etiqueta_temporada)
+    temp = c1.selectbox("Temporada", temporadas, index=datos.indice_temporada(temporadas), format_func=datos.etiqueta_temporada)
     temp_df = df[df["temporada"] == temp]
     jornadas = sorted(int(j) for j in temp_df["jornada"].dropna().unique())
     with c2:
@@ -161,7 +161,7 @@ def tab_goles(df, sel, temp, hist, desde, hasta, resaltado, ventana, ventana_txt
 
 
 def goles_jornada(df, temp, hist, desde, hasta, ventana, ventana_txt):
-    st.markdown(f"##### Goles por jornada {temp}")
+    st.markdown(f"##### Goles por jornada {datos.etiqueta_temporada(temp)}")
     jor = est.por_jornada(est.filtrar(df, temp), ventana)
     if len(jor) == 0:
         st.info(AVISO_JORNADAS)
@@ -199,12 +199,12 @@ def tab_localia(df, sel, temp, hist):
     for c, (k, nombre) in zip(cols, [("L", "victoria local"), ("E", "empate"), ("V", "victoria visita")]):
         with c:
             r = ref[k] if ref else None
-            st.metric(f"% {nombre} {temp}", pct(res[k]), delta=delta_pp(res[k], r), delta_color="off")
+            st.metric(f"% {nombre} {datos.etiqueta_temporada(temp)}", pct(res[k]), delta=delta_pp(res[k], r), delta_color="off")
             st.caption(f"frente al histórico ({est.fmt_num(r)} %)" if r is not None
                        else "sin histórico para comparar")
     n_h = f" · histórico n = {len(hist)} partidos" if len(hist) else ""
-    st.caption(f"{temp} · n = {len(sel)} partidos{n_h}")
-    st.markdown(f"##### Localía por equipo · {temp}")
+    st.caption(f"{datos.etiqueta_temporada(temp)} · n = {len(sel)} partidos{n_h}")
+    st.markdown(f"##### Localía por equipo · {datos.etiqueta_temporada(temp)}")
     loc = est.localia_por_equipo(sel)
     st.plotly_chart(gr.localia_equipos(loc, uris(loc["equipo"])), width="stretch", key="localia_eq")
     tabla(fmt_df(loc, {"equipo": "Equipo", "pj_local": "PJ local", "gf_local_pp": "GF local",
@@ -270,9 +270,9 @@ def mapa_calor(sel, temp, resaltado):
     if resaltado is not None:
         lado_txt = segmentado("Lado del mapa", LADOS, "A favor")
         lado = LADOS[lado_txt]
-        titulo = f"{resaltado} · {lado_txt.lower()} · {temp}"
+        titulo = f"{resaltado} · {lado_txt.lower()} · {datos.etiqueta_temporada(temp)}"
     else:
-        titulo = f"Liga · {temp}"
+        titulo = f"Liga · {datos.etiqueta_temporada(temp)}"
     st.caption("Goles por tramo de minuto en cada jornada; a la derecha, el % de los goles de la "
                "temporada en cada tramo.")
     mapa = est.mapa_minutos(eventos, sel, resaltado, lado)
@@ -290,13 +290,13 @@ def mapa_calor(sel, temp, resaltado):
 
 def distribucion(sel, hist, temp):
     st.subheader("Distribución de goles por partido")
-    st.caption(f"Porcentaje de partidos según goles totales: {temp} (barras) y el histórico (línea punteada). "
+    st.caption(f"Porcentaje de partidos según goles totales: {datos.etiqueta_temporada(temp)} (barras) y el histórico (línea punteada). "
                "Aplica a todos los mercados.")
     d_sel = est.distribucion_goles(sel)
     d_hist = est.distribucion_goles(hist) if len(hist) else None
     st.plotly_chart(gr.distribucion_goles(d_sel, d_hist, str(temp)), width="stretch", key="dist")
-    t = d_sel.rename(columns={"goles": "Goles", "pct": f"{temp} %"})
-    t[f"{temp} %"] = [est.fmt_num(v) for v in t[f"{temp} %"]]
+    t = d_sel.rename(columns={"goles": "Goles", "pct": f"{datos.etiqueta_temporada(temp)} %"})
+    t[f"{datos.etiqueta_temporada(temp)} %"] = [est.fmt_num(v) for v in t[f"{datos.etiqueta_temporada(temp)} %"]]
     if d_hist is not None:
         t["Histórico %"] = [est.fmt_num(v) for v in d_hist["pct"]]
     tabla(t)
@@ -330,7 +330,7 @@ def main():
     mapa_calor(sel, temp, resaltado)
     distribucion(sel, hist, temp)
     st.divider()
-    st.caption(FUENTE)
+    st.caption(datos.fuente(FUENTE, ('(FBref y football-data)', '(API pública de ESPN, `bajar_espn.py`)')))
 
 
 main()

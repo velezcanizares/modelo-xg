@@ -67,6 +67,8 @@ LIGAS = {
     "GER": ("ger.1", "Europe/Berlin", True),
     "FRA": ("fra.1", "Europe/Paris", True),
 }
+# Nombres que chocan con un equipo de otra liga de la base (la app identifica equipos y escudos por nombre)
+RENOMBRES = {("ENG", "Everton"): "Everton FC"}
 TERMINADOS = {"STATUS_FULL_TIME", "STATUS_FINAL", "STATUS_FINAL_AET", "STATUS_FINAL_PEN", "STATUS_FINAL_ET"}
 FIN = {"STATUS_FINAL_AET": "AET", "STATUS_FINAL_ET": "AET", "STATUS_FINAL_PEN": "PEN"}
 TIPO_GOL = {"penalty---scored": "penal", "own-goal": "gol_en_contra"}
@@ -230,7 +232,10 @@ def leer_partido(evento: dict, resumen: dict | None, liga: str, temporada: int) 
     zona = LIGAS[liga][1]
     comp = evento["competitions"][0]
     lados = {c["homeAway"]: c for c in comp["competitors"]}
-    local, visita = lados["home"]["team"]["displayName"], lados["away"]["team"]["displayName"]
+    def nombre(t):
+        return RENOMBRES.get((liga, t["displayName"]), t["displayName"])
+
+    local, visita = nombre(lados["home"]["team"]), nombre(lados["away"]["team"])
     ids = {lados["home"]["team"]["id"]: local, lados["away"]["team"]["id"]: visita}
     fl = _fecha_local(evento["date"], zona)
     fecha = fl.date().isoformat()
@@ -263,7 +268,7 @@ def leer_partido(evento: dict, resumen: dict | None, liga: str, temporada: int) 
     for e in resumen.get("keyEvents", []):
         t = (e.get("type") or {}).get("type") or ""
         jug = [p["athlete"]["displayName"] for p in e.get("participants", []) if p.get("athlete")]
-        equipo = ids.get(str((e.get("team") or {}).get("id")), (e.get("team") or {}).get("displayName"))
+        equipo = ids.get(str((e.get("team") or {}).get("id")))
         minuto, extra = parse_minuto((e.get("clock") or {}).get("displayValue"))
         if minuto is None or equipo is None:
             continue
@@ -290,7 +295,9 @@ def leer_partido(evento: dict, resumen: dict | None, liga: str, temporada: int) 
                                    "tipo": "segunda_amarilla" if doble else "roja",
                                    "minuto": minuto, "minuto_extra": extra})
     for t in (resumen.get("boxscore") or {}).get("teams", []):
-        equipo = ids.get(str(t["team"]["id"]), t["team"]["displayName"])
+        equipo = ids.get(str(t["team"]["id"]))
+        if equipo is None:
+            continue
         vals = {s["name"]: s.get("displayValue") for s in t.get("statistics", [])}
         fila = {**ev_base, "equipo": equipo, "condicion": "local" if equipo == local else "visita"}
         for k, col in STATS.items():
@@ -303,7 +310,9 @@ def leer_partido(evento: dict, resumen: dict | None, liga: str, temporada: int) 
             penales[(x["equipo"], x["jugador"])] = penales.get((x["equipo"], x["jugador"]), 0) + 1
     marcador = f"{gl}–{gv}"
     for r in resumen.get("rosters", []):
-        equipo = ids.get(str(r.get("team", {}).get("id")), r.get("team", {}).get("displayName"))
+        equipo = ids.get(str(r.get("team", {}).get("id")))
+        if equipo is None:
+            continue
         for p in r.get("roster", []):
             st = {s["name"]: s.get("value") for s in p.get("stats", [])}
             if not (st.get("appearances") or p.get("starter") or p.get("subbedIn")):
@@ -402,7 +411,7 @@ ESCUDOS = CARPETA / "escudos"
 LADO_ESCUDO = 160
 
 
-def logos(eventos: list[dict]) -> dict[str, str]:
+def logos(eventos: list[dict], liga: str | None = None) -> dict[str, str]:
     """{nombre del equipo: URL del escudo} según los eventos del scoreboard."""
     out = {}
     for e in eventos:
@@ -410,7 +419,7 @@ def logos(eventos: list[dict]) -> dict[str, str]:
             t = c.get("team", {})
             url = t.get("logo") or (f"https://a.espncdn.com/i/teamlogos/soccer/500/{t['id']}.png" if t.get("id") else None)
             if t.get("displayName") and url:
-                out[t["displayName"]] = url
+                out[RENOMBRES.get((liga, t["displayName"]), t["displayName"])] = url
     return out
 
 
@@ -498,7 +507,7 @@ def main(argv=None) -> int:
                 print(f"  {len(malos)} partidos no cuadran con su marcador y no se suben: "
                       + ", ".join(f"{p['local']}–{p['visita']} ({p['calendario']['fecha']})" for p in malos[:8]))
             if a.escudos:
-                print(f"  escudos nuevos: {bajar_escudos(logos(ULTIMOS_EVENTOS))}")
+                print(f"  escudos nuevos: {bajar_escudos(logos(ULTIMOS_EVENTOS, liga))}")
             if not a.simular and n["partidos"]:
                 escribir(tablas, liga, t)
     return 1 if errores else 0
