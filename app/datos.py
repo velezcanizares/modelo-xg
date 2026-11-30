@@ -252,3 +252,64 @@ def cargar_catalogo() -> dict:
         sys.path.insert(0, str(_RAIZ))
     import equipos  # noqa: PLC0415
     return equipos.cargar_equivalencias("csv")
+
+
+# ---------------------------------------------------------------- M6: modelo de machine learning
+def _tabla_ausente(e: Exception) -> bool:
+    texto = str(e).lower()
+    return ("does not exist" in texto or "could not find the table" in texto
+            or "pgrst205" in texto or "schema cache" in texto)
+
+
+def _leer_modelo(tabla: str, liga: str | None = None) -> pd.DataFrame:
+    """Lee una tabla del modelo; una tabla inexistente cuenta como vacía y otros errores se propagan."""
+    try:
+        return _leer(tabla, liga) if liga else db_supabase.leer(tabla)
+    except Exception as e:  # noqa: BLE001
+        if _tabla_ausente(e):
+            return pd.DataFrame()
+        raise
+
+
+def cargar_pronosticos() -> pd.DataFrame:
+    """Tabla ``pronosticos_ml`` de la liga elegida (24 mercados por partido por jugar)."""
+    return _cargar_pronosticos(liga_actual())
+
+
+@st.cache_data(ttl=3600)
+def _cargar_pronosticos(liga: str) -> pd.DataFrame:
+    df = _leer_modelo("pronosticos_ml", liga)
+    if len(df) == 0:
+        return pd.DataFrame(columns=["generado", "version_modelo", "liga", "temporada", "fecha", "jornada",
+                                     "local", "visita", "mercado", "prob", "lambda_local",
+                                     "lambda_visita", "modelo"])
+    for c in ("temporada", "jornada", "prob", "lambda_local", "lambda_visita"):
+        if c in df:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
+    df["generado"] = pd.to_datetime(df["generado"], utc=True, errors="coerce")
+    return df.dropna(subset=["fecha", "prob"]).reset_index(drop=True)
+
+
+@st.cache_data(ttl=3600)
+def cargar_validacion() -> pd.DataFrame:
+    """Tabla ``validacion_ml``: resumen por mercado de la última validación (solo Chile por ahora)."""
+    df = _leer_modelo("validacion_ml")
+    if len(df) == 0:
+        return pd.DataFrame()
+    for c in df.columns:
+        if c.startswith(("ll_", "delta_", "ci_")) or c == "n":
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    df["generado"] = pd.to_datetime(df["generado"], utc=True, errors="coerce")
+    return df.reset_index(drop=True)
+
+
+@st.cache_data(ttl=3600)
+def cargar_calibracion() -> pd.DataFrame:
+    """Tabla ``calibracion_ml``: bins de calibración por mercado y modelo."""
+    df = _leer_modelo("calibracion_ml")
+    if len(df) == 0:
+        return pd.DataFrame()
+    for c in ("bin", "p_media", "frecuencia", "n"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    return df.dropna(subset=["bin", "p_media", "frecuencia"]).reset_index(drop=True)

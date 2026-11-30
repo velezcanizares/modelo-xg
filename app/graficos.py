@@ -597,3 +597,30 @@ def faltas_mancuerna(f, resaltado: str | None, escudos: dict | None = None) -> g
                      range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
     _con_escudos(fig, equipos, escudos, sizex=0.06, standoff=40)
     return fig
+
+
+def calibracion_curva(cal, elegido: str | None = None) -> go.Figure:
+    """Curva de calibración de un mercado: p media predicha frente a frecuencia observada.
+
+    ``cal``: filas de ``calibracion_ml`` de UN mercado (``modelo, bin, p_media, frecuencia, n``).
+    Una línea con marcadores por modelo (``liga`` en gris con rombos, el resto en el acento con
+    círculos) y la diagonal ideal punteada.
+    """
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", name="Calibración ideal",
+                             line=dict(color=GRIS_SUAVE, dash="dash", width=1.5), hoverinfo="skip"))
+    for modelo, g in cal.sort_values("bin").groupby("modelo", sort=False):
+        es_liga = modelo == "liga"
+        nombre = "Liga (referencia)" if es_liga else f"Modelo ({modelo})"
+        fig.add_trace(go.Scatter(
+            x=g["p_media"], y=g["frecuencia"], mode="lines+markers", name=nombre,
+            line=dict(color=GRIS if es_liga else ACENTO, width=2),
+            marker=dict(symbol="diamond" if es_liga else "circle", size=8,
+                        color=GRIS if es_liga else ACENTO),
+            customdata=g["n"],
+            hovertemplate="p media %{x:.1%}<br>frecuencia %{y:.1%}<br>n = %{customdata}<extra>"
+                          + nombre + "</extra>"))
+    _base(fig, alto=380)
+    fig.update_xaxes(title_text="Probabilidad predicha (media del bin)", range=[0, 1], tickformat=".0%")
+    fig.update_yaxes(title_text="Frecuencia observada", range=[0, 1], tickformat=".0%")
+    return fig

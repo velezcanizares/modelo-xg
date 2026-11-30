@@ -1,4 +1,4 @@
-"""Punto de entrada de la app (E10, S21): navegación entre Tendencias, Equipos, Jugadores y Posiciones (E11).
+"""Punto de entrada de la app (E10, S21): navegación entre Tendencias, Equipos, Jugadores, Posiciones (E11), Pronósticos y Confiabilidad del modelo (M6).
 
 E12: selector de liga en la barra lateral; todas las páginas leen la liga elegida (``datos.liga_actual``).
 Se ejecuta con ``streamlit run app/app.py`` desde la raíz del repo.
@@ -84,5 +84,7 @@ pagina = st.navigation([
     st.Page("pagina_equipos.py", title="Equipos", url_path="equipos"),
     st.Page("pagina_jugadores.py", title="Jugadores", url_path="jugadores"),
     st.Page("pagina_posiciones.py", title="Posiciones", url_path="posiciones"),
+    st.Page("pagina_pronosticos.py", title="Pronósticos", url_path="pronosticos"),
+    st.Page("pagina_confiabilidad.py", title="Confiabilidad del modelo", url_path="confiabilidad"),
 ])
 pagina.run()

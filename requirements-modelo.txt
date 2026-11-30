@@ -1,0 +1,7 @@
+# Dependencias mínimas para entrenar y pronosticar en GitHub Actions (modelo/).
+# No incluye soccerdata ni seleniumbase: la descarga desde FBref sigue en el Mac.
+pandas
+numpy
+scikit-learn
+scipy
+supabase>=2.30

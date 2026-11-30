@@ -1,0 +1,56 @@
+# M7 (odd/tasks/modelo-ml.md, S11): pronósticos automáticos.
+# Cada día entrena con los datos de Supabase y reemplaza los pronósticos de los partidos por jugar.
+# Los lunes además repite la validación walk-forward (validacion_ml y calibracion_ml).
+# Necesita en GitHub > Settings > Secrets and variables > Actions:
+#   SUPABASE_URL           https://<ref>.supabase.co
+#   SUPABASE_SECRET_KEY    clave secreta (sb_secret_...), solo para escribir
+#   SUPABASE_KEY           clave publishable (sb_publishable_...), para leer
+name: Pronósticos del modelo
+
+on:
+  schedule:
+    - cron: "0 11 * * 0,2-6"   # martes a domingo, 08:00 en Chile (UTC-3)
+    - cron: "0 12 * * 1"   # lunes 09:00 en Chile: pronósticos + validación
+  workflow_dispatch:
+    inputs:
+      validar:
+        description: "Repetir también la validación walk-forward"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pronosticos
+  cancel-in-progress: false
+
+jobs:
+  pronosticar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-modelo.txt
+      - name: Instalar dependencias
+        run: pip install -r requirements-modelo.txt
+      - name: Verificar secretos
+        run: |
+          for v in SUPABASE_URL SUPABASE_KEY SUPABASE_SECRET_KEY; do
+            if [ -z "${!v}" ]; then echo "Falta el secreto $v en GitHub"; exit 1; fi
+          done
+      - name: Pronosticar (y validar los lunes o si se pide)
+        run: |
+          ARGS="--guardar"
+          if [ "${{ github.event.schedule }}" = "0 12 * * 1" ] || [ "${{ inputs.validar }}" = "true" ]; then
+            ARGS="$ARGS --validar"
+          fi
+          python -m modelo.pronosticar $ARGS
