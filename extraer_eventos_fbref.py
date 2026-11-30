@@ -244,8 +244,8 @@ def main(argv=None):
         return 0
     for t in sorted(set(ev["temporada"]) | set(st["temporada"])):
         t = int(t)
-        db_supabase.reemplazar("eventos_partido", ev[ev["temporada"] == t], temporada=t)
-        db_supabase.reemplazar("estadisticas_equipo_partido", st[st["temporada"] == t], temporada=t)
+        db_supabase.reemplazar("eventos_partido", ev[ev["temporada"] == t], temporada=t, liga="CHI")
+        db_supabase.reemplazar("estadisticas_equipo_partido", st[st["temporada"] == t], temporada=t, liga="CHI")
     print("Listo: tablas reemplazadas por temporada.")
     return 0
 

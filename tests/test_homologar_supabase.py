@@ -82,6 +82,10 @@ class Ent:
 
 def _montar(monkeypatch, tmp_path, tablas=None, configurado=True, noop=False, lanzar=None):
     tablas = _datos_iniciales() if tablas is None else tablas
+    for nombre in ("partidos", "fbref_calendario", "jugadores_partido", "eventos_partido",
+                   "estadisticas_equipo_partido"):  # migración 002: las filas existentes son de Chile
+        if nombre in tablas and "liga" not in tablas[nombre]:
+            tablas[nombre] = tablas[nombre].assign(liga="CHI")
     db = types.ModuleType("db_supabase")
     db.tablas = tablas
     db.llamadas = []
@@ -95,7 +99,10 @@ def _montar(monkeypatch, tmp_path, tablas=None, configurado=True, noop=False, la
         db.llamadas.append(("leer", tabla))
         if tabla not in db.tablas:
             raise Exception(f'relation "public.{tabla}" does not exist')
-        return db.tablas[tabla].copy()
+        df = db.tablas[tabla].copy()
+        for col, val in filtros.items():
+            df = df[df[col] == val]
+        return df
 
     def subir(tabla, df, conflicto=None, lote=500):
         hay_respaldo = db.respaldos.exists() and any(db.respaldos.glob("*/*.csv"))
@@ -443,7 +450,7 @@ class _Cliente:
 
 def test_db_actualizar_encadena_update_eq_y_execute(db_real, monkeypatch):
     cliente = _Cliente(_Respuesta([{"local": "Deportes Limache"}, {"local": "Deportes Limache"}]))
-    monkeypatch.setattr(db_real, "_tabla", lambda nombre: cliente.table(nombre))
+    monkeypatch.setattr(db_real, "_tabla", lambda nombre, escritura=False: cliente.table(nombre))
     n = db_real.actualizar("fbref_calendario", {"local": "Deportes Limache"},
                            local="CD Limache", temporada=2026)
     assert n == 2
@@ -459,7 +466,7 @@ def test_db_actualizar_encadena_update_eq_y_execute(db_real, monkeypatch):
 
 def test_db_actualizar_sin_filtros_actualiza_todo(db_real, monkeypatch):
     cliente = _Cliente(_Respuesta([{"equipo": "U. de Chile"}]))
-    monkeypatch.setattr(db_real, "_tabla", lambda nombre: cliente.table(nombre))
+    monkeypatch.setattr(db_real, "_tabla", lambda nombre, escritura=False: cliente.table(nombre))
     assert db_real.actualizar("estadio_habitual", {"equipo": "U. de Chile"}) == 1
     assert ("eq", ) not in [r[:1] for r in cliente.registro]
     assert cliente.registro[-1] == ("execute",)
@@ -467,7 +474,7 @@ def test_db_actualizar_sin_filtros_actualiza_todo(db_real, monkeypatch):
 
 def test_db_actualizar_devuelve_cero_si_no_hay_filas(db_real, monkeypatch):
     cliente = _Cliente(_Respuesta([]))
-    monkeypatch.setattr(db_real, "_tabla", lambda nombre: cliente.table(nombre))
+    monkeypatch.setattr(db_real, "_tabla", lambda nombre, escritura=False: cliente.table(nombre))
     assert db_real.actualizar("partidos", {"local": "U. de Chile"}, local="Nada") == 0
 
 
@@ -769,3 +776,17 @@ def test_aplicar_falla_en_relectura_imprime_error_y_carpeta(monkeypatch, tmp_pat
     salida = capsys.readouterr().out.splitlines()
     assert "Error al verificar: timeout" in salida
     assert f"Restaurar desde el respaldo: {carpetas[0]}" in salida
+
+
+# ---------------------------------------------------------------- E12: otras ligas fuera de la migración
+def test_aplicar_no_toca_otras_ligas(monkeypatch, tmp_path):
+    tablas = _datos_iniciales()
+    otra = pd.DataFrame({"local": ["Universidad de Chile"], "visita": ["Arsenal"], "liga": ["ENG"]})
+    tablas["partidos"] = pd.concat([tablas["partidos"].assign(liga="CHI"), otra], ignore_index=True)
+    ent = _montar(monkeypatch, tmp_path, tablas=tablas)
+    ent.main(["--aplicar", "--respaldos", str(tmp_path / "respaldos")])
+    eng = ent.db.tablas["partidos"][ent.db.tablas["partidos"]["liga"] == "ENG"]
+    assert list(eng["local"]) == ["Universidad de Chile"]  # nombre crudo de otra liga: intacto
+    for c in ent.db.llamadas:
+        if c[0] == "actualizar" and c[1] == "partidos":
+            assert c[3].get("liga") == "CHI"

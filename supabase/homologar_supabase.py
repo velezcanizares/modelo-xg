@@ -98,11 +98,19 @@ def _no_existe(e):
     return "does not exist" in m or "could not find the table" in m
 
 
+# Tablas con columna liga (migración 002): el catálogo de esta migración es solo de Chile
+CON_LIGA = {"partidos", "fbref_calendario", "jugadores_partido", "eventos_partido", "estadisticas_equipo_partido"}
+
+
+def _filtro_liga(tabla):
+    return {"liga": "CHI"} if tabla in CON_LIGA else {}
+
+
 def _leer_tablas():
     datos = {}
     for tabla in TABLAS:
         try:
-            datos[tabla] = db.leer(tabla)
+            datos[tabla] = db.leer(tabla, **_filtro_liga(tabla))
         except Exception as e:
             if not _no_existe(e):
                 raise
@@ -159,7 +167,7 @@ def main(argv=None) -> int:
     try:
         db.subir("equivalencia_equipos", semilla, "nombre_fuente")
         for r in plan.itertuples(index=False):
-            db.actualizar(r.tabla, {r.columna: r.canonico}, **{r.columna: r.crudo})
+            db.actualizar(r.tabla, {r.columna: r.canonico}, **{r.columna: r.crudo}, **_filtro_liga(r.tabla))
     except Exception as e:
         print(f"Error al aplicar: {e}")
         print(f"Restaurar desde el respaldo: {carpeta}")

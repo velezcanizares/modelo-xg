@@ -302,13 +302,14 @@ def test_main_reemplaza_cada_temporada_con_las_tablas_homologadas(db, capsys):
 
     por_tabla = {}
     for tabla, df, filtros in db.escrituras:
+        assert filtros["liga"] == "CHI"
         por_tabla.setdefault(tabla, {})[filtros["temporada"]] = (df, set(filtros))
 
     assert set(por_tabla) == {"eventos_partido", "estadisticas_equipo_partido"}
     for tabla in por_tabla:
         assert set(por_tabla[tabla]) == {2024, 2025}
         for temporada, (df, claves) in por_tabla[tabla].items():
-            assert claves == {"temporada"}
+            assert claves == {"temporada", "liga"}  # solo Chile: las tablas tienen otras ligas (E12)
             assert set(df["temporada"]) == {temporada}
 
     ev_2024 = por_tabla["eventos_partido"][2024][0]

@@ -66,7 +66,10 @@ LIGAS = {
     "ITA": ("ita.1", "Europe/Rome", True),
     "GER": ("ger.1", "Europe/Berlin", True),
     "FRA": ("fra.1", "Europe/Paris", True),
+    # Chile se carga con FBref; ESPN solo la completa (actualizar.py agrega partidos y planillas que falten)
+    "CHI": ("chi.1", "America/Santiago", False),
 }
+LIGAS_ESPN = [x for x in LIGAS if x != "CHI"]
 # Nombres que chocan con un equipo de otra liga de la base (la app identifica equipos y escudos por nombre)
 RENOMBRES = {("ENG", "Everton"): "Everton FC"}
 TERMINADOS = {"STATUS_FULL_TIME", "STATUS_FINAL", "STATUS_FINAL_AET", "STATUS_FINAL_PEN", "STATUS_FINAL_ET"}
@@ -483,10 +486,10 @@ def main(argv=None) -> int:
     ap.add_argument("--escudos", action="store_true", help="además, guarda en escudos/ los que falten")
     a = ap.parse_args(argv)
     if a.todas:
-        ligas, temporadas = list(LIGAS), [int(x) for x in a.args]
+        ligas, temporadas = list(LIGAS_ESPN), [int(x) for x in a.args]
     else:
-        if len(a.args) < 2 or a.args[0].upper() not in LIGAS:
-            ap.error(f"uso: LIGA TEMPORADA ...  (ligas: {', '.join(LIGAS)})")
+        if len(a.args) < 2 or a.args[0].upper() not in LIGAS_ESPN:
+            ap.error(f"uso: LIGA TEMPORADA ...  (ligas: {', '.join(LIGAS_ESPN)})")
         ligas, temporadas = [a.args[0].upper()], [int(x) for x in a.args[1:]]
     errores = 0
     for liga in ligas:

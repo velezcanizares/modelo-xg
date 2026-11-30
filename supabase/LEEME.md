@@ -114,3 +114,17 @@ python3 bajar_espn.py --todas 2026 --escudos  # actualizar la temporada en curso
 ```
 
 El script reemplaza por liga y temporada (nunca toca `CHI`) y no sube los partidos cuyos goles de eventos no cuadran con el marcador.
+
+## Actualización incremental (migración 003, E13)
+
+`migraciones/003_actualizaciones.sql` crea la tabla `actualizaciones` (inicio, fin, origen, estado, detalle). `actualizar.py` la usa:
+
+```bash
+python3 actualizar.py                  # todas las ligas, temporada en curso (solo lo que falta)
+python3 actualizar.py CHI ENG          # algunas ligas
+python3 actualizar.py --origen rutina  # como lo registran las corridas programadas
+```
+
+- Ligas ESPN: agrega los partidos terminados que faltan (partidos, eventos, estadísticas, planillas) y rehace el calendario de la temporada.
+- Chile: agrega desde ESPN los partidos y planillas que falten, sin borrar ni cambiar filas de FBref. Al correr `bajar_soccerdata.py` / `extraer_eventos_fbref.py` la temporada vuelve a quedar con FBref (las filas `espn_` de eventos, estadísticas y planillas se reemplazan).
+- La app escribe con `SUPABASE_SECRET_KEY` (secrets de Streamlit). Los scripts siguen usando `SUPABASE_KEY` con la clave secreta, como siempre.

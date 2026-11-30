@@ -17,6 +17,7 @@ import os
 import pandas as pd
 
 _cliente = None
+_cliente_escritura = None
 
 
 def _credenciales():
@@ -30,8 +31,39 @@ def _credenciales():
     return url, key
 
 
-def _tabla(nombre):
-    return cliente().schema(os.environ.get("SUPABASE_SCHEMA", "public")).table(nombre)
+def _tabla(nombre, escritura: bool = False):
+    c = cliente_escritura() if escritura else cliente()
+    return c.schema(os.environ.get("SUPABASE_SCHEMA", "public")).table(nombre)
+
+
+def _clave_secreta():
+    """SUPABASE_SECRET_KEY (entorno o secrets de Streamlit): solo para escribir desde la app (botón Actualizar)."""
+    key = os.environ.get("SUPABASE_SECRET_KEY")
+    if not key:
+        try:
+            import streamlit as st
+            key = st.secrets.get("SUPABASE_SECRET_KEY")
+        except Exception:
+            key = None
+    return key
+
+
+def puede_escribir() -> bool:
+    """Hay una clave secreta separada para escribir (en los scripts, SUPABASE_KEY ya suele ser la secreta)."""
+    return bool(_clave_secreta())
+
+
+def cliente_escritura():
+    """Cliente con la clave secreta si existe SUPABASE_SECRET_KEY; si no, el cliente de siempre."""
+    global _cliente_escritura
+    key = _clave_secreta()
+    if not key:
+        return cliente()
+    if _cliente_escritura is None:
+        from supabase import create_client
+        url, _ = _credenciales()
+        _cliente_escritura = create_client(url, key)
+    return _cliente_escritura
 
 
 def configurado() -> bool:
@@ -50,11 +82,11 @@ def cliente():
     return _cliente
 
 
-def leer(tabla: str, orden: str | None = None, **filtros) -> pd.DataFrame:
-    """Trae la tabla completa (pagina de a 1.000 filas). filtros: columna=valor."""
+def leer(tabla: str, orden: str | None = None, columnas: str = "*", **filtros) -> pd.DataFrame:
+    """Trae la tabla completa (pagina de a 1.000 filas). filtros: columna=valor; columnas: "a,b,c"."""
     filas, desde, paso = [], 0, 1000
     while True:
-        q = _tabla(tabla).select("*")
+        q = _tabla(tabla).select(columnas)
         for col, val in filtros.items():
             q = q.eq(col, val)
         if orden:
@@ -81,15 +113,15 @@ def subir(tabla: str, df: pd.DataFrame, conflicto: str | None = None, lote: int 
     for i in range(0, len(regs), lote):
         parte = regs[i:i + lote]
         if conflicto:
-            _tabla(tabla).upsert(parte, on_conflict=conflicto).execute()
+            _tabla(tabla, escritura=True).upsert(parte, on_conflict=conflicto).execute()
         else:
-            _tabla(tabla).insert(parte).execute()
+            _tabla(tabla, escritura=True).insert(parte).execute()
     return len(regs)
 
 
 def reemplazar(tabla: str, df: pd.DataFrame, **filtros) -> int:
     """Borra las filas que cumplen los filtros (p. ej. temporada=2026) y sube df en su lugar."""
-    q = _tabla(tabla).delete()
+    q = _tabla(tabla, escritura=True).delete()
     for col, val in filtros.items():
         q = q.eq(col, val)
     q.execute()
@@ -98,7 +130,22 @@ def reemplazar(tabla: str, df: pd.DataFrame, **filtros) -> int:
 
 def actualizar(tabla: str, valores: dict, **filtros) -> int:
     """Actualiza las filas que cumplen los filtros (columna=valor) y devuelve cuántas cambiaron."""
-    q = _tabla(tabla).update(valores)
+    q = _tabla(tabla, escritura=True).update(valores)
     for col, val in filtros.items():
         q = q.eq(col, val)
     return len(q.execute().data)
+
+
+def borrar(tabla: str, columna: str, valores: list, lote: int = 200, **filtros) -> None:
+    """Borra las filas cuya ``columna`` está en ``valores`` (y que cumplen los filtros columna=valor)."""
+    valores = list(valores)
+    for i in range(0, len(valores), lote):
+        q = _tabla(tabla, escritura=True).delete().in_(columna, valores[i:i + lote])
+        for col, val in filtros.items():
+            q = q.eq(col, val)
+        q.execute()
+
+
+def insertar(tabla: str, fila: dict) -> dict:
+    """Inserta una fila y devuelve la fila guardada (con su id)."""
+    return _tabla(tabla, escritura=True).insert(_registros(pd.DataFrame([fila]))[0]).execute().data[0]
