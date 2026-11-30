@@ -88,6 +88,20 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
     - Con `--guardar` reemplaza los pronósticos de partidos por jugar (borra los de fecha ≥ hoy en Chile e inserta los nuevos) y valida antes de escribir.
     - Con `--validar` además corre la validación de M3 y reemplaza `validacion_ml` y `calibracion_ml`.
 
+- **S17** Páginas de la app (M6). Leen `pronosticos_ml`, `validacion_ml` y `calibracion_ml` (caché de 1 hora). Por ahora el modelo cubre solo Chile: si la app tiene selector de liga y se elige otra, aparece el aviso "El modelo por ahora solo cubre la Primera División de Chile".
+  - **"Pronósticos":**
+    - Muestra la fecha de generación y la versión del modelo.
+    - Selector de partido con los partidos por jugar, por jornada y fecha, con los escudos.
+    - Para el partido elegido: goles, tarjetas y córners esperados de cada equipo (λ), y una tabla de los 24 mercados con probabilidad (%), cuota justa (1/p, con 2 decimales) y confiabilidad: "✓ confiable" si mejora a `liga` y a `liga_condicion` en la validación; si no, "sin mejora probada".
+    - Un interruptor "Solo mercados confiables" y un aviso fijo: "Probabilidades estimadas por un modelo estadístico; no son una garantía. Solo los mercados marcados como confiables mejoraron a las referencias en la validación."
+    - Si no hay pronósticos, avisa "Todavía no hay pronósticos cargados".
+  - **"Confiabilidad del modelo":**
+    - Periodo validado, n partidos y fecha de generación.
+    - Tabla por mercado: modelo elegido, log loss del modelo y de las referencias, Δ con IC 95 % frente a `liga` y a `liga_condicion`, y veredictos, con resaltado de los mercados confiables.
+    - Selector de mercado con la curva de calibración (Plotly: p media frente a frecuencia observada, con la diagonal ideal, el modelo y `liga`) y su tabla.
+    - Un texto breve que explica cómo leerla y enlaza el informe completo `docs/modelo/validacion.md` en GitHub.
+  - **Implementación:** funciones puras en `app/modelo_app.py`, con pruebas; las páginas son `app/pagina_pronosticos.py` y `app/pagina_confiabilidad.py`, sumadas a la navegación de `app/app.py` sin romper las páginas existentes. Mismos estados que en S12 y misma paleta.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -97,7 +111,7 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 | M3 | S7, S14, S15 | validación walk-forward + informe + verificación independiente (Risk: item 6) | hecho (verificado) | b63e7f0, ab048bf |
 | M4 | S8 | cuotas | en pausa (usuario) | — |
 | M5 | S9, S16 | pronósticos + tablas en Supabase: explorador RED → implementador → migración por MCP → carga | en curso | — |
-| M6 | S10 | páginas de la app | pendiente | — |
+| M6 | S10, S17 | páginas Pronósticos y Confiabilidad: explorador RED → implementador → revisión visual | en curso | — |
 | M7 | S11 | GitHub Actions (Risk: items 2 y 5) | pendiente | — |
 
 ## Log
