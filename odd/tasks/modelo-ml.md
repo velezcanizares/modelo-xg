@@ -44,7 +44,7 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| M1 | S3-S5, S12 | variables + diccionario + pruebas anti-fuga: explorador RED → implementador → explorador GREEN + docs | en curso | — |
+| M1 | S3-S5, S12 | variables + diccionario + pruebas anti-fuga: explorador RED → implementador → explorador GREEN + docs | hecho (422 passed) | ver git log |
 | M2 | S6 | modelos | pendiente | — |
 | M3 | S7 | validación walk-forward + informe + verificación independiente (Risk: item 6) | pendiente | — |
 | M4 | S8 | cuotas | en pausa (usuario) | — |
@@ -57,3 +57,7 @@ Equipo: orquestador (Opus 5.5) dirige y verifica; `implementador` (Sonnet 5.5) p
 - **L1** (usuario): el texto de S1.
 - **L2** (usuario, cuestionario): las respuestas de S2. Investigación de cuotas: football-data.co.uk no tiene Chile; OddsPortal prohíbe el scraping; The Odds API cubre Chile desde 2022 (pago). El dataset de Kaggle tiene Chile 2019–2021 con más/menos 2,5 (verificado: la probabilidad implícita media 0,506 frente a una frecuencia real de 0,491, y un margen de Pinnacle de 3,8 %).
 - **L3** (usuario): "tratemos con kaggle", y después "arranca dejando lo de las cuotas en pausa de momento (m4)". Plan aprobado; M4 queda en pausa. Rama `feat/ml-variables`. Se instalaron scikit-learn y scipy en `.venv`.
+- **L4** M1 hecho: `modelo/variables.py` con 33 variables y su diccionario (`docs/modelo/diccionario_variables.md`, generado con `python -m modelo.diccionario`); 20 pruebas. La prueba del orquestador con la base real encontró dos fallas que las pruebas sintéticas no veían, y se corrigieron:
+  (1) la columna real se llama `tiros_al_arco`; las pruebas ahora usan ese nombre.
+  (2) **Incidente:** entre las 03:39 y las 04:42 del 30-11, otro agente cargó 8 ligas en las mismas tablas, con una columna `liga` nueva y una tabla `ligas`; Chile queda intacto. `filas_equipo_partido` filtra `liga="CHI"` por defecto, con su prueba. El usuario decidió que la app la arregla el otro agente; esta sesión no la toca.
+  Control con datos reales: 3.538 filas, 1,2 s. Al sumar +7 goles a un partido de 2025 hay 0 cambios en las filas con fecha ≤ d y 728 filas posteriores que cambian. Las variables de tarjetas y córners quedan vacías en 2020–2023 (no hay datos).
