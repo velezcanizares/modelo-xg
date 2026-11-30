@@ -100,3 +100,17 @@ Después, desde la raíz del repo:
 - La validación ocurre antes de escribir: un equipo sin equivalencia imprime `Equipos sin equivalencia: [...]`, sale con código 1 y no escribe nada.
 - Un partido cuyos goles por evento no coinciden con el marcador de la página se informa y **no se sube**. Un caso típico son los partidos adjudicados en mesa (en FBref, marcador con `*`).
 - Un gol en contra se asigna al equipo que lo suma; el jugador es quien lo anotó.
+
+## Varias ligas (migración 002, E12)
+
+`migraciones/002_ligas.sql` crea la tabla `ligas` (código, nombre, país, código ESPN, orden y si la temporada cruza el año) y agrega `liga` (por defecto `CHI`) a `partidos`, `fbref_calendario`, `eventos_partido`, `estadisticas_equipo_partido`, `jugadores_partido` y `equivalencia_equipos`, además de `torneo` y `fase` en `partidos` y `fbref_calendario`. No borra datos: lo anterior queda como Chile. Se corre una vez en el editor SQL de Supabase.
+
+Carga de las otras ligas, con la clave secreta en el entorno:
+
+```bash
+python3 bajar_espn.py ARG 2026 --simular      # baja y valida, no escribe
+python3 bajar_espn.py --todas 2024 2025 2026  # reemplaza esas temporadas de ARG, BRA, ENG, ESP, ITA, GER y FRA
+python3 bajar_espn.py --todas 2026 --escudos  # actualizar la temporada en curso y guardar escudos nuevos
+```
+
+El script reemplaza por liga y temporada (nunca toca `CHI`) y no sube los partidos cuyos goles de eventos no cuadran con el marcador.

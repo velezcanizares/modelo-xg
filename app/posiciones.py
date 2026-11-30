@@ -8,6 +8,7 @@ Definiciones:
   **sí cuentan**, con el marcador registrado, porque suman puntos en la tabla oficial.
 - Orden: puntos, diferencia de gol, goles a favor y, al final, nombre (solo para que el orden sea estable).
   No se aplican descuentos de puntos por sanciones: la base no los tiene.
+- Solo la fase regular: los partidos con ``fase`` de playoffs (Argentina) no suman (E12).
 - Jornada: la del calendario (``wk``), igual que ``estadisticas``. Con ``hasta_jornada`` solo cuentan
   los partidos con jornada conocida menor o igual.
 """
@@ -30,7 +31,10 @@ def _con_jornada(partidos: pd.DataFrame, calendario: pd.DataFrame | None) -> pd.
 def tabla(partidos: pd.DataFrame, calendario: pd.DataFrame | None, temporada: int,
           hasta_jornada: int | None = None) -> pd.DataFrame:
     """Tabla de posiciones de ``temporada`` (columnas ``COLUMNAS``), de la 1.ª a la última posición."""
-    df = _con_jornada(partidos[partidos["temporada"] == temporada], calendario)
+    sel = partidos[partidos["temporada"] == temporada]
+    if "fase" in sel:  # playoffs (Argentina) fuera de la tabla
+        sel = sel[sel["fase"].fillna("regular") == "regular"]
+    df = _con_jornada(sel, calendario)
     df = df.dropna(subset=["goles_local", "goles_visita"])
     if hasta_jornada is not None:
         df = df[df["jornada"].notna() & (df["jornada"] <= hasta_jornada)]

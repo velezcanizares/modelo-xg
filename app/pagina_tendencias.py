@@ -97,7 +97,7 @@ def encabezado(temp_df: pd.DataFrame, temp: int):
     izq, der = st.columns([3, 2])
     with izq:
         st.title("Tendencias de la liga")
-        st.caption("Primera División de Chile · goles y localía")
+        st.caption(f"{datos.nombre_liga()} · goles y localía")
     with der:
         fecha = temp_df["fecha"].max()
         txt = fecha.strftime("%d-%m-%Y") if pd.notna(fecha) else "—"
@@ -109,7 +109,7 @@ def encabezado(temp_df: pd.DataFrame, temp: int):
 def filtros(df: pd.DataFrame):
     temporadas = sorted(int(t) for t in df["temporada"].unique())
     c1, c2, c3, c4 = st.columns([1, 1.6, 1.6, 2.2])
-    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1)
+    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, format_func=datos.etiqueta_temporada)
     temp_df = df[df["temporada"] == temp]
     jornadas = sorted(int(j) for j in temp_df["jornada"].dropna().unique())
     with c2:

@@ -72,7 +72,7 @@ def cargar_filas() -> pd.DataFrame:
 def filtros(filas: pd.DataFrame):
     temporadas = sorted(int(t) for t in filas["temporada"].unique())
     c1, c2, c3, c4 = st.columns([1, 1.6, 1.8, 2])
-    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, key="eq_temporada")
+    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, format_func=datos.etiqueta_temporada, key="eq_temporada")
     de_temp = filas[filas["temporada"] == temp]
     jornadas = sorted(int(j) for j in de_temp["jornada"].dropna().unique())
     with c2:
@@ -103,7 +103,7 @@ def encabezado(sel_todos: pd.DataFrame):
     izq, der = st.columns([3, 2])
     with izq:
         st.title("Equipos")
-        st.caption("Primera División de Chile · córners, tarjetas, tiros y faltas")
+        st.caption(f"{datos.nombre_liga()} · córners, tarjetas, tiros y faltas")
     with der:
         u = eqs.partidos_unicos(sel_todos)
         fecha = u["fecha"].max() if len(u) else pd.NaT

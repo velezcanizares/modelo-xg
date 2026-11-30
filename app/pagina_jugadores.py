@@ -51,7 +51,7 @@ def uris(equipos) -> dict:
 def filtros(partidos, calendario):
     temporadas = sorted(int(t) for t in partidos["temporada"].unique())
     c1, c2, c3 = st.columns([1, 1.6, 2])
-    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, key="ju_temporada")
+    temp = c1.selectbox("Temporada", temporadas, index=len(temporadas) - 1, format_func=datos.etiqueta_temporada, key="ju_temporada")
     jornadas = sorted(int(j) for j in est.preparar(partidos[partidos["temporada"] == temp], calendario)
                       ["jornada"].dropna().unique())
     desde = hasta = None
@@ -233,7 +233,7 @@ def main():
         st.warning("No hay partidos cargados en Supabase.")
         st.stop()
     st.title("Jugadores")
-    st.caption("Primera División de Chile · goleadores, asistidores, tarjetas, ficha y dependencia goleadora")
+    st.caption(f"{datos.nombre_liga()} · goleadores, asistidores, tarjetas, ficha y dependencia goleadora")
     temp, desde, hasta, alcance, equipos, condicion, minimo, modo, disponibles = filtros(partidos, calendario)
     try:
         jug = datos.cargar_jugadores(temp)
