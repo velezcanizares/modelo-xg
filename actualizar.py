@@ -147,7 +147,8 @@ def _homologar_partido(p: dict, nombres: dict[str, str]) -> dict | None:
 def _clave_nombre(n) -> list[str]:
     import unicodedata  # noqa: PLC0415
     n = "".join(c for c in unicodedata.normalize("NFD", str(n)) if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^a-z ]+", " ", n.lower()).split()
+    n = n.lower().replace("'", "").replace("’", "")  # «L'Huillier» = «Lhuillier»
+    return re.sub(r"[^a-z ]+", " ", n).split()
 
 
 def nombre_conocido(nombre: str, conocidos: set[str]) -> str:
@@ -177,6 +178,16 @@ def nombre_conocido(nombre: str, conocidos: set[str]) -> str:
     from difflib import SequenceMatcher  # noqa: PLC0415
     cand = [c for c in conocidos if (ck := _clave_nombre(c)) and len(ck) >= 2 and len(k) >= 2 and ck[-1] == k[-1]
             and SequenceMatcher(None, ck[0], k[0]).ratio() >= 0.8]
+    if len(cand) == 1:
+        return cand[0]
+    # mismo nombre y apellido con una letra distinta («Aaron Astullido» = «Aaron Astudillo»)
+    cand = [c for c in conocidos if (ck := _clave_nombre(c)) and len(ck) >= 2 and len(k) >= 2 and ck[0] == k[0]
+            and SequenceMatcher(None, ck[-1], k[-1]).ratio() >= 0.75]
+    if len(cand) == 1:
+        return cand[0]
+    # apodo del mismo jugador: mismo apellido y nombre que empieza igual («Lolo Reyes» = «Lorenzo Reyes»)
+    cand = [c for c in conocidos if (ck := _clave_nombre(c)) and len(ck) >= 2 and len(k) >= 2 and ck[-1] == k[-1]
+            and ck[0][:2] == k[0][:2]]
     if len(cand) == 1:
         return cand[0]
     if len(k) == 1:  # ESPN a veces publica un solo nombre («Arturo» o «Vidal»)

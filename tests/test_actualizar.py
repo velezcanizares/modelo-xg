@@ -32,6 +32,11 @@ def test_temporadas_en_curso(liga, hoy, esperado):
     ("Juan Pérez", {"Juan Pérez", "Juan Pablo Pérez"}, "Juan Pérez"),
     ("Juan Pérez", {"Juan Ignacio Pérez", "Juan Pablo Pérez"}, "Juan Pérez"),  # dos candidatos: no se adivina
     ("Nuevo Jugador", {"Otro Nombre"}, "Nuevo Jugador"),
+    ("Nicolás Lhuillier", {"Nicolás L'Huillier"}, "Nicolás L'Huillier"),
+    ("Aaron Astullido", {"Aaron Astudillo", "Martin Espinoza"}, "Aaron Astudillo"),
+    ("Ian Gargues", {"Ian Garguez"}, "Ian Garguez"),
+    ("Lolo Reyes", {"Lorenzo Reyes", "Manuel Rojas"}, "Lorenzo Reyes"),
+    ("Nelson Guaiquil", {"Guillermo Guaiquil"}, "Nelson Guaiquil"),  # otro nombre de pila: no se asume
 ])
 def test_nombre_conocido(nombre, conocidos, esperado):
     assert a.nombre_conocido(nombre, conocidos) == esperado
