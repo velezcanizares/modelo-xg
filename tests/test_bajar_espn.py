@@ -126,9 +126,22 @@ def test_construir_tablas_descarta_inconsistentes(eng):
     assert set(cat["nombre"]) == {"AFC Bournemouth", "Manchester United"} and set(cat["liga"]) == {"ENG"}
 
 
-def test_chile_no_se_escribe():
-    with pytest.raises(SystemExit):
-        b.escribir({}, "CHI", 2026)
+def test_chile_solo_se_escribe_desde_el_corte():
+    """S5: Chile ya no está bloqueado; el recorte deja solo fecha >= FECHA_CORTE_CHI (planillas 2026 enteras)."""
+    d = _cargar("eng_740897")
+
+    def partido(eid, fecha_utc):
+        ev = json.loads(json.dumps(d["evento"]))
+        ev["id"], ev["date"] = eid, fecha_utc
+        return b.leer_partido(ev, d["resumen"], "CHI", 2026)
+
+    tablas, _ = b.construir_tablas([partido("1", "2026-11-28T18:00Z"), partido("2", "2026-11-29T18:00Z")])
+    r26 = b.recortar_chile(tablas, 2026)
+    assert set(r26["partidos"]["fecha"]) == {"2026-11-29"}
+    assert set(r26["jugadores_partido"]["fecha"]) == {"2026-11-28", "2026-11-29"}
+    r25 = b.recortar_chile(tablas, 2025)
+    assert set(r25["partidos"]["fecha"]) == {"2026-11-29"}
+    assert set(r25["jugadores_partido"]["fecha"]) == {"2026-11-29"}
 
 
 def test_codigo_y_nombre_temporada():

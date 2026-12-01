@@ -287,37 +287,24 @@ def test_main_simular_funciona_sin_credenciales(db, capsys):
     assert db.escrituras == []
 
 
-def test_main_sin_credenciales_sale_con_1_y_no_escribe(db, capsys):
-    db.configurada = False
+@pytest.mark.parametrize("configurada", [True, False])
+def test_main_sin_simular_sale_con_1_y_no_escribe(db, capsys, configurada):
+    """S5: sin --simular el script quedó solo para consulta, con o sin credenciales."""
+    db.configurada = configurada
     codigo = ex.main(["--cache", str(FIXTURES)])
     salida = capsys.readouterr()
     assert codigo == 1
-    assert "Faltan SUPABASE_URL y SUPABASE_KEY" in salida.out + salida.err
+    assert ("Chile se carga desde ESPN desde el 2026-11-29 (FECHA_CORTE_CHI); "
+            "este script quedó solo para consulta.") in salida.out + salida.err
     assert db.escrituras == []
 
 
-def test_main_reemplaza_cada_temporada_con_las_tablas_homologadas(db, capsys):
-    codigo = ex.main(["--cache", str(FIXTURES)])
+def test_main_simular_cuenta_cada_temporada_homologada_sin_escribir(db, capsys):
+    codigo = ex.main(["--cache", str(FIXTURES), "--simular"])
     assert codigo == 0
-
-    por_tabla = {}
-    for tabla, df, filtros in db.escrituras:
-        assert filtros["liga"] == "CHI"
-        por_tabla.setdefault(tabla, {})[filtros["temporada"]] = (df, set(filtros))
-
-    assert set(por_tabla) == {"eventos_partido", "estadisticas_equipo_partido"}
-    for tabla in por_tabla:
-        assert set(por_tabla[tabla]) == {2024, 2025}
-        for temporada, (df, claves) in por_tabla[tabla].items():
-            assert claves == {"temporada", "liga"}  # solo Chile: las tablas tienen otras ligas (E12)
-            assert set(df["temporada"]) == {temporada}
-
-    ev_2024 = por_tabla["eventos_partido"][2024][0]
-    ev_2025 = por_tabla["eventos_partido"][2025][0]
-    assert len(ev_2024) == 3 and len(ev_2025) == 7   # C (inconsistente) no se sube
-    assert set(ev_2025["match_id"]) == {A}
-    assert set(ev_2025["local"]) == {"U. de Chile"}
-    assert "gol_en_contra" in set(ev_2024["tipo"])
+    salida = capsys.readouterr().out
+    assert "2024: 3 eventos" in salida and "2025: 7 eventos" in salida  # C (inconsistente) no cuenta
+    assert db.escrituras == []
 
 
 def test_main_equipo_desconocido_aborta_sin_escribir(db, tmp_path, capsys):
@@ -327,7 +314,7 @@ def test_main_equipo_desconocido_aborta_sin_escribir(db, tmp_path, capsys):
     for f in FIXTURES.glob("match_*.html"):
         (cache / f.name).write_text(f.read_text(encoding="utf-8").replace("Huachipato", "Club Fantasma"), encoding="utf-8")
 
-    codigo = ex.main(["--cache", str(cache)])
+    codigo = ex.main(["--cache", str(cache), "--simular"])
     salida = capsys.readouterr()
     assert codigo == 1
     assert "Equipos sin equivalencia: ['Club Fantasma']" in salida.out + salida.err
@@ -336,7 +323,7 @@ def test_main_equipo_desconocido_aborta_sin_escribir(db, tmp_path, capsys):
 
 def test_main_csv_escribe_los_dos_archivos_en_el_directorio_indicado(db, tmp_path, capsys):
     destino = tmp_path / "csv"
-    codigo = ex.main(["--cache", str(FIXTURES), "--csv", str(destino)])
+    codigo = ex.main(["--cache", str(FIXTURES), "--simular", "--csv", str(destino)])
     assert codigo == 0
     eventos = pd.read_csv(destino / "eventos_partido.csv")
     estad = pd.read_csv(destino / "estadisticas_equipo_partido.csv")

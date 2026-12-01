@@ -7,11 +7,11 @@ no están en la base (más rápido que ``bajar_espn.py``, que reemplaza temporad
 - Ligas ESPN (ARG, BRA, ENG, ESP, ITA, GER, FRA): agrega partidos, eventos, estadísticas y planillas de los
   partidos nuevos y rehace el calendario de la temporada (marcadores, jornadas y partidos por jugar),
   conservando árbitro, asistencia y estadio de los partidos ya cargados.
-- Chile (CHI): la base es de FBref; ESPN solo completa. Agrega los partidos jugados que falten (por temporada,
-  local y visita, con los nombres del catálogo) con sus eventos, estadísticas y planillas, pone el marcador en
-  ``fbref_calendario`` y agrega planillas de partidos que ya estaban pero no las tenían. Nunca borra ni cambia
-  filas de FBref. Cuando corras ``bajar_soccerdata.py`` / ``extraer_eventos_fbref.py``, la temporada se
-  reemplaza con FBref como siempre.
+- Chile (CHI): mismo camino ESPN que las otras ligas, pero solo desde ``FECHA_CORTE_CHI`` (2026-11-29, ver
+  ``fuente_chile.py``). Los partidos anteriores al corte vienen de FBref y nunca se agregan, cambian ni borran
+  (``partidos``, ``fbref_calendario``, ``eventos_partido``, ``estadisticas_equipo_partido``); las planillas
+  2026 anteriores al corte las recarga ``bajar_espn.py``. Desde el corte escribe solo ids ``espn_`` y no deja
+  filas de otra fuente para el mismo partido. Los scripts FBref de Chile quedaron solo para consulta.
 
 Cada corrida queda en la tabla ``actualizaciones`` (migración 003): inicio, fin, origen, estado y detalle.
 
@@ -36,6 +36,7 @@ for _p in (CARPETA / "supabase", CARPETA):
     sys.path.insert(0, str(_p))
 
 import bajar_espn as be  # noqa: E402
+from fuente_chile import FECHA_CORTE_CHI  # noqa: E402
 
 ESPERA_MINUTOS = 15        # entre corridas desde la app
 EN_CURSO_MAXIMO = 20       # una corrida «en curso» más antigua se considera caída
@@ -63,23 +64,37 @@ def _terminado(e: dict) -> bool:
 
 
 # ------------------------------------------------------------------ ligas ESPN
+def _desde(liga: str) -> date | None:
+    """Primera fecha que se escribe: el corte para Chile; el resto de las ligas, todas."""
+    return FECHA_CORTE_CHI if liga == "CHI" else None
+
+
 def plan_liga(liga: str, temporada: int, eventos: list[dict], calendario_base: pd.DataFrame,
-              resumenes: dict[str, dict]) -> dict:
-    """Qué escribir (puro, sin red): filas nuevas y el calendario completo de la temporada."""
+              resumenes: dict[str, dict], desde: date | None = None,
+              catalogo: dict[str, str] | None = None) -> dict:
+    """Qué escribir (puro, sin red): filas nuevas y el calendario completo de la temporada.
+
+    Con ``desde`` solo se escriben partidos con fecha >= ``desde`` (las jornadas se cuentan con todos).
+    Con ``catalogo`` esos partidos salen con los nombres canónicos; un equipo desconocido levanta
+    ``EquipoSinEquivalencia`` antes de escribir nada.
+    """
     previos = {}
     for r in calendario_base.to_dict("records"):
         i = _id_espn(r.get("match_report"))
         if i and r.get("marcador") not in (None, "") and not pd.isna(r.get("marcador")):
             previos[i] = r
     partidos = [be.leer_partido(e, resumenes.get(e["id"]), liga, temporada) for e in eventos]
-    nuevos = [p for p in partidos if p["jugado"] and p["id"] not in previos]
+    visibles = [p for p in partidos if desde is None or p["calendario"]["fecha"] >= desde.isoformat()]
+    if catalogo is not None:
+        visibles = be.homologar_partidos(visibles, catalogo)
+    nuevos = [p for p in visibles if p["jugado"] and p["id"] not in previos]
     malos = [p for p in nuevos if not be.es_consistente(p)]
     ids_malos = {p["id"] for p in malos}
     buenos = [p for p in nuevos if p["id"] not in ids_malos]
     wk = be.jornadas(partidos)
     ids_nuevos = {x["id"] for x in nuevos}
     cal = []
-    for p in partidos:
+    for p in visibles:
         if p["id"] in previos and p["id"] not in ids_nuevos:
             fila = {k: previos[p["id"]].get(k) for k in be.COLS_CAL}
             fila.update({"liga": liga, "temporada": p["calendario"]["temporada"]})
@@ -98,50 +113,61 @@ def escribir_liga(db, liga: str, plan: dict) -> None:
     t = plan["tablas"]
     if len(t["partidos"]):
         ids = sorted({f"espn_{p['id']}" for p in plan["nuevos"]})
+        if liga == "CHI":  # una sola fuente por partido: fuera cualquier fila de otra fuente del mismo partido
+            for p in plan["nuevos"]:
+                c = p["calendario"]
+                for tabla in ("eventos_partido", "estadisticas_equipo_partido", "jugadores_partido"):
+                    db.borrar(tabla, "fecha", [c["fecha"]], liga=liga, temporada=c["temporada"],
+                              local=c["local"], visita=c["visita"])
         db.subir("partidos", t["partidos"], "fecha,local,visita")
         db.borrar("eventos_partido", "match_id", ids, liga=liga)
         db.subir("eventos_partido", t["eventos_partido"])
-        db.subir("estadisticas_equipo_partido", t["estadisticas_equipo_partido"], "match_id,equipo")
+        est = t["estadisticas_equipo_partido"]
+        if liga == "CHI":
+            est = be.alinear_columnas(db, "estadisticas_equipo_partido", est, liga, t["partidos"]["temporada"].iloc[0])
+        db.subir("estadisticas_equipo_partido", est, "match_id,equipo")
         db.borrar("jugadores_partido", "match_id", ids, liga=liga)
         db.subir("jugadores_partido", t["jugadores_partido"])
-        db.subir("equivalencia_equipos", be.catalogo(t, liga), "nombre_fuente")
+        if liga != "CHI":  # el catálogo de Chile es el de FBref: no se pisa con nombres de ESPN
+            db.subir("equivalencia_equipos", be.catalogo(t, liga), "nombre_fuente")
     cal = plan["calendario"]
     for codigo in sorted(set(cal["temporada"])):
-        db.reemplazar("fbref_calendario", cal[cal["temporada"] == codigo], liga=liga, temporada=int(codigo))
+        sub = cal[cal["temporada"] == codigo]
+        if liga == "CHI":  # solo las filas desde el corte; las de FBref anteriores no se tocan
+            be.borrar_desde_corte(db, "fbref_calendario", liga, int(codigo), sub["fecha"])
+            if len(sub):
+                db.subir("fbref_calendario", be.alinear_columnas(db, "fbref_calendario", sub, liga, int(codigo)))
+        else:
+            db.reemplazar("fbref_calendario", sub, liga=liga, temporada=int(codigo))
 
 
 def actualizar_liga(db, liga: str, temporada: int, log=print) -> dict:
     eventos = be.eventos_temporada(liga, temporada)
     if not eventos:
         return {"liga": liga, "temporada": temporada, "nuevos": 0, "malos": []}
+    desde = _desde(liga)
     ids = {e["id"] for e in eventos}
     base = db.leer("fbref_calendario", liga=liga, columnas=",".join(c for c in be.COLS_CAL if c != "liga"))
     if len(base):
         base = base[base["match_report"].map(_id_espn).isin(ids)]
     previos = {_id_espn(u) for u, m in zip(base.get("match_report", []), base.get("marcador", [])) if m}
-    faltan = [e for e in eventos if _terminado(e) and e["id"] not in previos]
+    faltan = [e for e in eventos if _terminado(e) and e["id"] not in previos
+              and (desde is None or be.fecha_evento(e, liga) >= desde)]
     res = be.resumenes(liga, faltan)
-    plan = plan_liga(liga, temporada, eventos, base, res)
+    catalogo = None
+    if liga == "CHI":  # nombres canónicos del catálogo, como en la historia FBref
+        import equipos  # noqa: PLC0415
+        catalogo = equipos.cargar_equivalencias("csv")
+    plan = plan_liga(liga, temporada, eventos, base, res, desde, catalogo)
     escribir_liga(db, liga, plan)
     return {"liga": liga, "temporada": temporada, "nuevos": len(plan["nuevos"]),
             "malos": [f"{p['local']}–{p['visita']}" for p in plan["malos"]]}
 
 
-# ------------------------------------------------------------------ Chile (complemento)
+# ------------------------------------------------------------------ Chile (homologación de nombres)
 def _homologar_partido(p: dict, nombres: dict[str, str]) -> dict | None:
     """Pone los nombres del catálogo en todas las filas del partido; None si algún equipo no está."""
-    if p["local"] not in nombres or p["visita"] not in nombres:
-        return None
-    m = nombres
-    p = {**p, "local": m[p["local"]], "visita": m[p["visita"]]}
-    for clave in ("partido", "calendario"):
-        if p.get(clave):
-            p[clave] = {**p[clave], "local": m.get(p[clave]["local"], p[clave]["local"]),
-                        "visita": m.get(p[clave]["visita"], p[clave]["visita"])}
-    for clave in ("eventos", "stats", "jugadores"):
-        p[clave] = [{**f, "local": p["local"], "visita": p["visita"], "equipo": m.get(f["equipo"], f["equipo"])}
-                    for f in p[clave]]
-    return p
+    return be.homologar_partido(p, nombres)
 
 
 def _clave_nombre(n) -> list[str]:
@@ -209,12 +235,14 @@ def alinear_jugadores(p: dict, conocidos: dict[str, set[str]]) -> dict:
 def plan_chile(temporada: int, eventos: list[dict], resumenes: dict[str, dict], nombres: dict[str, str],
                partidos_base: set[tuple[str, str]], jugadores_base: set[tuple[str, str]],
                conocidos: dict[str, set[str]] | None = None) -> dict:
-    """Partidos de Chile que faltan (completos) y planillas que faltan (solo jugadores). Puro."""
+    """Partidos de Chile con fecha >= corte que faltan (completos) y planillas que faltan (solo jugadores). Puro."""
     completos, solo_jug, desconocidos, malos = [], [], [], []
     for e in eventos:
         if e["id"] not in resumenes:
             continue
         p = be.leer_partido(e, resumenes[e["id"]], "CHI", temporada)
+        if p["calendario"]["fecha"] < FECHA_CORTE_CHI.isoformat():
+            continue  # antes del corte es de FBref: no se agrega ni se completa
         h = _homologar_partido(p, nombres)
         if h is None:
             desconocidos.append(f"{p['local']}–{p['visita']}")
@@ -228,56 +256,9 @@ def plan_chile(temporada: int, eventos: list[dict], resumenes: dict[str, dict], 
     return {"completos": completos, "solo_jugadores": solo_jug, "desconocidos": desconocidos, "malos": malos}
 
 
-def escribir_chile(db, temporada: int, plan: dict) -> None:
-    comp = plan["completos"]
-    if comp:
-        tablas, _ = be.construir_tablas(comp)
-        ids = sorted({f"espn_{p['id']}" for p in comp})
-        db.subir("partidos", tablas["partidos"], "fecha,local,visita")
-        db.borrar("eventos_partido", "match_id", ids, liga="CHI")
-        db.subir("eventos_partido", tablas["eventos_partido"])
-        db.subir("estadisticas_equipo_partido", tablas["estadisticas_equipo_partido"], "match_id,equipo")
-        for p in comp:
-            db.actualizar("fbref_calendario", {"marcador": p["calendario"]["marcador"]}, liga="CHI",
-                          temporada=int(temporada), local=p["local"], visita=p["visita"])
-    con_jug = comp + plan["solo_jugadores"]
-    filas = [j for p in con_jug for j in p["jugadores"]]
-    if filas:
-        ids = sorted({f"espn_{p['id']}" for p in con_jug})
-        db.borrar("jugadores_partido", "match_id", ids, liga="CHI")
-        db.subir("jugadores_partido", pd.DataFrame(filas, columns=be.COLS_JUG))
-
-
 def actualizar_chile(db, temporada: int, log=print) -> dict:
-    import equipos  # noqa: PLC0415
-    eventos = [e for e in be.eventos_temporada("CHI", temporada) if _terminado(e)]
-    catalogo = equipos.cargar_equivalencias("csv")
-    nombres = {}
-    for e in eventos:
-        for c in e["competitions"][0]["competitors"]:
-            n = c["team"]["displayName"]
-            canon = equipos.normalizar(n, catalogo)
-            if canon:
-                nombres[n] = canon
-    pb = db.leer("partidos", liga="CHI", temporada=int(temporada), columnas="local,visita")
-    jb = db.leer("jugadores_partido", liga="CHI", temporada=int(temporada), columnas="local,visita,equipo,jugador")
-    partidos_base = set(zip(pb.get("local", []), pb.get("visita", [])))
-    jugadores_base = set(zip(jb.get("local", []), jb.get("visita", [])))
-    conocidos: dict[str, set[str]] = {}
-    for eq, jug in zip(jb.get("equipo", []), jb.get("jugador", [])):
-        conocidos.setdefault(eq, set()).add(jug)
-
-    def falta(e):
-        lados = {c["homeAway"]: c["team"]["displayName"] for c in e["competitions"][0]["competitors"]}
-        clave = (nombres.get(lados["home"]), nombres.get(lados["away"]))
-        return None in clave or clave not in partidos_base or clave not in jugadores_base
-
-    res = be.resumenes("CHI", [e for e in eventos if falta(e)])
-    plan = plan_chile(temporada, eventos, res, nombres, partidos_base, jugadores_base, conocidos)
-    escribir_chile(db, temporada, plan)
-    return {"liga": "CHI", "temporada": temporada, "nuevos": len(plan["completos"]),
-            "planillas": len(plan["solo_jugadores"]), "malos": [f"{p['local']}–{p['visita']}" for p in plan["malos"]],
-            "desconocidos": plan["desconocidos"]}
+    """Chile usa el mismo camino ESPN que las demás ligas, solo desde ``FECHA_CORTE_CHI``."""
+    return actualizar_liga(db, "CHI", temporada, log)
 
 
 # ------------------------------------------------------------------ registro y orquestación

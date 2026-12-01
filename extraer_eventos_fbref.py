@@ -1,4 +1,8 @@
-"""Extrae eventos y estadísticas de equipo de las páginas de partido de FBref ya guardadas.
+"""Extrae eventos y estadísticas de equipo de las páginas de partido de FBref ya guardadas. SOLO PARA CONSULTA.
+
+Desde FECHA_CORTE_CHI (2026-11-29, ver fuente_chile.py) Chile se carga desde ESPN: este script ya no escribe en
+Supabase. Sin ``--simular`` termina con código 1 sin leer ni escribir nada; con ``--simular`` (y ``--csv``)
+sigue leyendo y validando. El texto de abajo describe el comportamiento histórico.
 
 Lee ~/soccerdata/data/FBref/match_<id>.html (o la carpeta de --cache) y NUNCA descarga nada.
 Genera dos tablas en Supabase (esquema en supabase/esquema.sql, que hay que crear antes):
@@ -36,6 +40,7 @@ for _p in (CARPETA / "supabase", CARPETA.parent / "supabase"):  # db_supabase.py
 sys.path.insert(0, str(CARPETA))
 import armar_base_chile  # noqa: E402
 import equipos  # noqa: E402
+from fuente_chile import MENSAJE_SOLO_CONSULTA  # noqa: E402
 
 CACHE = Path("~/soccerdata/data/FBref")
 TIPOS_ICONO = {
@@ -211,10 +216,8 @@ def main(argv=None):
     ap.add_argument("--csv", metavar="CARPETA", help="además, guarda eventos_partido.csv y estadisticas_equipo_partido.csv")
     args = ap.parse_args(argv)
 
-    import db_supabase  # al llamar, para poder reemplazarlo en pruebas
-
-    if not args.simular and not db_supabase.configurado():
-        print("Faltan SUPABASE_URL y SUPABASE_KEY (clave secreta) en el entorno; no se escribió nada.", file=sys.stderr)
+    if not args.simular:  # S5: Chile se carga desde ESPN; no se escribe en Supabase
+        print(MENSAJE_SOLO_CONSULTA, file=sys.stderr)
         return 1
 
     cache = Path(args.cache).expanduser() if args.cache else CACHE.expanduser()
@@ -239,14 +242,7 @@ def main(argv=None):
         ev.to_csv(destino / "eventos_partido.csv", index=False, encoding="utf-8")
         st.to_csv(destino / "estadisticas_equipo_partido.csv", index=False, encoding="utf-8")
         print(f"CSV en {destino}")
-    if args.simular:
-        print("Simulación: no se escribió nada.")
-        return 0
-    for t in sorted(set(ev["temporada"]) | set(st["temporada"])):
-        t = int(t)
-        db_supabase.reemplazar("eventos_partido", ev[ev["temporada"] == t], temporada=t, liga="CHI")
-        db_supabase.reemplazar("estadisticas_equipo_partido", st[st["temporada"] == t], temporada=t, liga="CHI")
-    print("Listo: tablas reemplazadas por temporada.")
+    print("Simulación: no se escribió nada.")
     return 0
 
 
