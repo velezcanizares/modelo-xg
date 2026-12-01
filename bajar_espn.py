@@ -2,8 +2,9 @@
 
 Ligas (tabla ``ligas`` de la base, migración 002): ARG, BRA, ENG, ESP, ITA, GER, FRA y Chile (CHI).
 Chile: FBref hasta el 2026-11-28 y ESPN desde ``FECHA_CORTE_CHI`` (2026-11-29, ver ``fuente_chile.py``). Para CHI
-solo se escriben los partidos con fecha >= corte, más ``jugadores_partido`` de 2026 completo (se borran las filas
-de CHI 2026 de ambas fuentes y se insertan las de ESPN). Una temporada anterior al corte no escribe nada.
+solo se escriben los partidos con fecha >= corte, más ``jugadores_partido`` de 2026 partido a partido (se borran
+las planillas de los partidos que trae ESPN, de cualquier fuente, y se insertan las de ESPN; las de partidos que ESPN
+descarta se conservan). Una temporada anterior al corte no escribe nada.
 Los scripts FBref (``bajar_soccerdata.py``, ``extraer_eventos_fbref.py``) quedaron solo para consulta.
 
 Por liga y temporada llena, con la columna ``liga``:
@@ -543,8 +544,9 @@ def _claves(df: pd.DataFrame) -> set[tuple[str, str, str]]:
 
 
 def revisar_carga_completa(db, tablas: dict[str, pd.DataFrame], temporada: int) -> None:
-    """Antes de borrar nada: todo partido de Chile que ya está en la base desde el corte (y, en la temporada de
-    planillas ESPN, todo partido con planilla) tiene que venir en ``tablas``. Si no, ``CargaIncompleta``."""
+    """Antes de borrar nada: todo partido jugado de Chile que ya está en la base desde el corte tiene que venir en
+    ``tablas`` (los por jugar del calendario pueden reprogramarse; las planillas de la temporada de planillas ESPN se
+    reemplazan partido a partido y no se revisan). Si no, ``CargaIncompleta``."""
     corte = FECHA_CORTE_CHI.isoformat()
     revisar = ["partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido",
                "jugadores_partido"]
@@ -555,7 +557,7 @@ def revisar_carga_completa(db, tablas: dict[str, pd.DataFrame], temporada: int) 
         previas = db.leer(tabla, liga="CHI", temporada=int(temporada),
                           columnas="fecha,local,visita" + (",marcador" if calendario else ""))
         if calendario and "marcador" in previas:  # un partido por jugar puede reprogramarse (L44)
-            previas = previas[previas["marcador"].notna()]
+            previas = previas[previas["marcador"].fillna("").astype(str).str.strip() != ""]
         previas = {k for k in _claves(previas) if k[0] >= corte}
         faltan = sorted(previas - _claves(tablas[tabla]))
         if faltan:

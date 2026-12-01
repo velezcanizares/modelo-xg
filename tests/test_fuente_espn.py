@@ -734,3 +734,13 @@ def test_bajar_espn_chile_mas_de_8_faltantes_lista_8_y_puntos_suspensivos(monkey
     assert "ESPN no trajo 10 partidos que ya están en partidos: " in linea
     assert linea.count("Everton–Cobresal") == 8 and linea.endswith(", …")
     assert _escrituras(db) == []
+
+
+def test_bajar_espn_chile_marcador_vacio_cuenta_como_por_jugar(monkeypatch):  # S8 (aviso 1 de F4)
+    base = _tablas_base()
+    fixture = _cal(2026, "2026-12-13", "Cobresal", "Palestino", "", None)
+    base["fbref_calendario"] = pd.concat([base["fbref_calendario"], _df([fixture])], ignore_index=True)
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, _eventos_chi())
+    assert be.main(["CHI", "2026"]) == 0
