@@ -779,3 +779,168 @@ def test_correlacion_faltas_tarjetas(eqs, filas):
 def test_correlacion_con_menos_de_tres_equipos_es_nula(eqs, filas):
     dos = filas[filas["equipo"].isin(["Alfa", "Beta"])]
     assert eqs.correlacion_faltas_tarjetas(dos) is None
+
+
+# ---------------------------------------------------------------- ficha: goles y forma reciente (S26)
+# Goles del marcador (sin ADJ): M1 Alfa 2-1 Beta (3), M2 Beta 0-0 Gama (0), M3 Gama 1-3 Alfa (4).
+#   Alfa (M1, M3): >1,5 100 · >2,5 100 · >3,5 50 · ambos 100 · invicta 0 · marca 100 · propios >1,5 100;
+#                  a favor 2,5 · en contra 1,0.
+#   Beta (M1, M2): 50 · 50 · 0 · 50 · 50 · 50 · 0; a favor 0,5 · en contra 1,0.
+#   Gama (M2, M3): 50 · 50 · 50 · 50 · 50 · 50 · 0; a favor 0,5 · en contra 1,5.
+#   Liga = promedio de los tres equipos.
+GOLES_CLAVES = ["partido_1,5", "partido_2,5", "partido_3,5", "ambos_marcan", "valla_invicta", "marca",
+                "propios_1,5", "goles_favor_pp", "goles_contra_pp"]
+
+
+def test_ficha_goles_columnas_claves_y_etiquetas(eqs, filas):
+    out = eqs.ficha_goles(filas, "Alfa")
+    assert list(out.columns) == ["seccion", "clave", "etiqueta", "equipo", "liga", "historico"]
+    assert list(out["clave"]) == GOLES_CLAVES
+    assert list(out["etiqueta"]) == ["Partido >1,5", "Partido >2,5", "Partido >3,5", "Ambos marcan",
+                                     "Valla invicta", "Marca (>0,5 propios)", "Propios >1,5",
+                                     "Goles a favor", "Goles en contra"]
+    assert list(out["seccion"]) == ["Goles %"] * 7 + ["Goles por partido"] * 2
+
+
+def test_ficha_goles_valores_de_alfa_y_liga(eqs, filas):
+    out = eqs.ficha_goles(filas, "Alfa")
+    esperado = {  # clave: (equipo, liga)
+        "partido_1,5": (100.0, 200 / 3), "partido_2,5": (100.0, 200 / 3), "partido_3,5": (50.0, 100 / 3),
+        "ambos_marcan": (100.0, 200 / 3), "valla_invicta": (0.0, 100 / 3), "marca": (100.0, 200 / 3),
+        "propios_1,5": (100.0, 100 / 3), "goles_favor_pp": (2.5, 3.5 / 3), "goles_contra_pp": (1.0, 3.5 / 3),
+    }
+    for clave, (equipo, liga) in esperado.items():
+        fila = _valor(out, clave)
+        assert fila["equipo"] == pytest.approx(equipo), clave
+        assert fila["liga"] == pytest.approx(liga), clave
+    assert out["historico"].isna().all()
+
+
+def test_ficha_goles_beta_valla_invicta_y_sin_gol(eqs, filas):
+    out = eqs.ficha_goles(filas, "Beta")
+    assert _valor(out, "valla_invicta")["equipo"] == pytest.approx(50.0)   # 0-0 con Gama
+    assert _valor(out, "marca")["equipo"] == pytest.approx(50.0)           # marca en M1, no en M2
+    assert _valor(out, "propios_1,5")["equipo"] == pytest.approx(0.0)
+    assert _valor(out, "partido_3,5")["equipo"] == pytest.approx(0.0)
+    assert _valor(out, "goles_favor_pp")["equipo"] == pytest.approx(0.5)
+
+
+def test_ficha_goles_historico_de_la_liga(eqs, filas):
+    out = eqs.ficha_goles(filas, "Beta", historico_df=_hist(filas))
+    # Histórico = M1 (Alfa 2-1 Beta): Alfa y Beta con total 3, ambos marcan, ninguno invicto.
+    h = {c: _valor(out, c)["historico"] for c in GOLES_CLAVES}
+    assert h["partido_1,5"] == pytest.approx(100.0)
+    assert h["partido_2,5"] == pytest.approx(100.0)
+    assert h["partido_3,5"] == pytest.approx(0.0)
+    assert h["ambos_marcan"] == pytest.approx(100.0)
+    assert h["valla_invicta"] == pytest.approx(0.0)
+    assert h["marca"] == pytest.approx(100.0)
+    assert h["propios_1,5"] == pytest.approx(50.0)     # Alfa 100, Beta 0
+    assert h["goles_favor_pp"] == pytest.approx(1.5)   # (2 + 1) / 2
+    assert h["goles_contra_pp"] == pytest.approx(1.5)
+    vacio = eqs.ficha_goles(filas, "Beta", historico_df=filas.iloc[0:0])
+    assert vacio["historico"].isna().all()
+
+
+def test_ficha_goles_respeta_la_condicion(eqs, filas):
+    local = eqs.filtrar_equipos(filas, 2026, condicion="local")
+    out = eqs.ficha_goles(local, "Alfa")
+    # Solo M1 de local (2-1): >3,5 pasa de 50 a 0 y los goles a favor de 2,5 a 2,0.
+    assert _valor(out, "partido_3,5")["equipo"] == pytest.approx(0.0)
+    assert _valor(out, "goles_favor_pp")["equipo"] == pytest.approx(2.0)
+    # Liga de local: Alfa 0, Beta 0 (0-0), Gama 100 (1-3) en >3,5; goles a favor 2, 0 y 1.
+    assert _valor(out, "partido_3,5")["liga"] == pytest.approx(100 / 3)
+    assert _valor(out, "goles_favor_pp")["liga"] == pytest.approx(1.0)
+
+
+def test_ficha_goles_equipo_desconocido(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.ficha_goles(filas, "Inexistente")
+
+
+def test_ficha_goles_no_modifica_la_entrada(eqs, filas):
+    copia = filas.copy(deep=True)
+    eqs.ficha_goles(filas, "Alfa", historico_df=filas)
+    eqs.forma_reciente(filas, "Alfa", 5)
+    pd.testing.assert_frame_equal(filas, copia)
+
+
+FORMA_COLUMNAS = ["fecha", "rival", "condicion", "goles", "goles_rival", "marcador", "resultado",
+                  "goles_total", "mas_2_5", "ambos_marcan", "corners_total", "tarjetas_total"]
+
+
+def test_forma_reciente_alfa_del_mas_reciente_al_mas_antiguo(eqs, filas):
+    f = eqs.forma_reciente(filas, "Alfa", 5)
+    assert list(f.columns) == FORMA_COLUMNAS
+    assert len(f) == 2  # menos partidos que la ventana: se muestran los que haya
+    assert [str(d)[:10] for d in f["fecha"]] == ["2026-03-15", "2026-03-01"]
+    assert list(f["rival"]) == ["Gama", "Beta"]
+    assert list(f["condicion"]) == ["V", "L"]
+    assert list(f["marcador"]) == ["3-1", "2-1"]
+    assert list(f["resultado"]) == ["G", "G"]
+    assert list(f["goles_total"]) == [4, 3]
+    assert list(f["mas_2_5"]) == [True, True]
+    assert list(f["ambos_marcan"]) == [True, True]
+    assert list(f["corners_total"]) == [11, 10]
+    assert list(f["tarjetas_total"]) == [1, 3]
+
+
+def test_forma_reciente_beta_empate_y_derrota(eqs, filas):
+    f = eqs.forma_reciente(filas, "Beta", 10)
+    assert list(f["rival"]) == ["Gama", "Alfa"]
+    assert list(f["marcador"]) == ["0-0", "1-2"]
+    assert list(f["resultado"]) == ["E", "P"]
+    assert list(f["goles_total"]) == [0, 3]
+    assert list(f["mas_2_5"]) == [False, True]
+    assert list(f["ambos_marcan"]) == [False, True]
+    assert list(f["corners_total"]) == [12, 10]
+    assert list(f["tarjetas_total"]) == [2, 3]
+
+
+def test_forma_reciente_corta_en_la_ventana(eqs, filas):
+    f = eqs.forma_reciente(filas, "Alfa", 1)
+    assert len(f) == 1
+    assert list(f["rival"]) == ["Gama"]  # el más reciente
+
+
+def test_forma_reciente_ventana_invalida(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.forma_reciente(filas, "Alfa", 0)
+
+
+def test_forma_reciente_equipo_desconocido(eqs, filas):
+    with pytest.raises(ValueError):
+        eqs.forma_reciente(filas, "Inexistente", 5)
+
+
+def test_forma_reciente_respeta_la_condicion(eqs, filas):
+    f = eqs.forma_reciente(eqs.filtrar_equipos(filas, 2026, condicion="visita"), "Alfa", 5)
+    assert list(f["rival"]) == ["Gama"]
+    assert list(f["condicion"]) == ["V"]
+
+
+def test_forma_reciente_corners_y_tarjetas_sin_dato_quedan_vacios(eqs, filas):
+    sin = filas.copy()
+    m3 = sin["fecha"].astype(str).str[:10] == "2026-03-15"
+    sin.loc[m3 & (sin["equipo"] == "Gama"), "corners"] = float("nan")
+    sin.loc[m3 & (sin["equipo"] == "Alfa"), "corners_rival"] = float("nan")
+    sin["tarjetas"] = sin["tarjetas"].astype(float)
+    sin.loc[m3 & (sin["equipo"] == "Alfa"), "tarjetas"] = float("nan")
+    f = eqs.forma_reciente(sin, "Alfa", 5)
+    assert pd.isna(f["corners_total"].iloc[0])
+    assert pd.isna(f["tarjetas_total"].iloc[0])
+    assert f["corners_total"].iloc[1] == 10 and f["tarjetas_total"].iloc[1] == 3
+
+
+def test_frase_forma_texto_exacto(eqs, filas):
+    assert eqs.frase_forma(eqs.forma_reciente(filas, "Alfa", 5)) == \
+        "En los últimos 2: 2G 0E 0P · más de 2,5 en 2 · ambos marcan en 2"
+    assert eqs.frase_forma(eqs.forma_reciente(filas, "Beta", 5)) == \
+        "En los últimos 2: 0G 1E 1P · más de 2,5 en 1 · ambos marcan en 1"
+
+
+def test_partidos_unicos_agrega_goles_total_sin_cambiar_lo_demas(eqs, filas):
+    u = eqs.partidos_unicos(filas)
+    assert list(u["goles_total"]) == [3, 0, 4]
+    assert list(u["corners_total"]) == [10, 12, 11]
+    assert list(u["tarjetas_total"]) == [3, 2, 1]
