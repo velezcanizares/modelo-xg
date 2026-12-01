@@ -43,10 +43,17 @@ pip install supabase
 cd "~/Documents/Modelo XG/supabase"
 python3 cargar_supabase.py          # carga inicial de todo (se puede repetir sin duplicar)
 cd ..
-python3 bajar_soccerdata.py         # descarga FBref y sube lo nuevo a Supabase
-python3 bajar_soccerdata.py --jugadores
+python3 bajar_espn.py CHI 2026      # Chile desde ESPN (solo desde 2026-11-29, más las planillas 2026)
+python3 bajar_soccerdata.py --probar # FBref solo para consulta: no escribe (sin --probar sale con código 1)
 ```
 Desde cualquier otro equipo basta `db_supabase.leer("partidos")` con la clave publicable.
+
+## Fuentes de datos
+
+- **Otras 7 ligas:** ESPN (`bajar_espn.py`, `actualizar.py`).
+- **Chile:** FBref hasta el 2026-11-28 y ESPN desde el 2026-11-29 (`FECHA_CORTE_CHI` en `fuente_chile.py`, un solo lugar). Lo anterior al corte (`partidos`, `fbref_calendario`, `eventos_partido`, `estadisticas_equipo_partido`) se queda con FBref y ningún cargador lo modifica ni lo borra. Excepción: `jugadores_partido` de Chile 2026 viene entero de ESPN (`bajar_espn.py CHI 2026` borra las filas de CHI 2026 de ambas fuentes e inserta las de ESPN). Cada partido de Chile tiene una sola fuente en cada tabla de detalle (`match_id` `espn_<id>` o hexadecimal de FBref).
+- **Scripts FBref (`bajar_soccerdata.py`, `extraer_eventos_fbref.py`): solo para consulta.** Ya no escriben en Supabase; sin `--probar` / `--simular` terminan con código 1 y el mensaje «Chile se carga desde ESPN desde el 2026-11-29 (FECHA_CORTE_CHI); este script quedó solo para consulta.»
+- ESPN no entrega `centros`, `intercepciones` ni `fueras_de_juego`: en las filas ESPN quedan vacías (nunca 0) y la app las promedia sin contar los vacíos.
 
 ## Catálogo de equipos
 
@@ -87,7 +94,7 @@ python3 supabase/homologar_supabase.py --aplicar    # 2.º: sube la semilla y ac
 
 ## Eventos y estadísticas por partido
 
-Fuente: las páginas de FBref guardadas en `~/soccerdata/data/FBref/match_<id>.html`. El script las **lee y no descarga nada**. El caché actual cubre 2024–2026; el script no filtra temporadas, así que procesa lo que haya en la carpeta.
+Solo para consulta (ver «Fuentes de datos»): sin `--simular` no escribe. Fuente: las páginas de FBref guardadas en `~/soccerdata/data/FBref/match_<id>.html`. El script las **lee y no descarga nada**. El caché actual cubre 2024–2026; el script no filtra temporadas, así que procesa lo que haya en la carpeta.
 
 Primero crea las tablas una sola vez: copia `supabase/migraciones/001_eventos_y_estadisticas.sql` en Supabase → SQL Editor → New query y ejecútalo.
 
@@ -126,5 +133,5 @@ python3 actualizar.py --origen rutina  # como lo registran las corridas programa
 ```
 
 - Ligas ESPN: agrega los partidos terminados que faltan (partidos, eventos, estadísticas, planillas) y rehace el calendario de la temporada.
-- Chile: agrega desde ESPN los partidos y planillas que falten, sin borrar ni cambiar filas de FBref. Al correr `bajar_soccerdata.py` / `extraer_eventos_fbref.py` la temporada vuelve a quedar con FBref (las filas `espn_` de eventos, estadísticas y planillas se reemplazan).
+- Chile: mismo camino ESPN, pero solo desde el 2026-11-29: nunca agrega, cambia ni borra filas de partidos anteriores al corte (FBref) y no deja dos fuentes para el mismo partido.
 - La app escribe con `SUPABASE_SECRET_KEY` (secrets de Streamlit). Los scripts siguen usando `SUPABASE_KEY` con la clave secreta, como siempre.

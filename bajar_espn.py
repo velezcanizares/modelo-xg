@@ -1,7 +1,10 @@
 """Baja de la API pública de ESPN los partidos de otras ligas y los guarda en Supabase (E12).
 
-Ligas (tabla ``ligas`` de la base, migración 002): ARG, BRA, ENG, ESP, ITA, GER, FRA. Chile (CHI) sigue
-cargándose con FBref (``bajar_soccerdata.py`` y ``extraer_eventos_fbref.py``); este script no la toca.
+Ligas (tabla ``ligas`` de la base, migración 002): ARG, BRA, ENG, ESP, ITA, GER, FRA y Chile (CHI).
+Chile: FBref hasta el 2026-11-28 y ESPN desde ``FECHA_CORTE_CHI`` (2026-11-29, ver ``fuente_chile.py``). Para CHI
+solo se escriben los partidos con fecha >= corte, más ``jugadores_partido`` de 2026 completo (se borran las filas
+de CHI 2026 de ambas fuentes y se insertan las de ESPN). Una temporada anterior al corte no escribe nada.
+Los scripts FBref (``bajar_soccerdata.py``, ``extraer_eventos_fbref.py``) quedaron solo para consulta.
 
 Por liga y temporada llena, con la columna ``liga``:
     partidos                      un partido jugado por fila (marcador final, torneo y fase)
@@ -53,6 +56,7 @@ for _p in (CARPETA / "supabase", CARPETA.parent / "supabase"):
     if _p.exists():
         sys.path.insert(0, str(_p))
 sys.path.insert(0, str(CARPETA))
+from fuente_chile import FECHA_CORTE_CHI, TEMPORADA_PLANILLAS_ESPN_CHI  # noqa: E402
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 CACHE = CARPETA / "cache_espn"
@@ -66,10 +70,10 @@ LIGAS = {
     "ITA": ("ita.1", "Europe/Rome", True),
     "GER": ("ger.1", "Europe/Berlin", True),
     "FRA": ("fra.1", "Europe/Paris", True),
-    # Chile se carga con FBref; ESPN solo la completa (actualizar.py agrega partidos y planillas que falten)
+    # Chile: ESPN desde FECHA_CORTE_CHI (antes, FBref)
     "CHI": ("chi.1", "America/Santiago", False),
 }
-LIGAS_ESPN = [x for x in LIGAS if x != "CHI"]
+LIGAS_ESPN = list(LIGAS)
 # Nombres que chocan con un equipo de otra liga de la base (la app identifica equipos y escudos por nombre)
 RENOMBRES = {("ENG", "Everton"): "Everton FC"}
 TERMINADOS = {"STATUS_FULL_TIME", "STATUS_FINAL", "STATUS_FINAL_AET", "STATUS_FINAL_PEN", "STATUS_FINAL_ET"}
@@ -228,6 +232,11 @@ def nombre_temporada(codigo: int) -> str:
 
 def _fecha_local(iso: str, zona: str) -> datetime:
     return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(ZoneInfo(zona))
+
+
+def fecha_evento(evento: dict, liga: str):
+    """Fecha local (``date``) del partido en la zona de la liga."""
+    return _fecha_local(evento["date"], LIGAS[liga][1]).date()
 
 
 def leer_partido(evento: dict, resumen: dict | None, liga: str, temporada: int) -> dict:
@@ -455,18 +464,100 @@ def bajar_escudos(urls: dict[str, str], carpeta: Path = ESCUDOS) -> int:
 ULTIMOS_EVENTOS: list[dict] = []
 
 
+def homologar_partido(p: dict, nombres: dict[str, str]) -> dict | None:
+    """Pone los nombres del catálogo en todas las filas del partido; None si algún equipo no está."""
+    if p["local"] not in nombres or p["visita"] not in nombres:
+        return None
+    m = nombres
+    p = {**p, "local": m[p["local"]], "visita": m[p["visita"]]}
+    for clave in ("partido", "calendario"):
+        if p.get(clave):
+            p[clave] = {**p[clave], "local": m.get(p[clave]["local"], p[clave]["local"]),
+                        "visita": m.get(p[clave]["visita"], p[clave]["visita"])}
+    for clave in ("eventos", "stats", "jugadores"):
+        p[clave] = [{**f, "local": p["local"], "visita": p["visita"], "equipo": m.get(f["equipo"], f["equipo"])}
+                    for f in p[clave]]
+    return p
+
+
+def homologar_partidos(partidos: list[dict], catalogo: dict[str, str]) -> list[dict]:
+    """Chile: nombres canónicos del catálogo en todas las filas (local, visita, equipo). Si algún equipo no
+    está, ``EquipoSinEquivalencia`` («Equipos sin equivalencia: [...]») y no se devuelve nada."""
+    import equipos  # noqa: PLC0415
+    mapa = {n: equipos.normalizar(n, catalogo) for p in partidos for n in (p["local"], p["visita"])}
+    faltan = sorted(n for n, c in mapa.items() if c is None)
+    if faltan:
+        raise equipos.EquipoSinEquivalencia(f"Equipos sin equivalencia: {faltan}")
+    return [homologar_partido(p, mapa) for p in partidos]
+
+
 def procesar(liga: str, temporada: int) -> tuple[dict[str, pd.DataFrame], list[dict]]:
     evs = eventos_temporada(liga, temporada)
     ULTIMOS_EVENTOS[:] = evs
     res = resumenes(liga, evs)
     partidos = [leer_partido(e, res.get(e["id"]), liga, temporada) for e in evs]
+    if liga == "CHI":  # mismos nombres que la historia FBref, para que los partidos crucen
+        import equipos  # noqa: PLC0415
+        partidos = homologar_partidos(partidos, equipos.cargar_equivalencias("csv"))
     return construir_tablas(partidos)
+
+
+def borrar_desde_corte(db, tabla: str, liga: str, temporada: int, fechas_nuevas) -> None:
+    """Borra de Chile las filas con fecha >= corte de la temporada (cualquier fuente), incluidas las de
+    ``fechas_nuevas``. Nunca toca una fecha anterior al corte."""
+    corte = FECHA_CORTE_CHI.isoformat()
+    previas = db.leer(tabla, liga=liga, temporada=int(temporada), columnas="fecha")
+    fechas = {str(f)[:10] for f in list(previas.get("fecha", [])) + list(fechas_nuevas)}
+    fechas = sorted(f for f in fechas if f >= corte)
+    if fechas:
+        db.borrar(tabla, "fecha", fechas, liga=liga, temporada=int(temporada))
+
+
+def alinear_columnas(db, tabla: str, df: pd.DataFrame, liga: str, temporada: int) -> pd.DataFrame:
+    """``df`` solo con columnas que la tabla ya tiene para esa liga y temporada (con la base real son todas;
+    así las filas escritas no agregan columnas a las que ya estaban)."""
+    previas = db.leer(tabla, liga=liga, temporada=int(temporada))
+    if not len(previas):
+        return df
+    return df[[c for c in df.columns if c in previas.columns]]
+
+
+def recortar_chile(tablas: dict[str, pd.DataFrame], temporada: int) -> dict[str, pd.DataFrame]:
+    """Lo que se escribe de Chile: filas con fecha >= corte; planillas de 2026 sin recortar."""
+    corte = FECHA_CORTE_CHI.isoformat()
+    out = {}
+    for nombre, df in tablas.items():
+        entera = nombre == "jugadores_partido" and int(temporada) == TEMPORADA_PLANILLAS_ESPN_CHI
+        out[nombre] = df if entera else df[df["fecha"].astype(str) >= corte].reset_index(drop=True)
+    return out
+
+
+def escribir_chile(tablas: dict[str, pd.DataFrame], temporada: int) -> None:
+    """``tablas`` ya recortadas con ``recortar_chile``."""
+    import db_supabase as db  # noqa: PLC0415
+    for tabla in ("partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido"):
+        df = tablas[tabla]
+        borrar_desde_corte(db, tabla, "CHI", temporada, df["fecha"])
+        if len(df):
+            if tabla in ("fbref_calendario", "estadisticas_equipo_partido"):
+                df = alinear_columnas(db, tabla, df, "CHI", temporada)
+            db.subir(tabla, df, "fecha,local,visita" if tabla == "partidos" else None)
+        print(f"  {tabla}: {len(df)} filas desde {FECHA_CORTE_CHI}")
+    jug = tablas["jugadores_partido"]
+    if len(jug) and int(temporada) == TEMPORADA_PLANILLAS_ESPN_CHI:
+        n = db.reemplazar("jugadores_partido", jug, liga="CHI", temporada=int(temporada))  # ambas fuentes
+    elif len(jug):
+        borrar_desde_corte(db, "jugadores_partido", "CHI", temporada, jug["fecha"])
+        n = db.subir("jugadores_partido", jug)
+    else:
+        n = 0
+    print(f"  jugadores_partido: {n} filas")
 
 
 def escribir(tablas: dict[str, pd.DataFrame], liga: str, temporada: int) -> None:
     import db_supabase as db  # noqa: PLC0415
     if liga == "CHI":
-        raise SystemExit("Chile se carga con FBref; este script no la reemplaza.")
+        return escribir_chile(recortar_chile(tablas, temporada), temporada)
     codigos = sorted(set(tablas["fbref_calendario"]["temporada"]) | {temporada})
     for tabla in ("partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido",
                   "jugadores_partido"):
@@ -511,7 +602,16 @@ def main(argv=None) -> int:
                       + ", ".join(f"{p['local']}–{p['visita']} ({p['calendario']['fecha']})" for p in malos[:8]))
             if a.escudos:
                 print(f"  escudos nuevos: {bajar_escudos(logos(ULTIMOS_EVENTOS, liga))}")
-            if not a.simular and n["partidos"]:
+            if liga == "CHI":
+                rec = recortar_chile(tablas, t)
+                if not any(len(df) for df in rec.values()):
+                    print(f"  CHI {t}: nada que escribir; antes del {FECHA_CORTE_CHI} Chile es de FBref")
+                    continue
+                print(f"  CHI {t}: se escribe solo desde el {FECHA_CORTE_CHI} ({len(rec['partidos'])} partidos)"
+                      + (", más las planillas de toda la temporada" if t == TEMPORADA_PLANILLAS_ESPN_CHI else ""))
+                if not a.simular:
+                    escribir(tablas, liga, t)
+            elif not a.simular and n["partidos"]:
                 escribir(tablas, liga, t)
     return 1 if errores else 0
 

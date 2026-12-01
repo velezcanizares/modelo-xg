@@ -1,4 +1,8 @@
-"""Baja de FBref, con la biblioteca soccerdata, los datos de la liga chilena y los guarda en Supabase.
+"""Baja de FBref, con la biblioteca soccerdata, los datos de la liga chilena. SOLO PARA CONSULTA.
+
+Desde FECHA_CORTE_CHI (2026-11-29, ver fuente_chile.py) Chile se carga desde ESPN: este script ya no escribe en
+Supabase. Sin ``--probar`` termina con código 1 y no hace nada; ``--probar`` (modo simular) sigue mostrando
+el calendario leído. El resto de este texto describe el comportamiento histórico.
 
 Ya no escribe CSV: todo queda en la base (proyecto goles-chile):
     fbref_calendario     calendario y resultados crudos de FBref, se reemplaza por temporada
@@ -15,11 +19,11 @@ Antes de usarlo (una vez), define las variables con la clave SECRETA del proyect
 
 Uso (en tu Mac, en la carpeta de este script):
     pip install soccerdata supabase              # una vez
-    python3 bajar_soccerdata.py --probar         # solo calendario 2026, muestra lo leído, no guarda
-    python3 bajar_soccerdata.py                  # temporada 2026 a la base
-    python3 bajar_soccerdata.py 2024 2025 2026   # varias temporadas
-    python3 bajar_soccerdata.py --jugadores      # además, estadísticas por jugador (lento)
-    python3 bajar_soccerdata.py --csv            # además, copia de respaldo en CSV (fuentes/)
+    python3 bajar_soccerdata.py --probar         # solo calendario 2026, muestra lo leído, no guarda (único modo vigente)
+    # Sin --probar sale con código 1 (S5); lo siguiente era el uso histórico:
+    # python3 bajar_soccerdata.py 2024 2025 2026   # varias temporadas a la base
+    # python3 bajar_soccerdata.py --jugadores      # además, estadísticas por jugador (lento)
+    # python3 bajar_soccerdata.py --csv            # además, copia de respaldo en CSV (fuentes/)
 
 soccerdata abre Chrome (seleniumbase) para pasar Cloudflare y espera 7 s entre páginas.
 Guarda cada página en ~/soccerdata/data/FBref, así que si se corta basta con volver a
@@ -42,6 +46,7 @@ import cargar_supabase  # noqa: E402
 import completar_base_chile  # noqa: E402
 import db_supabase  # noqa: E402
 import equipos  # noqa: E402
+from fuente_chile import MENSAJE_SOLO_CONSULTA  # noqa: E402
 FUENTES = CARPETA / "fuentes"
 LIGA = "CHI-Primera Division"
 # Página de temporadas de la liga chilena en FBref (competición 35). Se fija la URL a mano porque
@@ -167,58 +172,23 @@ def guardar_partidos(calendarios: list[pd.DataFrame], equivalencias=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("temporadas", nargs="*", default=["2026"])
-    ap.add_argument("--probar", action="store_true", help="solo calendario 2026, sin guardar nada")
-    ap.add_argument("--jugadores", action="store_true", help="también estadísticas por jugador")
-    ap.add_argument("--csv", action="store_true", help="además guarda copia CSV en fuentes/")
+    ap.add_argument("--probar", action="store_true", help="modo simular: solo calendario 2026, sin guardar nada")
+    ap.add_argument("--jugadores", action="store_true", help="(sin efecto: el script quedó solo para consulta)")
+    ap.add_argument("--csv", action="store_true", help="(sin efecto: el script quedó solo para consulta)")
     args = ap.parse_args()
-    temporadas = ["2026"] if args.probar else args.temporadas
-
-    if not args.probar and not db_supabase.configurado():
-        sys.exit("Faltan SUPABASE_URL y SUPABASE_KEY (clave secreta). Ver el encabezado de este archivo.")
+    if not args.probar:  # S5: Chile se carga desde ESPN; antes de cualquier red, Chrome o escritura
+        print(MENSAJE_SOLO_CONSULTA, file=sys.stderr)
+        sys.exit(1)
+    temporadas = ["2026"]
 
     fb = FBrefChile(leagues=LIGA, seasons=[int(t) for t in temporadas])
     cal = fb.read_schedule()
-    catalogo = None if args.probar else cargar_catalogo()
-    tablas = []
     for t, grupo in cal.groupby(level="season"):
         tabla = calendario_formato_fbref(grupo)
         jugados = tabla.Score.astype(str).str.contains(r"\d\D+\d", regex=True).sum()
         print(f"Temporada {t}: {len(tabla)} filas, {jugados} partidos jugados, "
               f"hasta {tabla.loc[tabla.Score.notna(), 'Date'].max()}")
-        if args.probar:
-            print(tabla.head(10).to_string())
-            continue
-        tablas.append((int(str(t)[:4]), tabla))
-    if args.probar:
-        return
-
-    try:  # se valida todo antes de la primera escritura
-        homologados = validar_y_homologar([t for _, t in tablas], catalogo)
-        df = jugadores_homologados(jugadores(fb, cal), catalogo) if args.jugadores else None
-    except equipos.EquipoSinEquivalencia as e:
-        print(e)
-        sys.exit(1)
-
-    calendarios = []
-    for (temporada, _), tabla in zip(tablas, homologados):
-        n = db_supabase.reemplazar("fbref_calendario",
-                                   cargar_supabase.tabla_calendario(tabla, temporada), temporada=temporada,
-                                   liga="CHI")  # solo Chile: la tabla tiene otras ligas (E12)
-        print(f"  fbref_calendario {temporada}: {n} filas guardadas")
-        if args.csv:
-            FUENTES.mkdir(exist_ok=True)
-            tabla.to_csv(FUENTES / f"fbref_chile_{temporada}.csv", index=False)
-        calendarios.append(tabla)
-
-    guardar_partidos(calendarios, catalogo)
-
-    if df is not None:
-        for t, g in df.groupby("temporada"):
-            n = db_supabase.reemplazar("jugadores_partido", g, temporada=int(str(t)[:4]), liga="CHI")
-            print(f"  jugadores_partido {t}: {n} filas, {g.match_id.nunique()} partidos")
-        if args.csv:
-            df.to_csv(FUENTES / "fbref_jugadores_partido.csv", index=False)
-    print("Listo: datos guardados en Supabase.")
+        print(tabla.head(10).to_string())
 
 
 if __name__ == "__main__":

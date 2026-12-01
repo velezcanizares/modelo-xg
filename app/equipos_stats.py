@@ -7,6 +7,8 @@ Definiciones:
 - Una fila por equipo y partido jugado (sin ADJ). Cruce por temporada, local y visita; nunca por fecha.
 - Tarjetas = amarilla + segunda amarilla + roja. Los goles salen del marcador, no de los eventos.
 - «Propio» = lo que hace el equipo; «rival» = lo que hace su rival en ese partido.
+- ``centros``, ``intercepciones`` y ``fueras_de_juego`` no existen en las filas de ESPN: quedan NaN (nunca 0) y
+  cualquier promedio los salta (``_media``).
 - Los porcentajes no se redondean aquí. Sin datos, los indicadores devuelven ``None``.
 """
 from __future__ import annotations
@@ -16,6 +18,7 @@ import pandas as pd
 import estadisticas as est
 
 CLAVE = ["temporada", "local", "visita"]
+SIN_DATO_ESPN = ("centros", "intercepciones", "fueras_de_juego")
 TIPOS_TARJETA = ("amarilla", "segunda_amarilla", "roja")
 LINEA_CORNERS_PROPIO = 4.5
 LINEA_TARJETAS_PROPIO = 1.5
@@ -42,8 +45,9 @@ def preparar_equipos(stats: pd.DataFrame, eventos: pd.DataFrame, partidos: pd.Da
     else:
         base["arbitro"] = None
     nums = ["posesion", "faltas", "corners", "tiros", "tiros_al_arco"]
-    s = stats[CLAVE + ["equipo"] + nums].copy()
-    for c in nums:
+    opcionales = [c for c in SIN_DATO_ESPN if c in stats.columns]
+    s = stats[CLAVE + ["equipo"] + nums + opcionales].copy()
+    for c in nums + opcionales:
         s[c] = pd.to_numeric(s[c], errors="coerce")
     df = s.merge(base, on=CLAVE, how="inner")
     es_local = df["equipo"] == df["local"]
@@ -68,7 +72,7 @@ def preparar_equipos(stats: pd.DataFrame, eventos: pd.DataFrame, partidos: pd.Da
                 "arbitro", "corners", "corners_rival", "tiros", "tiros_rival", "tiros_al_arco",
                 "tiros_al_arco_rival",
                 "faltas", "faltas_recibidas", "posesion", "tarjetas", "tarjetas_rival", "goles",
-                "goles_rival"]
+                "goles_rival"] + opcionales
     return df[columnas].sort_values(["fecha", "local", "equipo"], kind="stable").reset_index(drop=True)
 
 
