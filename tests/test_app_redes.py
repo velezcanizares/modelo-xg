@@ -17,8 +17,11 @@ def test_links_de_x_y_linkedin_arriba_al_centro_con_icono_y_texto(fake_db):
     assert f'href="{X}"' in html and f'href="{LINKEDIN}"' in html
     assert html.count('target="_blank"') == 2 and html.count('rel="noopener noreferrer"') == 2
     assert html.count("<svg") == 2
-    assert ">X</span>" in html and ">LinkedIn</span>" in html
-    assert "justify-content:center" in html
+    assert ">X</span>" not in html and 'aria-label="X"' in html, "X va solo con su logo"
+    assert ">LinkedIn</span>" in html
+    assert html.count('width="28"') == 2 and "color:#000" in html, "logos negros y más grandes"
+    assert ">Visita mis redes sociales</div>" in html and "text-transform:uppercase" in html
+    assert "justify-content:center" in html and "margin:-3.5rem 0 1rem" in html, "más arriba"
     assert at.main.markdown[0].value == html, "va arriba de todo el contenido de la página"
 
 
