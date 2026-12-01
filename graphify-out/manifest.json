@@ -1,0 +1,1597 @@
+{
+  ".devcontainer/devcontainer.json": {
+    "mtime": 1796008604.1844637,
+    "ast_hash": "07d99f5bf279661197e83375f55e90ae",
+    "semantic_hash": "07d99f5bf279661197e83375f55e90ae"
+  },
+  "actualizar.py": {
+    "mtime": 1796096429.7620807,
+    "ast_hash": "4bbbc69989e38f695bb5f998ccb14d36",
+    "semantic_hash": "4bbbc69989e38f695bb5f998ccb14d36"
+  },
+  "app/app.py": {
+    "mtime": 1796062353.382939,
+    "ast_hash": "9db509ad8507f5ffda26f972d727a821",
+    "semantic_hash": "9db509ad8507f5ffda26f972d727a821"
+  },
+  "app/datos.py": {
+    "mtime": 1796062353.3832,
+    "ast_hash": "f98220ccdbcb68748226257ffd7be93d",
+    "semantic_hash": "f98220ccdbcb68748226257ffd7be93d"
+  },
+  "app/equipos_stats.py": {
+    "mtime": 1796096429.7622223,
+    "ast_hash": "ed3070838138d941a6f1279fa9e96d7a",
+    "semantic_hash": "ed3070838138d941a6f1279fa9e96d7a"
+  },
+  "app/escudos.py": {
+    "mtime": 1795972686.558869,
+    "ast_hash": "15ffcbc6229bfbffed7fde238eb52bf1",
+    "semantic_hash": "15ffcbc6229bfbffed7fde238eb52bf1"
+  },
+  "app/estadisticas.py": {
+    "mtime": 1795972686.5592127,
+    "ast_hash": "da079ed8b1eab9036d27d51f791bd309",
+    "semantic_hash": "da079ed8b1eab9036d27d51f791bd309"
+  },
+  "app/graficos.py": {
+    "mtime": 1796062353.3834553,
+    "ast_hash": "19f424b335be84eac3f259dcf9557093",
+    "semantic_hash": "19f424b335be84eac3f259dcf9557093"
+  },
+  "app/jugadores_stats.py": {
+    "mtime": 1796008619.8806503,
+    "ast_hash": "8456b9b0997a7bf8b71fa383c1063c51",
+    "semantic_hash": "8456b9b0997a7bf8b71fa383c1063c51"
+  },
+  "app/modelo_app.py": {
+    "mtime": 1796062353.383722,
+    "ast_hash": "0c6cd0ae8692d50d0496ae46cc0e621b",
+    "semantic_hash": "0c6cd0ae8692d50d0496ae46cc0e621b"
+  },
+  "app/pagina_confiabilidad.py": {
+    "mtime": 1796062353.3839107,
+    "ast_hash": "c968396ab9a91d2e691d315d53dc23f7",
+    "semantic_hash": "c968396ab9a91d2e691d315d53dc23f7"
+  },
+  "app/pagina_equipos.py": {
+    "mtime": 1796043869.9102595,
+    "ast_hash": "414794644d230b4e2d983266ac818fb0",
+    "semantic_hash": "414794644d230b4e2d983266ac818fb0"
+  },
+  "app/pagina_jugadores.py": {
+    "mtime": 1796043869.9104068,
+    "ast_hash": "126e22a1a7da70f784ef722b95ea332e",
+    "semantic_hash": "126e22a1a7da70f784ef722b95ea332e"
+  },
+  "app/pagina_posiciones.py": {
+    "mtime": 1796043869.910509,
+    "ast_hash": "d48fc595701f2ac1dc4d8fac7936ef2d",
+    "semantic_hash": "d48fc595701f2ac1dc4d8fac7936ef2d"
+  },
+  "app/pagina_pronosticos.py": {
+    "mtime": 1796062353.3840687,
+    "ast_hash": "1210fc36eb00dca571ee6e17b850fe5c",
+    "semantic_hash": "1210fc36eb00dca571ee6e17b850fe5c"
+  },
+  "app/pagina_tendencias.py": {
+    "mtime": 1796043869.910606,
+    "ast_hash": "0f9e306b3163c4b6c8836e03b22af162",
+    "semantic_hash": "0f9e306b3163c4b6c8836e03b22af162"
+  },
+  "app/posiciones.py": {
+    "mtime": 1796043869.9106977,
+    "ast_hash": "e5158804c0b96bf7f67e00063ad5b898",
+    "semantic_hash": "e5158804c0b96bf7f67e00063ad5b898"
+  },
+  "armar_base_chile.py": {
+    "mtime": 1795962520.7898371,
+    "ast_hash": "97ca2de9b15b87687f67b0f5541e0e32",
+    "semantic_hash": "97ca2de9b15b87687f67b0f5541e0e32"
+  },
+  "bajar_espn.py": {
+    "mtime": 1796096429.7623835,
+    "ast_hash": "3b475faf6378182bf4fa8cb82dd1d63c",
+    "semantic_hash": "3b475faf6378182bf4fa8cb82dd1d63c"
+  },
+  "bajar_imagenes.py": {
+    "mtime": 1795972686.5599296,
+    "ast_hash": "80a307ca19413ce23d33c74ca4ea8955",
+    "semantic_hash": "80a307ca19413ce23d33c74ca4ea8955"
+  },
+  "bajar_jugadores_fbref.py": {
+    "mtime": 1793665043.9773185,
+    "ast_hash": "bdde6835d6e35da99d046a44b0889d7d",
+    "semantic_hash": "bdde6835d6e35da99d046a44b0889d7d"
+  },
+  "bajar_soccerdata.py": {
+    "mtime": 1796096429.7625372,
+    "ast_hash": "37e6e40f5bc1e02ed8349285aff9191c",
+    "semantic_hash": "37e6e40f5bc1e02ed8349285aff9191c"
+  },
+  "completar_base_chile.py": {
+    "mtime": 1795962520.7900097,
+    "ast_hash": "34a3e4de48985298b1a80de2ffe9e4b2",
+    "semantic_hash": "34a3e4de48985298b1a80de2ffe9e4b2"
+  },
+  "design/equipos/datos-reales.json": {
+    "mtime": 1795991917.53285,
+    "ast_hash": "622b16ce3c8546f83c3224df71037575",
+    "semantic_hash": "622b16ce3c8546f83c3224df71037575"
+  },
+  "design/equipos/design.json": {
+    "mtime": 1795991917.5330555,
+    "ast_hash": "c6f741af88f52e519980c67c9dc8420d",
+    "semantic_hash": "c6f741af88f52e519980c67c9dc8420d"
+  },
+  "design/equipos/escudos-40px.json": {
+    "mtime": 1795991917.5334244,
+    "ast_hash": "20120dc6ebd29c1e9c300e5a5f25f27c",
+    "semantic_hash": "20120dc6ebd29c1e9c300e5a5f25f27c"
+  },
+  "design/equipos/handoffs.json": {
+    "mtime": 1796008619.8810863,
+    "ast_hash": "28e382bc78c2a1f30c2125d8dc00cde5",
+    "semantic_hash": "28e382bc78c2a1f30c2125d8dc00cde5"
+  },
+  "design/tendencias-liga/datos-reales.json": {
+    "mtime": 1795969188.382313,
+    "ast_hash": "a1e98cfc153949a45acb589e94940e88",
+    "semantic_hash": "a1e98cfc153949a45acb589e94940e88"
+  },
+  "design/tendencias-liga/design.json": {
+    "mtime": 1795969188.382421,
+    "ast_hash": "032a7389365f3a6e4771446b23ac2ba9",
+    "semantic_hash": "032a7389365f3a6e4771446b23ac2ba9"
+  },
+  "design/tendencias-liga/handoffs.json": {
+    "mtime": 1795971385.8300204,
+    "ast_hash": "d5afe483fc637185e30fcf604f330031",
+    "semantic_hash": "d5afe483fc637185e30fcf604f330031"
+  },
+  "equipos.py": {
+    "mtime": 1795962520.7901187,
+    "ast_hash": "056ee7e2e6a8df44c00c8ac86e131031",
+    "semantic_hash": "056ee7e2e6a8df44c00c8ac86e131031"
+  },
+  "extraer_eventos_fbref.py": {
+    "mtime": 1796096429.7626648,
+    "ast_hash": "6492ea5165d419c371b8bceb447444e3",
+    "semantic_hash": "6492ea5165d419c371b8bceb447444e3"
+  },
+  "fuente_chile.py": {
+    "mtime": 1796096429.7628,
+    "ast_hash": "021a1daebf15ae23d28967c2a75d1935",
+    "semantic_hash": "021a1daebf15ae23d28967c2a75d1935"
+  },
+  "modelo/__init__.py": {
+    "mtime": 1796043478.7333934,
+    "ast_hash": "e231876b2b23ef61d330e8054250cfd3",
+    "semantic_hash": "e231876b2b23ef61d330e8054250cfd3"
+  },
+  "modelo/diccionario.py": {
+    "mtime": 1796043478.7334797,
+    "ast_hash": "360a22b87701f43c5fc8b46567d92a40",
+    "semantic_hash": "360a22b87701f43c5fc8b46567d92a40"
+  },
+  "modelo/modelos.py": {
+    "mtime": 1796047004.9919736,
+    "ast_hash": "546a00ad41e74c542c8fe0ed85c976d2",
+    "semantic_hash": "546a00ad41e74c542c8fe0ed85c976d2"
+  },
+  "modelo/pronosticar.py": {
+    "mtime": 1796062353.3843136,
+    "ast_hash": "5dda4f38e870face2f70f94bfb9c0f40",
+    "semantic_hash": "5dda4f38e870face2f70f94bfb9c0f40"
+  },
+  "modelo/validacion.py": {
+    "mtime": 1796062353.384638,
+    "ast_hash": "c029f7d1fe221d22b94c99f15c5ae8b0",
+    "semantic_hash": "c029f7d1fe221d22b94c99f15c5ae8b0"
+  },
+  "modelo/variables.py": {
+    "mtime": 1796043478.7335947,
+    "ast_hash": "e2525e8433cca668d19cd2832f7a4566",
+    "semantic_hash": "e2525e8433cca668d19cd2832f7a4566"
+  },
+  "supabase/cargar_supabase.py": {
+    "mtime": 1796096429.76328,
+    "ast_hash": "99b014bd7e493b615330a56cb94f3f08",
+    "semantic_hash": "99b014bd7e493b615330a56cb94f3f08"
+  },
+  "supabase/db_supabase.py": {
+    "mtime": 1796044210.2937021,
+    "ast_hash": "de84bba6a8a8a47275a87b3de529d505",
+    "semantic_hash": "de84bba6a8a8a47275a87b3de529d505"
+  },
+  "supabase/esquema.sql": {
+    "mtime": 1796062353.3855658,
+    "ast_hash": "4b1326b98229abe2f4c40d25740e3978",
+    "semantic_hash": "4b1326b98229abe2f4c40d25740e3978"
+  },
+  "supabase/homologar_supabase.py": {
+    "mtime": 1796044210.2937984,
+    "ast_hash": "4ffad0b8a89e793bce358b90efc2ead3",
+    "semantic_hash": "4ffad0b8a89e793bce358b90efc2ead3"
+  },
+  "supabase/migraciones/001_eventos_y_estadisticas.sql": {
+    "mtime": 1795971385.8306847,
+    "ast_hash": "33f526fc829da200517d59077c730f70",
+    "semantic_hash": "33f526fc829da200517d59077c730f70"
+  },
+  "supabase/migraciones/002_ligas.sql": {
+    "mtime": 1796043869.933543,
+    "ast_hash": "b385e05eb1f7d81be552b956e58922ea",
+    "semantic_hash": "b385e05eb1f7d81be552b956e58922ea"
+  },
+  "supabase/migraciones/003_actualizaciones.sql": {
+    "mtime": 1796044210.2938604,
+    "ast_hash": "3b43390cee3b6aa140dc4f6c2dec82b3",
+    "semantic_hash": "3b43390cee3b6aa140dc4f6c2dec82b3"
+  },
+  "supabase/migraciones/004_modelo_ml.sql": {
+    "mtime": 1796062353.3858314,
+    "ast_hash": "f9b05830f944814c68e24de7047e6979",
+    "semantic_hash": "f9b05830f944814c68e24de7047e6979"
+  },
+  "tests/conftest.py": {
+    "mtime": 1795962520.7908654,
+    "ast_hash": "fce584ddd2dac8513755883121e12246",
+    "semantic_hash": "fce584ddd2dac8513755883121e12246"
+  },
+  "tests/fixtures/espn/arg_final_apertura.json": {
+    "mtime": 1796043869.9337106,
+    "ast_hash": "e71071eb5925a61e2897e712be29a105",
+    "semantic_hash": "e71071eb5925a61e2897e712be29a105"
+  },
+  "tests/fixtures/espn/eng_740897.json": {
+    "mtime": 1796043869.9340072,
+    "ast_hash": "5869c162add527f491d89aa4c5b275fb",
+    "semantic_hash": "5869c162add527f491d89aa4c5b275fb"
+  },
+  "tests/test_actualizar.py": {
+    "mtime": 1796096429.763449,
+    "ast_hash": "999b11e42c8fe8345a5af775446af4fb",
+    "semantic_hash": "999b11e42c8fe8345a5af775446af4fb"
+  },
+  "tests/test_app_actualizar.py": {
+    "mtime": 1796044210.29418,
+    "ast_hash": "d51c47ad52bfa4c7bf0789e25ca3a5e2",
+    "semantic_hash": "d51c47ad52bfa4c7bf0789e25ca3a5e2"
+  },
+  "tests/test_app_equipos.py": {
+    "mtime": 1796006805.6680613,
+    "ast_hash": "051844c64ce29724c189c1aa44ebb117",
+    "semantic_hash": "051844c64ce29724c189c1aa44ebb117"
+  },
+  "tests/test_app_modelo_paginas.py": {
+    "mtime": 1796062353.3860776,
+    "ast_hash": "ca63c017b7c3558a1ddd0b0ae499513b",
+    "semantic_hash": "ca63c017b7c3558a1ddd0b0ae499513b"
+  },
+  "tests/test_app_tendencias.py": {
+    "mtime": 1795972686.5716503,
+    "ast_hash": "8e4b82e1e63dc59208a3466143c4bb8f",
+    "semantic_hash": "8e4b82e1e63dc59208a3466143c4bb8f"
+  },
+  "tests/test_bajar_espn.py": {
+    "mtime": 1796096429.7635999,
+    "ast_hash": "90b3537bd7baa4006449bbb18a40b6f0",
+    "semantic_hash": "90b3537bd7baa4006449bbb18a40b6f0"
+  },
+  "tests/test_equipos_catalogo.py": {
+    "mtime": 1795962520.7910085,
+    "ast_hash": "72f18d7a01c377935dfd702ac73b6594",
+    "semantic_hash": "72f18d7a01c377935dfd702ac73b6594"
+  },
+  "tests/test_equipos_stats.py": {
+    "mtime": 1796006805.668389,
+    "ast_hash": "1e0aa8804042688720c320ab5f8dd3ad",
+    "semantic_hash": "1e0aa8804042688720c320ab5f8dd3ad"
+  },
+  "tests/test_escudos.py": {
+    "mtime": 1795972686.5718815,
+    "ast_hash": "dd7220cb90f76a0080289363b06da1e6",
+    "semantic_hash": "dd7220cb90f76a0080289363b06da1e6"
+  },
+  "tests/test_estadisticas.py": {
+    "mtime": 1795970013.0014398,
+    "ast_hash": "b6e2ca88460b0b7993f2c5355abd3ff7",
+    "semantic_hash": "b6e2ca88460b0b7993f2c5355abd3ff7"
+  },
+  "tests/test_estadisticas_e2c.py": {
+    "mtime": 1795972686.5721233,
+    "ast_hash": "8ce4c4ff0aefec7ae60227814d626acc",
+    "semantic_hash": "8ce4c4ff0aefec7ae60227814d626acc"
+  },
+  "tests/test_extraer_eventos_fbref.py": {
+    "mtime": 1796096429.763755,
+    "ast_hash": "47e0d7d1d5dec39799c74b78b6bd83a3",
+    "semantic_hash": "47e0d7d1d5dec39799c74b78b6bd83a3"
+  },
+  "tests/test_fuente_espn.py": {
+    "mtime": 1796096429.7639031,
+    "ast_hash": "dac9fd78403486fa758c84c2aa091976",
+    "semantic_hash": "dac9fd78403486fa758c84c2aa091976"
+  },
+  "tests/test_homologar_al_escribir.py": {
+    "mtime": 1796096429.7640598,
+    "ast_hash": "10ab6ef55c5ba374e89eb7a99b2f3140",
+    "semantic_hash": "10ab6ef55c5ba374e89eb7a99b2f3140"
+  },
+  "tests/test_homologar_supabase.py": {
+    "mtime": 1796044210.2944217,
+    "ast_hash": "61852e7c67b839ff574f1650d6bfeae1",
+    "semantic_hash": "61852e7c67b839ff574f1650d6bfeae1"
+  },
+  "tests/test_jugadores_s25.py": {
+    "mtime": 1796008619.8814025,
+    "ast_hash": "2bcee319d2815e2c51fdd1d3126f510b",
+    "semantic_hash": "2bcee319d2815e2c51fdd1d3126f510b"
+  },
+  "tests/test_ligas_app.py": {
+    "mtime": 1796043869.9341714,
+    "ast_hash": "0847a6e6c9b23f0d7dabd1dfecb6900d",
+    "semantic_hash": "0847a6e6c9b23f0d7dabd1dfecb6900d"
+  },
+  "tests/test_modelo_app.py": {
+    "mtime": 1796062353.3862696,
+    "ast_hash": "0e1a9848f28a6dcc2586026a137c1c2f",
+    "semantic_hash": "0e1a9848f28a6dcc2586026a137c1c2f"
+  },
+  "tests/test_modelo_modelos.py": {
+    "mtime": 1796044210.311602,
+    "ast_hash": "7ea6b4999cfbcddf44cb6989bcbebbed",
+    "semantic_hash": "7ea6b4999cfbcddf44cb6989bcbebbed"
+  },
+  "tests/test_modelo_pronosticar.py": {
+    "mtime": 1796062353.3865092,
+    "ast_hash": "2230016e53db451c533bf3a376a1a80d",
+    "semantic_hash": "2230016e53db451c533bf3a376a1a80d"
+  },
+  "tests/test_modelo_resumen.py": {
+    "mtime": 1796062353.386759,
+    "ast_hash": "334db7420675e820f9f5a758d5b8869c",
+    "semantic_hash": "334db7420675e820f9f5a758d5b8869c"
+  },
+  "tests/test_modelo_validacion.py": {
+    "mtime": 1796047004.9927857,
+    "ast_hash": "59f150854ed99b558d2791530029c117",
+    "semantic_hash": "59f150854ed99b558d2791530029c117"
+  },
+  "tests/test_modelo_validacion_verif.py": {
+    "mtime": 1796047004.993008,
+    "ast_hash": "887d26de14c2b29e9d8f01cc0eff8a80",
+    "semantic_hash": "887d26de14c2b29e9d8f01cc0eff8a80"
+  },
+  "tests/test_modelo_variables.py": {
+    "mtime": 1796043478.7339554,
+    "ast_hash": "10c2ce0ee04a0544526da0cf6ae67664",
+    "semantic_hash": "10c2ce0ee04a0544526da0cf6ae67664"
+  },
+  "tests/test_posiciones_jugadores.py": {
+    "mtime": 1796008619.8815553,
+    "ast_hash": "473c19dcc64300d66c11ffd068e3eb30",
+    "semantic_hash": "473c19dcc64300d66c11ffd068e3eb30"
+  },
+  ".github/workflows/pronosticos.yml": {
+    "mtime": 1796062353.3826706,
+    "ast_hash": "3a509a090f6e719ddeb202a971d4f456",
+    "semantic_hash": "3a509a090f6e719ddeb202a971d4f456"
+  },
+  ".pi/agents/explorador.md": {
+    "mtime": 1795961847.1865864,
+    "ast_hash": "ae4e316aca18912af87b607f6376bde1",
+    "semantic_hash": "ae4e316aca18912af87b607f6376bde1"
+  },
+  ".pi/agents/implementador.md": {
+    "mtime": 1795961835.1914065,
+    "ast_hash": "d95262e77936862a930b712b40d2fea0",
+    "semantic_hash": "d95262e77936862a930b712b40d2fea0"
+  },
+  "CHANGELOG.md": {
+    "mtime": 1796096429.7619433,
+    "ast_hash": "f7dd9aac83b6ff43218ecdca7c37834d",
+    "semantic_hash": "f7dd9aac83b6ff43218ecdca7c37834d"
+  },
+  "app/LEEME.md": {
+    "mtime": 1796044210.2928753,
+    "ast_hash": "886535e953b63fefba331777eaeed080",
+    "semantic_hash": "886535e953b63fefba331777eaeed080"
+  },
+  "app/requirements.txt": {
+    "mtime": 1795991917.531213,
+    "ast_hash": "1af299526d0046763e3c3b988ff2dd0f",
+    "semantic_hash": "1af299526d0046763e3c3b988ff2dd0f"
+  },
+  "design/equipos/01-por-mercado.html": {
+    "mtime": 1795991917.531727,
+    "ast_hash": "5119ec0d8552bd9f490781c3862589d9",
+    "semantic_hash": "5119ec0d8552bd9f490781c3862589d9"
+  },
+  "design/equipos/02-ficha-equipo.html": {
+    "mtime": 1795991917.5321987,
+    "ast_hash": "6c79b0e9e873461aad22a10cff754699",
+    "semantic_hash": "6c79b0e9e873461aad22a10cff754699"
+  },
+  "design/equipos/03-tablero-comparativo.html": {
+    "mtime": 1795991917.5326347,
+    "ast_hash": "93ea3cb0463bf7cf8a788bb76ee40291",
+    "semantic_hash": "93ea3cb0463bf7cf8a788bb76ee40291"
+  },
+  "design/tendencias-liga/01-panel-analitico.html": {
+    "mtime": 1795969188.3819418,
+    "ast_hash": "1afb544fb6dc48e122ccb6802252ef28",
+    "semantic_hash": "1afb544fb6dc48e122ccb6802252ef28"
+  },
+  "design/tendencias-liga/02-informe-guiado.html": {
+    "mtime": 1795969188.3820834,
+    "ast_hash": "7c14eabd6a9219b450a27f64923e57a3",
+    "semantic_hash": "7c14eabd6a9219b450a27f64923e57a3"
+  },
+  "design/tendencias-liga/03-por-mercado.html": {
+    "mtime": 1795969188.3822167,
+    "ast_hash": "d0176c429f2abd97d75f68666987958d",
+    "semantic_hash": "d0176c429f2abd97d75f68666987958d"
+  },
+  "docs/modelo/diccionario_variables.md": {
+    "mtime": 1796043478.7332907,
+    "ast_hash": "4405600f4329dc04f39161acfd17ebb4",
+    "semantic_hash": "4405600f4329dc04f39161acfd17ebb4"
+  },
+  "docs/modelo/validacion.md": {
+    "mtime": 1796047004.991589,
+    "ast_hash": "44199c532d06f900278d03da97b38491",
+    "semantic_hash": "44199c532d06f900278d03da97b38491"
+  },
+  "odd/tasks/app-estadisticas.md": {
+    "mtime": 1796008619.8812478,
+    "ast_hash": "e689c13f655bc0dc548e138609553fe4",
+    "semantic_hash": "e689c13f655bc0dc548e138609553fe4"
+  },
+  "odd/tasks/fuente-espn.md": {
+    "mtime": 1796096429.762973,
+    "ast_hash": "a40947d85eb645bc20a3c6ed3147d935",
+    "semantic_hash": "a40947d85eb645bc20a3c6ed3147d935"
+  },
+  "odd/tasks/homologacion-equipos.md": {
+    "mtime": 1795966537.4785125,
+    "ast_hash": "3479073d5d252af305c3871739c2be0d",
+    "semantic_hash": "3479073d5d252af305c3871739c2be0d"
+  },
+  "odd/tasks/modelo-ml.md": {
+    "mtime": 1796081277.9646034,
+    "ast_hash": "f3258d64e32b7e20d0316f17bbd88ea1",
+    "semantic_hash": "f3258d64e32b7e20d0316f17bbd88ea1"
+  },
+  "requirements-modelo.txt": {
+    "mtime": 1796062353.3852003,
+    "ast_hash": "32f0a642a897e28aeb946b6b3d2adcb0",
+    "semantic_hash": "32f0a642a897e28aeb946b6b3d2adcb0"
+  },
+  "requirements.txt": {
+    "mtime": 1796043478.733844,
+    "ast_hash": "ef89a0d92d2bc510fb45be5044a6409c",
+    "semantic_hash": "ef89a0d92d2bc510fb45be5044a6409c"
+  },
+  "supabase/LEEME.md": {
+    "mtime": 1796096429.7631269,
+    "ast_hash": "5abd2646a3e5c5b43aaea778970a651a",
+    "semantic_hash": "5abd2646a3e5c5b43aaea778970a651a"
+  },
+  "tests/fixtures/fbref/match_f0a1c001.html": {
+    "mtime": 1795971385.8308363,
+    "ast_hash": "a3d5bcc77d2775fd63872a0b6981263e",
+    "semantic_hash": "a3d5bcc77d2775fd63872a0b6981263e"
+  },
+  "tests/fixtures/fbref/match_f0a1c002.html": {
+    "mtime": 1795971385.830931,
+    "ast_hash": "9fb75d1d8f8813b2e7b3dbaa3401f26f",
+    "semantic_hash": "9fb75d1d8f8813b2e7b3dbaa3401f26f"
+  },
+  "tests/fixtures/fbref/match_f0a1c003.html": {
+    "mtime": 1795971385.8310258,
+    "ast_hash": "78f58da77586baa1d44af58a94d342b5",
+    "semantic_hash": "78f58da77586baa1d44af58a94d342b5"
+  },
+  "docs/modelo/calibracion/ambos_marcan.svg": {
+    "mtime": 1796047004.9869845,
+    "ast_hash": "f84a97416dc3dff542d207c83ae4dd8c",
+    "semantic_hash": "f84a97416dc3dff542d207c83ae4dd8c"
+  },
+  "docs/modelo/calibracion/corners_local_mas_3.5.svg": {
+    "mtime": 1796047004.987212,
+    "ast_hash": "ccb3e6c4247ff0a6225f11aca63a0418",
+    "semantic_hash": "ccb3e6c4247ff0a6225f11aca63a0418"
+  },
+  "docs/modelo/calibracion/corners_local_mas_4.5.svg": {
+    "mtime": 1796047004.9873936,
+    "ast_hash": "0479c81717a9fd9ed65c68c9bf984d16",
+    "semantic_hash": "0479c81717a9fd9ed65c68c9bf984d16"
+  },
+  "docs/modelo/calibracion/corners_local_mas_5.5.svg": {
+    "mtime": 1796047004.9875512,
+    "ast_hash": "b761d9e16824efb1281d7b1536a289c0",
+    "semantic_hash": "b761d9e16824efb1281d7b1536a289c0"
+  },
+  "docs/modelo/calibracion/corners_mas_10.5.svg": {
+    "mtime": 1796047004.987699,
+    "ast_hash": "760d812ae2f2c30a3d255c5e5665d1a6",
+    "semantic_hash": "760d812ae2f2c30a3d255c5e5665d1a6"
+  },
+  "docs/modelo/calibracion/corners_mas_8.5.svg": {
+    "mtime": 1796047004.9878988,
+    "ast_hash": "a83c47162788f9f66d781ea39010a665",
+    "semantic_hash": "a83c47162788f9f66d781ea39010a665"
+  },
+  "docs/modelo/calibracion/corners_mas_9.5.svg": {
+    "mtime": 1796047004.9880714,
+    "ast_hash": "78d5302d01e81c76b16ac40f92f7cda2",
+    "semantic_hash": "78d5302d01e81c76b16ac40f92f7cda2"
+  },
+  "docs/modelo/calibracion/corners_visita_mas_3.5.svg": {
+    "mtime": 1796047004.9882462,
+    "ast_hash": "a1ebd4cad71a868b85358f69374538e4",
+    "semantic_hash": "a1ebd4cad71a868b85358f69374538e4"
+  },
+  "docs/modelo/calibracion/corners_visita_mas_4.5.svg": {
+    "mtime": 1796047004.9884295,
+    "ast_hash": "bacffdab2a63547ce08a356fbe9bdf3c",
+    "semantic_hash": "bacffdab2a63547ce08a356fbe9bdf3c"
+  },
+  "docs/modelo/calibracion/corners_visita_mas_5.5.svg": {
+    "mtime": 1796047004.9886513,
+    "ast_hash": "77646a8a8658033002906cf3f9266138",
+    "semantic_hash": "77646a8a8658033002906cf3f9266138"
+  },
+  "docs/modelo/calibracion/goles_local_mas_0.5.svg": {
+    "mtime": 1796047004.9888194,
+    "ast_hash": "300c37f90d9fe5eb4751b847d0ad8a95",
+    "semantic_hash": "300c37f90d9fe5eb4751b847d0ad8a95"
+  },
+  "docs/modelo/calibracion/goles_local_mas_1.5.svg": {
+    "mtime": 1796047004.9889803,
+    "ast_hash": "eb45aca870b80302442932b36de954c8",
+    "semantic_hash": "eb45aca870b80302442932b36de954c8"
+  },
+  "docs/modelo/calibracion/goles_mas_1.5.svg": {
+    "mtime": 1796047004.9891462,
+    "ast_hash": "c6de87837ba1b2a811a89a4892b209d8",
+    "semantic_hash": "c6de87837ba1b2a811a89a4892b209d8"
+  },
+  "docs/modelo/calibracion/goles_mas_2.5.svg": {
+    "mtime": 1796047004.9893613,
+    "ast_hash": "794da40209e9539435df355184de06f2",
+    "semantic_hash": "794da40209e9539435df355184de06f2"
+  },
+  "docs/modelo/calibracion/goles_mas_3.5.svg": {
+    "mtime": 1796047004.9895391,
+    "ast_hash": "4ea7a6e1608f56ca7901ee2455a09d44",
+    "semantic_hash": "4ea7a6e1608f56ca7901ee2455a09d44"
+  },
+  "docs/modelo/calibracion/goles_visita_mas_0.5.svg": {
+    "mtime": 1796047004.9896867,
+    "ast_hash": "3ba5b2af84aae561b05e9807ecddea6e",
+    "semantic_hash": "3ba5b2af84aae561b05e9807ecddea6e"
+  },
+  "docs/modelo/calibracion/goles_visita_mas_1.5.svg": {
+    "mtime": 1796047004.989967,
+    "ast_hash": "653ccb5f0f53ccb3e9a9f2e3ab60549b",
+    "semantic_hash": "653ccb5f0f53ccb3e9a9f2e3ab60549b"
+  },
+  "docs/modelo/calibracion/tarjetas_local_mas_1.5.svg": {
+    "mtime": 1796047004.9901474,
+    "ast_hash": "d3f5b90e239113a3bdcac5a4c0135c21",
+    "semantic_hash": "d3f5b90e239113a3bdcac5a4c0135c21"
+  },
+  "docs/modelo/calibracion/tarjetas_local_mas_2.5.svg": {
+    "mtime": 1796047004.9903045,
+    "ast_hash": "b804e8d4a93acfd293a0374ee88a7ce9",
+    "semantic_hash": "b804e8d4a93acfd293a0374ee88a7ce9"
+  },
+  "docs/modelo/calibracion/tarjetas_mas_3.5.svg": {
+    "mtime": 1796047004.9904947,
+    "ast_hash": "e42066fa261afe036b6e6d655c822206",
+    "semantic_hash": "e42066fa261afe036b6e6d655c822206"
+  },
+  "docs/modelo/calibracion/tarjetas_mas_4.5.svg": {
+    "mtime": 1796047004.9907835,
+    "ast_hash": "b39f88590e4f1100ec057a245ac6b8f1",
+    "semantic_hash": "b39f88590e4f1100ec057a245ac6b8f1"
+  },
+  "docs/modelo/calibracion/tarjetas_mas_5.5.svg": {
+    "mtime": 1796047004.990997,
+    "ast_hash": "e6fc586faf41626f219a786d87e5ee08",
+    "semantic_hash": "e6fc586faf41626f219a786d87e5ee08"
+  },
+  "docs/modelo/calibracion/tarjetas_visita_mas_1.5.svg": {
+    "mtime": 1796047004.991167,
+    "ast_hash": "cc1dfd073d3d6f996f69dbda714ea5b3",
+    "semantic_hash": "cc1dfd073d3d6f996f69dbda714ea5b3"
+  },
+  "docs/modelo/calibracion/tarjetas_visita_mas_2.5.svg": {
+    "mtime": 1796047004.9913368,
+    "ast_hash": "5e0bde925fdb0ba6bec17666ff5eddaa",
+    "semantic_hash": "5e0bde925fdb0ba6bec17666ff5eddaa"
+  },
+  "escudos/1_fc_heidenheim_1846.png": {
+    "mtime": 1796043869.9111338,
+    "ast_hash": "9ad982aecbd3bdd92565cc681d44c1fd",
+    "semantic_hash": "9ad982aecbd3bdd92565cc681d44c1fd"
+  },
+  "escudos/1_fc_union_berlin.png": {
+    "mtime": 1796043869.9112906,
+    "ast_hash": "a1f75b93df5d47499cc1c4f9f7391e4a",
+    "semantic_hash": "a1f75b93df5d47499cc1c4f9f7391e4a"
+  },
+  "escudos/ac_milan.png": {
+    "mtime": 1796043869.9115176,
+    "ast_hash": "6006a7af5edcb76c663525e9a822331d",
+    "semantic_hash": "6006a7af5edcb76c663525e9a822331d"
+  },
+  "escudos/afc_bournemouth.png": {
+    "mtime": 1796043869.9118717,
+    "ast_hash": "ebbf78fd6befa2ff8d027ed4d8f5e4ad",
+    "semantic_hash": "ebbf78fd6befa2ff8d027ed4d8f5e4ad"
+  },
+  "escudos/aj_auxerre.png": {
+    "mtime": 1796043869.9120266,
+    "ast_hash": "986f16f6e50914550601429e3a9cdc76",
+    "semantic_hash": "986f16f6e50914550601429e3a9cdc76"
+  },
+  "escudos/alaves.png": {
+    "mtime": 1796043869.9121327,
+    "ast_hash": "90a11ad56d21b7185dbf3bf91dbd095b",
+    "semantic_hash": "90a11ad56d21b7185dbf3bf91dbd095b"
+  },
+  "escudos/aldosivi.png": {
+    "mtime": 1796043869.912232,
+    "ast_hash": "870a9739689335db713d754ead510e31",
+    "semantic_hash": "870a9739689335db713d754ead510e31"
+  },
+  "escudos/angers.png": {
+    "mtime": 1796043869.912445,
+    "ast_hash": "965caaad4e70973c162385673b019bae",
+    "semantic_hash": "965caaad4e70973c162385673b019bae"
+  },
+  "escudos/argentinos_juniors.png": {
+    "mtime": 1796043869.9125652,
+    "ast_hash": "8ed5f6709d3cfb9a95f9a53528d6bc32",
+    "semantic_hash": "8ed5f6709d3cfb9a95f9a53528d6bc32"
+  },
+  "escudos/arsenal.png": {
+    "mtime": 1796043869.9126887,
+    "ast_hash": "b0424536130322e2a544cbdede0807b5",
+    "semantic_hash": "b0424536130322e2a544cbdede0807b5"
+  },
+  "escudos/as_monaco.png": {
+    "mtime": 1796043869.9128125,
+    "ast_hash": "db3e8497f13659435a15e881be7b14a8",
+    "semantic_hash": "db3e8497f13659435a15e881be7b14a8"
+  },
+  "escudos/as_roma.png": {
+    "mtime": 1796043869.912902,
+    "ast_hash": "bb3c08e3be143612eaf78a17bc56e166",
+    "semantic_hash": "bb3c08e3be143612eaf78a17bc56e166"
+  },
+  "escudos/aston_villa.png": {
+    "mtime": 1796043869.9129934,
+    "ast_hash": "fd323249d59544a3fcfd42819c77069c",
+    "semantic_hash": "fd323249d59544a3fcfd42819c77069c"
+  },
+  "escudos/atalanta.png": {
+    "mtime": 1796043869.9131243,
+    "ast_hash": "949e46b575927a698beb8694098a2e6c",
+    "semantic_hash": "949e46b575927a698beb8694098a2e6c"
+  },
+  "escudos/athletic_club.png": {
+    "mtime": 1796043869.913376,
+    "ast_hash": "910d9579d98688cd8f1a5d700953d288",
+    "semantic_hash": "910d9579d98688cd8f1a5d700953d288"
+  },
+  "escudos/athletico_pr.png": {
+    "mtime": 1796043869.9135284,
+    "ast_hash": "134d70b75d6a6fd187fb4a55762aa01b",
+    "semantic_hash": "134d70b75d6a6fd187fb4a55762aa01b"
+  },
+  "escudos/atletico_goianiense.png": {
+    "mtime": 1796043869.9136295,
+    "ast_hash": "477f466f5bf539e40486cedd8de3b349",
+    "semantic_hash": "477f466f5bf539e40486cedd8de3b349"
+  },
+  "escudos/atletico_madrid.png": {
+    "mtime": 1796043869.9137287,
+    "ast_hash": "2f147f91f3cbf37a5551109292f3edd0",
+    "semantic_hash": "2f147f91f3cbf37a5551109292f3edd0"
+  },
+  "escudos/atletico_mg.png": {
+    "mtime": 1796043869.9138348,
+    "ast_hash": "59118d5e3f3ce6afe14d1c29502d0b3e",
+    "semantic_hash": "59118d5e3f3ce6afe14d1c29502d0b3e"
+  },
+  "escudos/atletico_tucuman.png": {
+    "mtime": 1796043869.913948,
+    "ast_hash": "1d0a4da54ebd2d24ff31c1a223b7bb44",
+    "semantic_hash": "1d0a4da54ebd2d24ff31c1a223b7bb44"
+  },
+  "escudos/audax_italiano.png": {
+    "mtime": 1795972686.5612133,
+    "ast_hash": "9c36cd9c45daa5ea86bca0712822298f",
+    "semantic_hash": "9c36cd9c45daa5ea86bca0712822298f"
+  },
+  "escudos/bahia.png": {
+    "mtime": 1796043869.9140294,
+    "ast_hash": "4111d401695be43d138747a296a2ccec",
+    "semantic_hash": "4111d401695be43d138747a296a2ccec"
+  },
+  "escudos/banfield.png": {
+    "mtime": 1796043869.9141521,
+    "ast_hash": "4552ce6313079c79866b56c05769f127",
+    "semantic_hash": "4552ce6313079c79866b56c05769f127"
+  },
+  "escudos/barcelona.png": {
+    "mtime": 1796043869.9142299,
+    "ast_hash": "19afbaeb11fd938b2d4b56d91d55642b",
+    "semantic_hash": "19afbaeb11fd938b2d4b56d91d55642b"
+  },
+  "escudos/barracas_central.png": {
+    "mtime": 1796043869.9144378,
+    "ast_hash": "e876370996b1c9f5c0d7b4a87380b228",
+    "semantic_hash": "e876370996b1c9f5c0d7b4a87380b228"
+  },
+  "escudos/bayer_leverkusen.png": {
+    "mtime": 1796043869.914568,
+    "ast_hash": "fb527d7238b6566b765bdf7bb49803db",
+    "semantic_hash": "fb527d7238b6566b765bdf7bb49803db"
+  },
+  "escudos/bayern_munich.png": {
+    "mtime": 1796043869.9147208,
+    "ast_hash": "5720259488c5a0b1fd0dfebec3336a81",
+    "semantic_hash": "5720259488c5a0b1fd0dfebec3336a81"
+  },
+  "escudos/belgrano_cordoba.png": {
+    "mtime": 1796043869.9148731,
+    "ast_hash": "f10891f4c223790172ce85231061217e",
+    "semantic_hash": "f10891f4c223790172ce85231061217e"
+  },
+  "escudos/boca_juniors.png": {
+    "mtime": 1796043869.915196,
+    "ast_hash": "40a78cc71cfd937cc9e86704cb949692",
+    "semantic_hash": "40a78cc71cfd937cc9e86704cb949692"
+  },
+  "escudos/bologna.png": {
+    "mtime": 1796043869.915301,
+    "ast_hash": "636cfc12bc51fb617fdcd48afbbfa889",
+    "semantic_hash": "636cfc12bc51fb617fdcd48afbbfa889"
+  },
+  "escudos/borussia_dortmund.png": {
+    "mtime": 1796043869.9153955,
+    "ast_hash": "207719534bfe8bdbc9fa7416078fbda6",
+    "semantic_hash": "207719534bfe8bdbc9fa7416078fbda6"
+  },
+  "escudos/borussia_monchengladbach.png": {
+    "mtime": 1796043869.9156,
+    "ast_hash": "12edcc9bd841555648d8d9f6033f6d93",
+    "semantic_hash": "12edcc9bd841555648d8d9f6033f6d93"
+  },
+  "escudos/botafogo.png": {
+    "mtime": 1796043869.9157064,
+    "ast_hash": "015bdf39b634346cd3c05dfdbaaaab07",
+    "semantic_hash": "015bdf39b634346cd3c05dfdbaaaab07"
+  },
+  "escudos/brentford.png": {
+    "mtime": 1796043869.9158385,
+    "ast_hash": "c8ca86f15ff42870538ed16c3d6a9ddf",
+    "semantic_hash": "c8ca86f15ff42870538ed16c3d6a9ddf"
+  },
+  "escudos/brest.png": {
+    "mtime": 1796043869.9159229,
+    "ast_hash": "68a1527a3893878ef3774350a76cb51b",
+    "semantic_hash": "68a1527a3893878ef3774350a76cb51b"
+  },
+  "escudos/brighton_hove_albion.png": {
+    "mtime": 1796043869.9160292,
+    "ast_hash": "c4015716e22d472972671e8d0688ca4f",
+    "semantic_hash": "c4015716e22d472972671e8d0688ca4f"
+  },
+  "escudos/burnley.png": {
+    "mtime": 1796043869.9161334,
+    "ast_hash": "d4ee1918644a807c4f6f5df981c3b006",
+    "semantic_hash": "d4ee1918644a807c4f6f5df981c3b006"
+  },
+  "escudos/cagliari.png": {
+    "mtime": 1796043869.9162495,
+    "ast_hash": "ed08675aa5ad2a6e7b3deae6e7ddd669",
+    "semantic_hash": "ed08675aa5ad2a6e7b3deae6e7ddd669"
+  },
+  "escudos/ceara.png": {
+    "mtime": 1796043869.9164593,
+    "ast_hash": "df9e74deb21b88f47ad533cb34a5bc99",
+    "semantic_hash": "df9e74deb21b88f47ad533cb34a5bc99"
+  },
+  "escudos/celta_vigo.png": {
+    "mtime": 1796043869.9165635,
+    "ast_hash": "b38d852758fb8f357865ff9601bd64c5",
+    "semantic_hash": "b38d852758fb8f357865ff9601bd64c5"
+  },
+  "escudos/central_cordoba_santiago_del_estero.png": {
+    "mtime": 1796043869.9166627,
+    "ast_hash": "a919d26bb5c1990218464f55085c8fc6",
+    "semantic_hash": "a919d26bb5c1990218464f55085c8fc6"
+  },
+  "escudos/chapecoense.png": {
+    "mtime": 1796043869.9167821,
+    "ast_hash": "39347e9df868684df48ee234ec2ee500",
+    "semantic_hash": "39347e9df868684df48ee234ec2ee500"
+  },
+  "escudos/chelsea.png": {
+    "mtime": 1796043869.9171195,
+    "ast_hash": "7164e7b8db0aeeb8f1736aa79366f37d",
+    "semantic_hash": "7164e7b8db0aeeb8f1736aa79366f37d"
+  },
+  "escudos/cobresal.png": {
+    "mtime": 1795972686.561695,
+    "ast_hash": "2af6b7320e7d8f305a6622a8d308180a",
+    "semantic_hash": "2af6b7320e7d8f305a6622a8d308180a"
+  },
+  "escudos/colo_colo.png": {
+    "mtime": 1795972686.5629773,
+    "ast_hash": "6fd733fa090bc86120d0df3b1357053e",
+    "semantic_hash": "6fd733fa090bc86120d0df3b1357053e"
+  },
+  "escudos/como.png": {
+    "mtime": 1796043869.9172182,
+    "ast_hash": "20d2479e59d3176e030f35e1cd56de76",
+    "semantic_hash": "20d2479e59d3176e030f35e1cd56de76"
+  },
+  "escudos/coquimbo_unido.png": {
+    "mtime": 1795972686.5639517,
+    "ast_hash": "69623d5fcea1fe756a7a6c91278cd936",
+    "semantic_hash": "69623d5fcea1fe756a7a6c91278cd936"
+  },
+  "escudos/corinthians.png": {
+    "mtime": 1796043869.917334,
+    "ast_hash": "5b1519b868d77875fdfa0178f71078c4",
+    "semantic_hash": "5b1519b868d77875fdfa0178f71078c4"
+  },
+  "escudos/coritiba.png": {
+    "mtime": 1796043869.9175572,
+    "ast_hash": "b548a304ec004bdb478b665a072c3fb7",
+    "semantic_hash": "b548a304ec004bdb478b665a072c3fb7"
+  },
+  "escudos/coventry_city.png": {
+    "mtime": 1796043869.917698,
+    "ast_hash": "92f3d1f7fb847f544e28b1b46bce1fe2",
+    "semantic_hash": "92f3d1f7fb847f544e28b1b46bce1fe2"
+  },
+  "escudos/cremonese.png": {
+    "mtime": 1796043869.9178166,
+    "ast_hash": "a3ca91d05be3e9dfd86c2ba06bdc695d",
+    "semantic_hash": "a3ca91d05be3e9dfd86c2ba06bdc695d"
+  },
+  "escudos/criciuma.png": {
+    "mtime": 1796043869.9179258,
+    "ast_hash": "3559bfdd2c760ff9959bec74937aea94",
+    "semantic_hash": "3559bfdd2c760ff9959bec74937aea94"
+  },
+  "escudos/cruzeiro.png": {
+    "mtime": 1796043869.9179995,
+    "ast_hash": "ee808bbfc9f95c73581c905d02e28c90",
+    "semantic_hash": "ee808bbfc9f95c73581c905d02e28c90"
+  },
+  "escudos/crystal_palace.png": {
+    "mtime": 1796043869.9182227,
+    "ast_hash": "e9df3c428bd3fc161588e786664f00ba",
+    "semantic_hash": "e9df3c428bd3fc161588e786664f00ba"
+  },
+  "escudos/cuiaba.png": {
+    "mtime": 1796043869.918304,
+    "ast_hash": "0c9fdce90c8bff7217fee52285cdf9f3",
+    "semantic_hash": "0c9fdce90c8bff7217fee52285cdf9f3"
+  },
+  "escudos/defensa_y_justicia.png": {
+    "mtime": 1796043869.9184055,
+    "ast_hash": "4d1453a73e9fe6c0266f9acb393715f5",
+    "semantic_hash": "4d1453a73e9fe6c0266f9acb393715f5"
+  },
+  "escudos/deportes_concepcion.png": {
+    "mtime": 1795972686.5655744,
+    "ast_hash": "1bf817a3df6a49e8ff1a1b01290e7693",
+    "semantic_hash": "1bf817a3df6a49e8ff1a1b01290e7693"
+  },
+  "escudos/deportes_la_serena.png": {
+    "mtime": 1795972686.567022,
+    "ast_hash": "2c524129830b25e1fec668a04a01d9cb",
+    "semantic_hash": "2c524129830b25e1fec668a04a01d9cb"
+  },
+  "escudos/deportes_limache.png": {
+    "mtime": 1795972686.5678082,
+    "ast_hash": "d5e59e19873b67b4a587f3e93b0dd966",
+    "semantic_hash": "d5e59e19873b67b4a587f3e93b0dd966"
+  },
+  "escudos/deportivo.png": {
+    "mtime": 1796043869.9185143,
+    "ast_hash": "799e9d624fab9e3a2fc6e463cbdbb41a",
+    "semantic_hash": "799e9d624fab9e3a2fc6e463cbdbb41a"
+  },
+  "escudos/deportivo_riestra.png": {
+    "mtime": 1796043869.9187384,
+    "ast_hash": "4bbdbf885667f060f8983ec20b6ac263",
+    "semantic_hash": "4bbdbf885667f060f8983ec20b6ac263"
+  },
+  "escudos/eintracht_frankfurt.png": {
+    "mtime": 1796043869.9188454,
+    "ast_hash": "97f020c28fbdc3a0c9af38a4e9c609f0",
+    "semantic_hash": "97f020c28fbdc3a0c9af38a4e9c609f0"
+  },
+  "escudos/elche.png": {
+    "mtime": 1796043869.9191875,
+    "ast_hash": "bbd1d640c32ead794a9c8af7dba59943",
+    "semantic_hash": "bbd1d640c32ead794a9c8af7dba59943"
+  },
+  "escudos/empoli.png": {
+    "mtime": 1796043869.9192498,
+    "ast_hash": "bd374da5c5e2871663f22b6f071f0fdd",
+    "semantic_hash": "bd374da5c5e2871663f22b6f071f0fdd"
+  },
+  "escudos/espanyol.png": {
+    "mtime": 1796043869.9194126,
+    "ast_hash": "5f51bb4de2350bf8f973d0b6e7eba23d",
+    "semantic_hash": "5f51bb4de2350bf8f973d0b6e7eba23d"
+  },
+  "escudos/estudiantes_de_la_plata.png": {
+    "mtime": 1796043869.9195101,
+    "ast_hash": "6174c9cf51be97551aed91f609a5020a",
+    "semantic_hash": "6174c9cf51be97551aed91f609a5020a"
+  },
+  "escudos/estudiantes_de_rio_cuarto.png": {
+    "mtime": 1796043869.9195952,
+    "ast_hash": "6a52eae155a9c1ad0f82ca190f721148",
+    "semantic_hash": "6a52eae155a9c1ad0f82ca190f721148"
+  },
+  "escudos/everton.png": {
+    "mtime": 1795972686.5681803,
+    "ast_hash": "5a8d645df6af0bd1cd47340f51a08c3c",
+    "semantic_hash": "5a8d645df6af0bd1cd47340f51a08c3c"
+  },
+  "escudos/everton_fc.png": {
+    "mtime": 1796043869.9197106,
+    "ast_hash": "30a23c5c55416d9e892b175716574a1f",
+    "semantic_hash": "30a23c5c55416d9e892b175716574a1f"
+  },
+  "escudos/fc_augsburg.png": {
+    "mtime": 1796043869.9198349,
+    "ast_hash": "4d2c0dcd09bfd3988385c542d4edbb8c",
+    "semantic_hash": "4d2c0dcd09bfd3988385c542d4edbb8c"
+  },
+  "escudos/fc_cologne.png": {
+    "mtime": 1796043869.9200656,
+    "ast_hash": "4178f42af96ce5122d54f962e499f2a2",
+    "semantic_hash": "4178f42af96ce5122d54f962e499f2a2"
+  },
+  "escudos/fiorentina.png": {
+    "mtime": 1796043869.9201581,
+    "ast_hash": "51d408315682939027a9e88a155b246d",
+    "semantic_hash": "51d408315682939027a9e88a155b246d"
+  },
+  "escudos/flamengo.png": {
+    "mtime": 1796043869.9202306,
+    "ast_hash": "6ac4a5d16da6671bbd835a0c42b5fefb",
+    "semantic_hash": "6ac4a5d16da6671bbd835a0c42b5fefb"
+  },
+  "escudos/fluminense.png": {
+    "mtime": 1796043869.9202874,
+    "ast_hash": "9fd7afa28266061987f7888689c4913f",
+    "semantic_hash": "9fd7afa28266061987f7888689c4913f"
+  },
+  "escudos/fortaleza.png": {
+    "mtime": 1796043869.9203842,
+    "ast_hash": "d84476969692880cd1b63696c0d4ec19",
+    "semantic_hash": "d84476969692880cd1b63696c0d4ec19"
+  },
+  "escudos/frosinone.png": {
+    "mtime": 1796043869.92048,
+    "ast_hash": "e357bd583b5c4f7924be02218a4eebe4",
+    "semantic_hash": "e357bd583b5c4f7924be02218a4eebe4"
+  },
+  "escudos/fulham.png": {
+    "mtime": 1796043869.9205487,
+    "ast_hash": "c338d6008dbdc52010c7146bd1fffa11",
+    "semantic_hash": "c338d6008dbdc52010c7146bd1fffa11"
+  },
+  "escudos/genoa.png": {
+    "mtime": 1796043869.9206085,
+    "ast_hash": "cc2c4289a3ce5ca8c8241f2b22bd8811",
+    "semantic_hash": "cc2c4289a3ce5ca8c8241f2b22bd8811"
+  },
+  "escudos/getafe.png": {
+    "mtime": 1796043869.9206693,
+    "ast_hash": "9d145bedc458fa2ecadc0e1628f4adc5",
+    "semantic_hash": "9d145bedc458fa2ecadc0e1628f4adc5"
+  },
+  "escudos/gimnasia_la_plata.png": {
+    "mtime": 1796043869.9209826,
+    "ast_hash": "6f9a131e4f4a62792f7a60e1a862872c",
+    "semantic_hash": "6f9a131e4f4a62792f7a60e1a862872c"
+  },
+  "escudos/gimnasia_mendoza.png": {
+    "mtime": 1796043869.9211373,
+    "ast_hash": "a957e4bbcf0c4911be0588186de10eb0",
+    "semantic_hash": "a957e4bbcf0c4911be0588186de10eb0"
+  },
+  "escudos/girona.png": {
+    "mtime": 1796043869.921192,
+    "ast_hash": "0f5b4e30f759fefb27548d9aa4a4f821",
+    "semantic_hash": "0f5b4e30f759fefb27548d9aa4a4f821"
+  },
+  "escudos/godoy_cruz_antonio_tomba.png": {
+    "mtime": 1796043869.9213054,
+    "ast_hash": "fdb626f1004c5d0270735f4feb12b07f",
+    "semantic_hash": "fdb626f1004c5d0270735f4feb12b07f"
+  },
+  "escudos/gremio.png": {
+    "mtime": 1796043869.9213908,
+    "ast_hash": "50ac880ae0f1c39076785757f9b8d35b",
+    "semantic_hash": "50ac880ae0f1c39076785757f9b8d35b"
+  },
+  "escudos/hamburg_sv.png": {
+    "mtime": 1796043869.9214532,
+    "ast_hash": "27f20c1c2ba9f990fe24e56d2bcd823b",
+    "semantic_hash": "27f20c1c2ba9f990fe24e56d2bcd823b"
+  },
+  "escudos/hellas_verona.png": {
+    "mtime": 1796043869.9215326,
+    "ast_hash": "109aa27191fc807c6788fdc9a07d9e48",
+    "semantic_hash": "109aa27191fc807c6788fdc9a07d9e48"
+  },
+  "escudos/holstein_kiel.png": {
+    "mtime": 1796043869.9217815,
+    "ast_hash": "ce62bc16c930eb7f35fad711eff11429",
+    "semantic_hash": "ce62bc16c930eb7f35fad711eff11429"
+  },
+  "escudos/huachipato.png": {
+    "mtime": 1795972686.568513,
+    "ast_hash": "feca767b36c9cbfd20b3045cf4fefb25",
+    "semantic_hash": "feca767b36c9cbfd20b3045cf4fefb25"
+  },
+  "escudos/hull_city.png": {
+    "mtime": 1796043869.9221697,
+    "ast_hash": "61d1c95454a76358548449595ad1e02d",
+    "semantic_hash": "61d1c95454a76358548449595ad1e02d"
+  },
+  "escudos/huracan.png": {
+    "mtime": 1796043869.9222376,
+    "ast_hash": "109210589e81de5aa3dc17175571e4fd",
+    "semantic_hash": "109210589e81de5aa3dc17175571e4fd"
+  },
+  "escudos/independiente.png": {
+    "mtime": 1796043869.9223151,
+    "ast_hash": "100d169ec56e2fbd662fe9af7e400717",
+    "semantic_hash": "100d169ec56e2fbd662fe9af7e400717"
+  },
+  "escudos/independiente_rivadavia.png": {
+    "mtime": 1796043869.9224257,
+    "ast_hash": "7eca603b72fb0c53ed5911822075808a",
+    "semantic_hash": "7eca603b72fb0c53ed5911822075808a"
+  },
+  "escudos/instituto_cordoba.png": {
+    "mtime": 1796043869.9225142,
+    "ast_hash": "7ea3a76a20838c955e11cc10ccabb924",
+    "semantic_hash": "7ea3a76a20838c955e11cc10ccabb924"
+  },
+  "escudos/internacional.png": {
+    "mtime": 1796043869.9228392,
+    "ast_hash": "02afbd7b4fef6221601b72301e671d89",
+    "semantic_hash": "02afbd7b4fef6221601b72301e671d89"
+  },
+  "escudos/internazionale.png": {
+    "mtime": 1796043869.9229035,
+    "ast_hash": "8f33859acd9baaff8227c6f4c83c63da",
+    "semantic_hash": "8f33859acd9baaff8227c6f4c83c63da"
+  },
+  "escudos/ipswich_town.png": {
+    "mtime": 1796043869.9229817,
+    "ast_hash": "22c398b0d94bba0b62a71d9e89fec553",
+    "semantic_hash": "22c398b0d94bba0b62a71d9e89fec553"
+  },
+  "escudos/juventude.png": {
+    "mtime": 1796043869.923083,
+    "ast_hash": "f4655b9c998d5e9d3f3da820ead5b339",
+    "semantic_hash": "f4655b9c998d5e9d3f3da820ead5b339"
+  },
+  "escudos/juventus.png": {
+    "mtime": 1796043869.9231548,
+    "ast_hash": "5a7a343185eef0523cb6e6bc20a54519",
+    "semantic_hash": "5a7a343185eef0523cb6e6bc20a54519"
+  },
+  "escudos/lanus.png": {
+    "mtime": 1796043869.923241,
+    "ast_hash": "9d90d4c27d1bbbac04745b720b0408c4",
+    "semantic_hash": "9d90d4c27d1bbbac04745b720b0408c4"
+  },
+  "escudos/las_palmas.png": {
+    "mtime": 1796043869.9235451,
+    "ast_hash": "23fed49c825fa731d6be3d0b4f019f23",
+    "semantic_hash": "23fed49c825fa731d6be3d0b4f019f23"
+  },
+  "escudos/lazio.png": {
+    "mtime": 1796043869.9236574,
+    "ast_hash": "d770e407750ee8a1dd139627bcc11648",
+    "semantic_hash": "d770e407750ee8a1dd139627bcc11648"
+  },
+  "escudos/le_havre_ac.png": {
+    "mtime": 1796043869.9237194,
+    "ast_hash": "6565b9d864ee32785eca48fdecf6aa98",
+    "semantic_hash": "6565b9d864ee32785eca48fdecf6aa98"
+  },
+  "escudos/le_mans.png": {
+    "mtime": 1796043869.9239416,
+    "ast_hash": "1f0d42c52f6c33802b85f7e75f4330b2",
+    "semantic_hash": "1f0d42c52f6c33802b85f7e75f4330b2"
+  },
+  "escudos/lecce.png": {
+    "mtime": 1796043869.9241183,
+    "ast_hash": "9519348a36f0e5066d7966df52ac1784",
+    "semantic_hash": "9519348a36f0e5066d7966df52ac1784"
+  },
+  "escudos/leeds_united.png": {
+    "mtime": 1796043869.9242036,
+    "ast_hash": "1f2efdc50f14cb8169d93cdc99b4c65e",
+    "semantic_hash": "1f2efdc50f14cb8169d93cdc99b4c65e"
+  },
+  "escudos/leganes.png": {
+    "mtime": 1796043869.9242942,
+    "ast_hash": "a349b214643e98dc4d34d9d82a8ca053",
+    "semantic_hash": "a349b214643e98dc4d34d9d82a8ca053"
+  },
+  "escudos/leicester_city.png": {
+    "mtime": 1796043869.924656,
+    "ast_hash": "66a29a7549e65f4d60888563e3bb700b",
+    "semantic_hash": "66a29a7549e65f4d60888563e3bb700b"
+  },
+  "escudos/lens.png": {
+    "mtime": 1796043869.9247732,
+    "ast_hash": "482483801aa2050de96db6eacc975a28",
+    "semantic_hash": "482483801aa2050de96db6eacc975a28"
+  },
+  "escudos/levante.png": {
+    "mtime": 1796043869.9248364,
+    "ast_hash": "e30e58bac157a367ce44161f0de4de72",
+    "semantic_hash": "e30e58bac157a367ce44161f0de4de72"
+  },
+  "escudos/lille.png": {
+    "mtime": 1796043869.924896,
+    "ast_hash": "1b142f188a5257ebe62cde1e48a8c798",
+    "semantic_hash": "1b142f188a5257ebe62cde1e48a8c798"
+  },
+  "escudos/liverpool.png": {
+    "mtime": 1796043869.92508,
+    "ast_hash": "16313b67196b42c3513cef08ac4f1dd2",
+    "semantic_hash": "16313b67196b42c3513cef08ac4f1dd2"
+  },
+  "escudos/lorient.png": {
+    "mtime": 1796043869.9251637,
+    "ast_hash": "c737e70ee2235f95fef86578702b56f2",
+    "semantic_hash": "c737e70ee2235f95fef86578702b56f2"
+  },
+  "escudos/lyon.png": {
+    "mtime": 1796043869.9252713,
+    "ast_hash": "b853bc2509ef5c73826bdeca7369509c",
+    "semantic_hash": "b853bc2509ef5c73826bdeca7369509c"
+  },
+  "escudos/mainz.png": {
+    "mtime": 1796043869.925495,
+    "ast_hash": "68ce698915b426ce843a1e39cf45b619",
+    "semantic_hash": "68ce698915b426ce843a1e39cf45b619"
+  },
+  "escudos/malaga.png": {
+    "mtime": 1796043869.925599,
+    "ast_hash": "22d9bee4661fc837b71fa8af240965e5",
+    "semantic_hash": "22d9bee4661fc837b71fa8af240965e5"
+  },
+  "escudos/mallorca.png": {
+    "mtime": 1796043869.9256837,
+    "ast_hash": "ad03b2965df5c4aa6e87ce87bd7d7b2f",
+    "semantic_hash": "ad03b2965df5c4aa6e87ce87bd7d7b2f"
+  },
+  "escudos/manchester_city.png": {
+    "mtime": 1796043869.9257858,
+    "ast_hash": "3071e707fdfed358f84d3a46755f691c",
+    "semantic_hash": "3071e707fdfed358f84d3a46755f691c"
+  },
+  "escudos/manchester_united.png": {
+    "mtime": 1796043869.9258735,
+    "ast_hash": "3591586dede79bf0976086a18eace7f0",
+    "semantic_hash": "3591586dede79bf0976086a18eace7f0"
+  },
+  "escudos/marseille.png": {
+    "mtime": 1796043869.9261177,
+    "ast_hash": "907963143d646f633501f8fdfff46a82",
+    "semantic_hash": "907963143d646f633501f8fdfff46a82"
+  },
+  "escudos/metz.png": {
+    "mtime": 1796043869.9262052,
+    "ast_hash": "2f4dfa4383c6a6fd0ccad9f490854cba",
+    "semantic_hash": "2f4dfa4383c6a6fd0ccad9f490854cba"
+  },
+  "escudos/mirassol.png": {
+    "mtime": 1796043869.9262648,
+    "ast_hash": "5659d36fc43503c60cf89321af9a47eb",
+    "semantic_hash": "5659d36fc43503c60cf89321af9a47eb"
+  },
+  "escudos/montpellier.png": {
+    "mtime": 1796043869.9263723,
+    "ast_hash": "8a975fcf9693bc04e1a40eba711039f4",
+    "semantic_hash": "8a975fcf9693bc04e1a40eba711039f4"
+  },
+  "escudos/monza.png": {
+    "mtime": 1796043869.926436,
+    "ast_hash": "a3826900d233d4e47944093b9b5d6153",
+    "semantic_hash": "a3826900d233d4e47944093b9b5d6153"
+  },
+  "escudos/nantes.png": {
+    "mtime": 1796043869.9265144,
+    "ast_hash": "8802b0d02c0c2892aab0f96f0de74d33",
+    "semantic_hash": "8802b0d02c0c2892aab0f96f0de74d33"
+  },
+  "escudos/napoli.png": {
+    "mtime": 1796043869.9265933,
+    "ast_hash": "7e9c4f97e908f9c39e6de65b02de1324",
+    "semantic_hash": "7e9c4f97e908f9c39e6de65b02de1324"
+  },
+  "escudos/newcastle_united.png": {
+    "mtime": 1796043869.9267213,
+    "ast_hash": "852f80e5fcf4017327496fad03097319",
+    "semantic_hash": "852f80e5fcf4017327496fad03097319"
+  },
+  "escudos/newells_old_boys.png": {
+    "mtime": 1796043869.9268112,
+    "ast_hash": "c73bd1a599ffbeffa6b00e6487310a37",
+    "semantic_hash": "c73bd1a599ffbeffa6b00e6487310a37"
+  },
+  "escudos/nice.png": {
+    "mtime": 1796043869.9269047,
+    "ast_hash": "bd96262f8462ffc5ef1e7a658154239a",
+    "semantic_hash": "bd96262f8462ffc5ef1e7a658154239a"
+  },
+  "escudos/nottingham_forest.png": {
+    "mtime": 1796043869.926987,
+    "ast_hash": "dd110fdd9c6bfb0632f60d747ffce25c",
+    "semantic_hash": "dd110fdd9c6bfb0632f60d747ffce25c"
+  },
+  "escudos/nublense.png": {
+    "mtime": 1795972686.5688834,
+    "ast_hash": "ef04b8eb582614f97297540ce52faa3f",
+    "semantic_hash": "ef04b8eb582614f97297540ce52faa3f"
+  },
+  "escudos/ohiggins.png": {
+    "mtime": 1795972686.56916,
+    "ast_hash": "0c531ff010b3b861415e64995deb793e",
+    "semantic_hash": "0c531ff010b3b861415e64995deb793e"
+  },
+  "escudos/osasuna.png": {
+    "mtime": 1796043869.927059,
+    "ast_hash": "c1c8af45980f36abb6e65be62be271b3",
+    "semantic_hash": "c1c8af45980f36abb6e65be62be271b3"
+  },
+  "escudos/palestino.png": {
+    "mtime": 1795972686.5695152,
+    "ast_hash": "b65fd249d326c79210a29bd049bcea77",
+    "semantic_hash": "b65fd249d326c79210a29bd049bcea77"
+  },
+  "escudos/palmeiras.png": {
+    "mtime": 1796043869.927169,
+    "ast_hash": "f5eafbd75719c90611a1dc4cdb60c7f8",
+    "semantic_hash": "f5eafbd75719c90611a1dc4cdb60c7f8"
+  },
+  "escudos/paris_fc.png": {
+    "mtime": 1796043869.9272335,
+    "ast_hash": "ba111b63f4f8faca555c9a806990c629",
+    "semantic_hash": "ba111b63f4f8faca555c9a806990c629"
+  },
+  "escudos/paris_saint_germain.png": {
+    "mtime": 1796043869.927394,
+    "ast_hash": "901dbdf43e40925097a82686256fa0c6",
+    "semantic_hash": "901dbdf43e40925097a82686256fa0c6"
+  },
+  "escudos/parma.png": {
+    "mtime": 1796043869.9274955,
+    "ast_hash": "172681c64a615c075062f960053e4fc0",
+    "semantic_hash": "172681c64a615c075062f960053e4fc0"
+  },
+  "escudos/pisa.png": {
+    "mtime": 1796043869.9275792,
+    "ast_hash": "5cabad85903fccdd452307cbc5dd7ff9",
+    "semantic_hash": "5cabad85903fccdd452307cbc5dd7ff9"
+  },
+  "escudos/platense.png": {
+    "mtime": 1796043869.927668,
+    "ast_hash": "6375617b8e89bd9f416a15289744d5b7",
+    "semantic_hash": "6375617b8e89bd9f416a15289744d5b7"
+  },
+  "escudos/racing_club.png": {
+    "mtime": 1796043869.927748,
+    "ast_hash": "30cca45cf20cf8f45fb7bf3f82e3b6f3",
+    "semantic_hash": "30cca45cf20cf8f45fb7bf3f82e3b6f3"
+  },
+  "escudos/racing_santander.png": {
+    "mtime": 1796043869.9278495,
+    "ast_hash": "42d1965ee81cb0b0357627941968e77e",
+    "semantic_hash": "42d1965ee81cb0b0357627941968e77e"
+  },
+  "escudos/rayo_vallecano.png": {
+    "mtime": 1796043869.9279506,
+    "ast_hash": "f1ca0ae4a07eca8dedd111d826983bdb",
+    "semantic_hash": "f1ca0ae4a07eca8dedd111d826983bdb"
+  },
+  "escudos/rb_leipzig.png": {
+    "mtime": 1796043869.928141,
+    "ast_hash": "8f561184c437e245aa079969c1d090cb",
+    "semantic_hash": "8f561184c437e245aa079969c1d090cb"
+  },
+  "escudos/real_betis.png": {
+    "mtime": 1796043869.928233,
+    "ast_hash": "970d3ac87b414891dfcc241528f67775",
+    "semantic_hash": "970d3ac87b414891dfcc241528f67775"
+  },
+  "escudos/real_madrid.png": {
+    "mtime": 1796043869.9282904,
+    "ast_hash": "642cc37649f53471acfe50e7274f2ab9",
+    "semantic_hash": "642cc37649f53471acfe50e7274f2ab9"
+  },
+  "escudos/real_oviedo.png": {
+    "mtime": 1796043869.9283614,
+    "ast_hash": "5eea7e3535b3bcacaae258e5404d18d0",
+    "semantic_hash": "5eea7e3535b3bcacaae258e5404d18d0"
+  },
+  "escudos/real_sociedad.png": {
+    "mtime": 1796043869.9284232,
+    "ast_hash": "53d3df607dece3f4737bdcf91a616f2c",
+    "semantic_hash": "53d3df607dece3f4737bdcf91a616f2c"
+  },
+  "escudos/real_valladolid.png": {
+    "mtime": 1796043869.9284964,
+    "ast_hash": "f2321e537a40787e50f9460fa6a8387d",
+    "semantic_hash": "f2321e537a40787e50f9460fa6a8387d"
+  },
+  "escudos/red_bull_bragantino.png": {
+    "mtime": 1796043869.9287033,
+    "ast_hash": "52a680ba1a6e84a09ebc64fa3449bf9c",
+    "semantic_hash": "52a680ba1a6e84a09ebc64fa3449bf9c"
+  },
+  "escudos/remo.png": {
+    "mtime": 1796043869.9288032,
+    "ast_hash": "c4f52d4cf491491f9a77c61a6c1a4d23",
+    "semantic_hash": "c4f52d4cf491491f9a77c61a6c1a4d23"
+  },
+  "escudos/river_plate.png": {
+    "mtime": 1796043869.9288871,
+    "ast_hash": "1ad20fee9fe114e23183490b7a32a1b9",
+    "semantic_hash": "1ad20fee9fe114e23183490b7a32a1b9"
+  },
+  "escudos/rosario_central.png": {
+    "mtime": 1796043869.9289906,
+    "ast_hash": "2b36e11bc23bc9c29ade483205e1ea52",
+    "semantic_hash": "2b36e11bc23bc9c29ade483205e1ea52"
+  },
+  "escudos/saint_etienne.png": {
+    "mtime": 1796043869.9290528,
+    "ast_hash": "db6889716caff0f79effbbf25c968b06",
+    "semantic_hash": "db6889716caff0f79effbbf25c968b06"
+  },
+  "escudos/san_lorenzo.png": {
+    "mtime": 1796043869.929109,
+    "ast_hash": "1ae91348e56f42f219d14faf3747c309",
+    "semantic_hash": "1ae91348e56f42f219d14faf3747c309"
+  },
+  "escudos/san_martin_san_juan.png": {
+    "mtime": 1796043869.9291992,
+    "ast_hash": "70d5a564b391536d67fb54d3caed24ff",
+    "semantic_hash": "70d5a564b391536d67fb54d3caed24ff"
+  },
+  "escudos/santos.png": {
+    "mtime": 1796043869.929284,
+    "ast_hash": "b1a19393beaee52bd1c693f2295af41c",
+    "semantic_hash": "b1a19393beaee52bd1c693f2295af41c"
+  },
+  "escudos/sao_paulo.png": {
+    "mtime": 1796043869.9293814,
+    "ast_hash": "9e73f39d5d8f3909131e8bd606b4655e",
+    "semantic_hash": "9e73f39d5d8f3909131e8bd606b4655e"
+  },
+  "escudos/sarmiento_junin.png": {
+    "mtime": 1796043869.9295871,
+    "ast_hash": "95ecb70d238ec1a8f0ef3ff81ccf4c7b",
+    "semantic_hash": "95ecb70d238ec1a8f0ef3ff81ccf4c7b"
+  },
+  "escudos/sassuolo.png": {
+    "mtime": 1796043869.9296808,
+    "ast_hash": "7d35db719cc66c5949afdb0adfb9e94f",
+    "semantic_hash": "7d35db719cc66c5949afdb0adfb9e94f"
+  },
+  "escudos/sc_freiburg.png": {
+    "mtime": 1796043869.9297838,
+    "ast_hash": "f601b4dad8d51d958d49201a647d9fb2",
+    "semantic_hash": "f601b4dad8d51d958d49201a647d9fb2"
+  },
+  "escudos/sc_paderborn_07.png": {
+    "mtime": 1796043869.9298952,
+    "ast_hash": "11ffd709d2be66d7af47b522e8b82513",
+    "semantic_hash": "11ffd709d2be66d7af47b522e8b82513"
+  },
+  "escudos/schalke_04.png": {
+    "mtime": 1796043869.9299908,
+    "ast_hash": "118a5831cb04a0638f9b92a369620d61",
+    "semantic_hash": "118a5831cb04a0638f9b92a369620d61"
+  },
+  "escudos/sevilla.png": {
+    "mtime": 1796043869.9300494,
+    "ast_hash": "98d1cc2c4a2e7e741378893b337c8e42",
+    "semantic_hash": "98d1cc2c4a2e7e741378893b337c8e42"
+  },
+  "escudos/southampton.png": {
+    "mtime": 1796043869.9301343,
+    "ast_hash": "8111675d694845f90e2503ab1e1b7776",
+    "semantic_hash": "8111675d694845f90e2503ab1e1b7776"
+  },
+  "escudos/sport.png": {
+    "mtime": 1796043869.9301965,
+    "ast_hash": "0802164984e82dd71462293fb0858d95",
+    "semantic_hash": "0802164984e82dd71462293fb0858d95"
+  },
+  "escudos/st_pauli.png": {
+    "mtime": 1796043869.9303827,
+    "ast_hash": "c79f9bda41b2bde9acb57df38c6d11ef",
+    "semantic_hash": "c79f9bda41b2bde9acb57df38c6d11ef"
+  },
+  "escudos/stade_de_reims.png": {
+    "mtime": 1796043869.9304795,
+    "ast_hash": "81a10f46ef6b39f5ef97b0eca03b1797",
+    "semantic_hash": "81a10f46ef6b39f5ef97b0eca03b1797"
+  },
+  "escudos/stade_rennais.png": {
+    "mtime": 1796043869.9305797,
+    "ast_hash": "62407eb8b62b7eb85664a729b512e3e5",
+    "semantic_hash": "62407eb8b62b7eb85664a729b512e3e5"
+  },
+  "escudos/strasbourg.png": {
+    "mtime": 1796043869.930657,
+    "ast_hash": "6ae1679054bbe22b5c5d37492df86fd9",
+    "semantic_hash": "6ae1679054bbe22b5c5d37492df86fd9"
+  },
+  "escudos/sunderland.png": {
+    "mtime": 1796043869.9307704,
+    "ast_hash": "89dcf2d988c18ef9db8ae80d9d69212b",
+    "semantic_hash": "89dcf2d988c18ef9db8ae80d9d69212b"
+  },
+  "escudos/sv_elversberg.png": {
+    "mtime": 1796043869.9308624,
+    "ast_hash": "e8627b719121ae76aa94f3590d9ca57a",
+    "semantic_hash": "e8627b719121ae76aa94f3590d9ca57a"
+  },
+  "escudos/talleres_cordoba.png": {
+    "mtime": 1796043869.930952,
+    "ast_hash": "b13e5abbee3f67d578beffa13c5c5638",
+    "semantic_hash": "b13e5abbee3f67d578beffa13c5c5638"
+  },
+  "escudos/tigre.png": {
+    "mtime": 1796043869.9311123,
+    "ast_hash": "74e5dfca80bec91f6376b90755540aae",
+    "semantic_hash": "74e5dfca80bec91f6376b90755540aae"
+  },
+  "escudos/torino.png": {
+    "mtime": 1796043869.931173,
+    "ast_hash": "0b3706f9c4753b2c8cb274ed48a90b0a",
+    "semantic_hash": "0b3706f9c4753b2c8cb274ed48a90b0a"
+  },
+  "escudos/tottenham_hotspur.png": {
+    "mtime": 1796043869.931277,
+    "ast_hash": "06383400069684258badd63c629f3a26",
+    "semantic_hash": "06383400069684258badd63c629f3a26"
+  },
+  "escudos/toulouse.png": {
+    "mtime": 1796043869.931417,
+    "ast_hash": "a59ec8c28972d58edad6df71f605dded",
+    "semantic_hash": "a59ec8c28972d58edad6df71f605dded"
+  },
+  "escudos/troyes.png": {
+    "mtime": 1796043869.9315212,
+    "ast_hash": "a3d84968774d68e2aae02eb586222780",
+    "semantic_hash": "a3d84968774d68e2aae02eb586222780"
+  },
+  "escudos/tsg_hoffenheim.png": {
+    "mtime": 1796043869.9316273,
+    "ast_hash": "51c860ba152d3ea22f065ecc617f2397",
+    "semantic_hash": "51c860ba152d3ea22f065ecc617f2397"
+  },
+  "escudos/u_catolica.png": {
+    "mtime": 1795972686.5698872,
+    "ast_hash": "50cfaffc45c588e4fcfcebee0211c3c8",
+    "semantic_hash": "50cfaffc45c588e4fcfcebee0211c3c8"
+  },
+  "escudos/u_de_chile.png": {
+    "mtime": 1795972686.5702748,
+    "ast_hash": "e662c8f0b34e3ebe8b18aad148e4c1ac",
+    "semantic_hash": "e662c8f0b34e3ebe8b18aad148e4c1ac"
+  },
+  "escudos/u_de_concepcion.png": {
+    "mtime": 1795972686.5707076,
+    "ast_hash": "eb542ef41436ef762a57b50400aceda8",
+    "semantic_hash": "eb542ef41436ef762a57b50400aceda8"
+  },
+  "escudos/udinese.png": {
+    "mtime": 1796043869.931748,
+    "ast_hash": "3c0d261b24a7971038bbd3562b582df1",
+    "semantic_hash": "3c0d261b24a7971038bbd3562b582df1"
+  },
+  "escudos/union_la_calera.png": {
+    "mtime": 1795972686.5710428,
+    "ast_hash": "dc8b494df09cd78e7aa4a6c6bcbcf2bb",
+    "semantic_hash": "dc8b494df09cd78e7aa4a6c6bcbcf2bb"
+  },
+  "escudos/union_santa_fe.png": {
+    "mtime": 1796043869.9320788,
+    "ast_hash": "b530e42e6e77f548a4588155d094a8d1",
+    "semantic_hash": "b530e42e6e77f548a4588155d094a8d1"
+  },
+  "escudos/valencia.png": {
+    "mtime": 1796043869.9321377,
+    "ast_hash": "e86667151cc3e60f5d581e1642e422fa",
+    "semantic_hash": "e86667151cc3e60f5d581e1642e422fa"
+  },
+  "escudos/vasco_da_gama.png": {
+    "mtime": 1796043869.932223,
+    "ast_hash": "5625fbc84ddf8fbac83f916efcfc348b",
+    "semantic_hash": "5625fbc84ddf8fbac83f916efcfc348b"
+  },
+  "escudos/velez_sarsfield.png": {
+    "mtime": 1796043869.9323123,
+    "ast_hash": "faf02fa35abbe1ee1b79acf9106b2db3",
+    "semantic_hash": "faf02fa35abbe1ee1b79acf9106b2db3"
+  },
+  "escudos/venezia.png": {
+    "mtime": 1796043869.932401,
+    "ast_hash": "24a7d05bbe03f906988c54c891e6490c",
+    "semantic_hash": "24a7d05bbe03f906988c54c891e6490c"
+  },
+  "escudos/vfb_stuttgart.png": {
+    "mtime": 1796043869.932483,
+    "ast_hash": "9f656e866cf0201be91f45fbe37fd482",
+    "semantic_hash": "9f656e866cf0201be91f45fbe37fd482"
+  },
+  "escudos/vfl_bochum.png": {
+    "mtime": 1796043869.9325726,
+    "ast_hash": "e82300a9293fea7c78cc82f5b7a229e3",
+    "semantic_hash": "e82300a9293fea7c78cc82f5b7a229e3"
+  },
+  "escudos/vfl_wolfsburg.png": {
+    "mtime": 1796043869.9328225,
+    "ast_hash": "f84a2704479c469bb6fa05826ebc6723",
+    "semantic_hash": "f84a2704479c469bb6fa05826ebc6723"
+  },
+  "escudos/villarreal.png": {
+    "mtime": 1796043869.9330103,
+    "ast_hash": "b940ea6818ba627d2565a3539a95e4a3",
+    "semantic_hash": "b940ea6818ba627d2565a3539a95e4a3"
+  },
+  "escudos/vitoria.png": {
+    "mtime": 1796043869.9331036,
+    "ast_hash": "e708019e23ab3bb211fb7af2e37d6553",
+    "semantic_hash": "e708019e23ab3bb211fb7af2e37d6553"
+  },
+  "escudos/werder_bremen.png": {
+    "mtime": 1796043869.933182,
+    "ast_hash": "5ee1420a51f0aa34712af35a404470c0",
+    "semantic_hash": "5ee1420a51f0aa34712af35a404470c0"
+  },
+  "escudos/west_ham_united.png": {
+    "mtime": 1796043869.9332652,
+    "ast_hash": "1c8fe553d34ca3ffe138752a26e022aa",
+    "semantic_hash": "1c8fe553d34ca3ffe138752a26e022aa"
+  },
+  "escudos/wolverhampton_wanderers.png": {
+    "mtime": 1796043869.9333546,
+    "ast_hash": "1c16b3c38b47abcd3ee778bdc03eb648",
+    "semantic_hash": "1c16b3c38b47abcd3ee778bdc03eb648"
+  }
+}
