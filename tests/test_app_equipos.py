@@ -376,3 +376,160 @@ def test_con_equipo_la_ficha_sigue_sobre_las_pestanas(fake_db):
     assert not at.exception
     assert "Ficha de Equipo 05" in _subtitulos(at)
     assert "Por mercado" in _pestanas(at)
+
+
+# ---------- ficha: goles y forma reciente (S26) ----------
+FORMA_COLS = ["Fecha", "Rival", "L/V", "Marcador", "Resultado", "Goles", "Más de 2,5", "Ambos marcan",
+              "Córners", "Tarjetas"]
+
+
+def _partidos_de(fake_db, equipo, condicion=None):
+    """Partidos de ``equipo`` en los datos falsos, del más reciente al más antiguo: (fecha, gf, gc, cond)."""
+    p = fake_db.tablas["partidos"]
+    out = []
+    for _, r in p.iterrows():
+        if r["local"] == equipo:
+            out.append((r["fecha"], int(r["goles_local"]), int(r["goles_visita"]), "L"))
+        elif r["visita"] == equipo:
+            out.append((r["fecha"], int(r["goles_visita"]), int(r["goles_local"]), "V"))
+    if condicion:
+        out = [x for x in out if x[3] == condicion]
+    return sorted(out, reverse=True)
+
+
+def _forma_df(at):
+    dfs = [d.value for d in at.dataframe if "Resultado" in list(d.value.columns)]
+    assert len(dfs) == 1, f"se esperaba una tabla de forma, hay {len(dfs)}"
+    return dfs[0]
+
+
+def _goles_df(at):
+    dfs = [d.value for d in at.dataframe
+           if "Indicador" in list(d.value.columns) and "Ambos marcan" in list(d.value["Indicador"])]
+    assert len(dfs) == 1, f"se esperaba una tabla de goles, hay {len(dfs)}"
+    return dfs[0]
+
+
+def _markdowns(at):
+    return [m.value for m in at.markdown]
+
+
+def _con_equipo(fake_db, equipo="Equipo 05"):
+    at = _app()
+    _selectbox(at, "Equipo a resaltar").set_value(equipo).run()
+    assert not at.exception
+    return at
+
+
+def test_ficha_sin_equipo_no_muestra_goles_ni_forma(fake_db):
+    at = _app()
+    assert not at.exception
+    assert "##### Goles" not in _markdowns(at)
+    assert "##### Forma reciente" not in _markdowns(at)
+    assert not [d for d in at.dataframe if "Resultado" in list(d.value.columns)]
+
+
+def test_ficha_conserva_s23_y_agrega_goles_y_forma_al_final(fake_db):
+    at = _con_equipo(fake_db)
+    secciones = [m for m in _markdowns(at) if m.startswith("##### ")][:6]
+    assert secciones == ["##### Córners", "##### Tarjetas", "##### Tiros y eficacia", "##### Faltas",
+                         "##### Goles", "##### Forma reciente"]
+    # Las 4 métricas de la ficha siguen en su lugar y con los valores de ficha_kpis (S23 no cambia).
+    import equipos_stats as eqs
+    import datos
+    sel = eqs.filtrar_equipos(datos.cargar_equipos(), 2026)
+    esperado = [f"{v:.2f}".replace(".", ",") for v in (k["valor"] for k in eqs.ficha_kpis(sel, "Equipo 05"))]
+    assert [m.value for m in list(at.metric)[5:9]] == esperado
+
+
+def test_seccion_goles_tabla_con_los_9_indicadores(fake_db):
+    at = _con_equipo(fake_db)
+    g = _goles_df(at)
+    assert list(g["Indicador"]) == ["Partido >1,5", "Partido >2,5", "Partido >3,5", "Ambos marcan",
+                                    "Valla invicta", "Marca (>0,5 propios)", "Propios >1,5",
+                                    "Goles a favor", "Goles en contra"]
+    assert list(g.columns) == ["Indicador", "Equipo 05", "Liga", "Diferencia", "Histórico"]
+    partidos = _partidos_de(fake_db, "Equipo 05")
+    sobre = sum(gf + gc > 2.5 for _, gf, gc, _ in partidos) / len(partidos) * 100
+    gf_pp = sum(gf for _, gf, _, _ in partidos) / len(partidos)
+    fila = g.set_index("Indicador")
+    assert fila.loc["Partido >2,5", "Equipo 05"] == f"{sobre:.1f}".replace(".", ",") + " %"
+    assert fila.loc["Goles a favor", "Equipo 05"] == f"{gf_pp:.2f}".replace(".", ",")
+    assert fila.loc["Partido >2,5", "Histórico"] == "—"  # 2026 es la única temporada de los datos falsos
+    assert any("goles" in c and "liga" in c for c in (t.value for t in at.caption))
+
+
+def test_forma_reciente_por_defecto_ultimos_5(fake_db):
+    at = _con_equipo(fake_db)
+    control = _control_con_opciones(at, "Últimos 5", "Últimos 10")
+    assert control.value == "Últimos 5"
+    f = _forma_df(at)
+    assert list(f.columns) == FORMA_COLS
+    assert len(f) == 5
+    partidos = _partidos_de(fake_db, "Equipo 05")[:5]
+    assert list(f["Fecha"]) == [pd.Timestamp(d).strftime("%d-%m") for d, _, _, _ in partidos]
+    assert list(f["Marcador"]) == [f"{gf}-{gc}" for _, gf, gc, _ in partidos]
+    assert list(f["L/V"]) == [c for _, _, _, c in partidos]
+    assert list(f["Resultado"]) == ["G" if gf > gc else ("P" if gf < gc else "E") for _, gf, gc, _ in partidos]
+    assert list(f["Goles"]) == [gf + gc for _, gf, gc, _ in partidos]
+    assert list(f["Más de 2,5"]) == ["✓" if gf + gc > 2.5 else "✗" for _, gf, gc, _ in partidos]
+    assert list(f["Ambos marcan"]) == ["✓" if gf and gc else "✗" for _, gf, gc, _ in partidos]
+    g = sum(gf > gc for _, gf, gc, _ in partidos)
+    e = sum(gf == gc for _, gf, gc, _ in partidos)
+    p = sum(gf < gc for _, gf, gc, _ in partidos)
+    x = sum(gf + gc > 2.5 for _, gf, gc, _ in partidos)
+    y = sum(bool(gf and gc) for _, gf, gc, _ in partidos)
+    frase = f"En los últimos 5: {g}G {e}E {p}P · más de 2,5 en {x} · ambos marcan en {y}"
+    assert frase in [c.value for c in at.caption]
+
+
+def test_forma_reciente_ultimos_10(fake_db):
+    at = _con_equipo(fake_db)
+    _control_con_opciones(at, "Últimos 5", "Últimos 10").set_value("Últimos 10").run()
+    assert not at.exception
+    f = _forma_df(at)
+    assert len(f) == 10
+    partidos = _partidos_de(fake_db, "Equipo 05")[:10]
+    assert list(f["Marcador"]) == [f"{gf}-{gc}" for _, gf, gc, _ in partidos]
+    assert any(c.value.startswith("En los últimos 10: ") for c in at.caption)
+
+
+def test_forma_y_goles_respetan_la_condicion_local(fake_db):
+    at = _con_equipo(fake_db)
+    antes = _goles_df(at).set_index("Indicador").loc["Goles a favor", "Equipo 05"]
+    _control_condicion(at).set_value("Local").run()
+    assert not at.exception
+    f = _forma_df(at)
+    assert set(f["L/V"]) == {"L"}
+    locales = _partidos_de(fake_db, "Equipo 05", "L")
+    assert list(f["Marcador"]) == [f"{gf}-{gc}" for _, gf, gc, _ in locales[:5]]
+    gf_pp = sum(gf for _, gf, _, _ in locales) / len(locales)
+    despues = _goles_df(at).set_index("Indicador").loc["Goles a favor", "Equipo 05"]
+    assert despues == f"{gf_pp:.2f}".replace(".", ",")
+    assert despues != antes
+
+
+def test_forma_menos_partidos_que_la_ventana(fake_db):
+    at = _con_equipo(fake_db)
+    # Jornadas 1 a 3 (24 partidos): Equipo 05 juega pocos, menos que la ventana de 10.
+    at.number_input(key="eq_hasta_2026").set_value(3).run()
+    _control_con_opciones(at, "Últimos 5", "Últimos 10").set_value("Últimos 10").run()
+    assert not at.exception
+    f = _forma_df(at)
+    p = fake_db.tablas["partidos"].iloc[:24]
+    n = int(((p["local"] == "Equipo 05") | (p["visita"] == "Equipo 05")).sum())
+    assert 0 < n < 10
+    assert len(f) == n
+    assert any(c.value.startswith(f"En los últimos {n}: ") for c in at.caption)
+
+
+def test_forma_corners_sin_dato_se_muestran_vacios(fake_db):
+    ultimo = _partidos_de(fake_db, "Equipo 05")[0][0]
+    stats = fake_db.tablas["estadisticas_equipo_partido"]
+    stats["corners"] = stats["corners"].astype(object)
+    stats.loc[stats["fecha"] == ultimo, "corners"] = None
+    at = _con_equipo(fake_db)
+    f = _forma_df(at)
+    assert f["Córners"].iloc[0] == ""
+    assert f["Córners"].iloc[1] != ""
+    assert f["Tarjetas"].iloc[0] != ""
