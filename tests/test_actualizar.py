@@ -82,7 +82,11 @@ def test_plan_liga_inconsistente_no_se_sube_y_se_reintenta(eng):
 
 def test_plan_chile_homologa_completa_y_planillas(eng):
     ev, res = eng
+    ev = json.loads(json.dumps(ev))
+    ev["date"] = "2026-12-01T15:00Z"  # desde el corte (2026-11-29); antes es de FBref y plan_chile lo ignora
     nombres = {"AFC Bournemouth": "Colo-Colo", "Manchester United": "U. de Chile"}
+    assert a.plan_chile(2025, [{**ev, "date": "2026-11-28T15:00Z"}], {ev["id"]: res}, nombres, set(), set()) == \
+        {"completos": [], "solo_jugadores": [], "desconocidos": [], "malos": []}
     plan = a.plan_chile(2025, [ev], {ev["id"]: res}, nombres, set(), set(),
                         {"U. de Chile": {"Bruno Miguel Fernandes"}})
     assert len(plan["completos"]) == 1

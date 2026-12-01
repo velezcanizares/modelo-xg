@@ -140,6 +140,23 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
     4. En temporadas sin jornadas aparece el aviso "Jornadas disponibles desde 2024".
   - **Cálculos:** funciones puras en `app/jugadores_stats.py`, con pruebas.
 
+- **S26** (usuario, cuestionario, literal): "sigamos con detalle equipo" → "Ampliar la ficha que ya existe" (opción: "Sumarle a la ficha actual de Equipos los mercados de goles y la forma, sin crear una página nueva"). Decisiones del orquestador:
+  - **Dónde:** dentro de la sección "Ficha de <equipo>" de la página Equipos (S23). No cambian el encabezado, los 4 indicadores ni las 4 secciones de S23, ni el tablero y "Por mercado" (S21, S22 y S24). Respeta los mismos filtros (liga, temporada, jornadas y condición).
+  - **Nueva sección "Goles"**, con el mismo formato que las de S23: barra del equipo, liga punteada, histórico punteado fino, valor, liga y diferencia en texto, una frase resumen y el expander "Ver los datos como tabla".
+    - % de los partidos del equipo con más de 1,5 / 2,5 / 3,5 goles del partido.
+    - % ambos marcan, % valla invicta (el equipo no recibe goles) y % en que el equipo marca (más de 0,5 propios).
+    - % de partidos con más de 1,5 goles propios.
+    - Goles a favor y en contra por partido.
+    - Los goles salen del marcador, sin partidos ADJ. La liga es el promedio de los equipos de la selección, como en S23.
+  - **Nueva sección "Forma reciente"**, con un selector "Últimos 5 / Últimos 10" (por defecto 5). Es una tabla de los últimos partidos del equipo dentro de la selección, del más reciente al más antiguo, con:
+    - fecha, rival con escudo, L/V, marcador y resultado (G/E/P);
+    - goles del partido, ✓/✗ de más de 2,5 y ✓/✗ de ambos marcan;
+    - córners del partido y tarjetas del partido (vacío si no hay dato).
+    - Debajo, la frase "En los últimos <k>: <G>G <E>E <P>P · más de 2,5 en <x> · ambos marcan en <y>".
+  - **Ubicación:** fila 3 de la ficha, en 2 columnas a 1440 px (Goles | Forma reciente) y en 1 en pantallas angostas.
+  - **Cálculos:** funciones puras en `app/equipos_stats.py` sobre las filas de `preparar_equipos`, con pruebas pytest. Hay que agregar el total de goles donde haga falta.
+  - **Estados:** con menos partidos que la ventana se muestran los que haya. Sin equipo elegido, nada cambia. Mismos estados de S12.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -153,7 +170,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
 | E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22-S24 (371 passed) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19, S25 | página Jugadores (PR #1 + lo que falta): explorador RED → implementador → explorador GREEN + docs | hecho (402 passed) | e298a37 (PR #1) + ver git log |
-| E6 | S5 | ficha de equipo | pendiente | — |
+| E6 | S5, S26 | ficha de equipo: goles y forma reciente en la ficha de S23 (worker: RED → GREEN + docs; revisión visual del orquestador) | hecho (831 passed) | 5f231bf |
 | E7 | S5 | previa de un partido | pendiente | — |
 | E8 | S5 | confiabilidad del modelo | pendiente | — |
 | E9 | S3 | investigar una fuente de cuotas | pendiente | — |
@@ -192,3 +209,6 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L30** (usuario): aprobó completar la página Jugadores y pasó el link de la app publicada, https://modelo-xg-chile.streamlit.app. El orquestador revisó las 4 páginas en la nube: sin errores, con datos hasta el 28-11-2026. Pedido urgente del usuario: "podemos cargar la jornada 29? me parece que falta, esta tarea es urgente". En la base faltan los 6 partidos del 29-11 (los 2 del 28-11 ya estaban).
 - **L31** Jornada 29, carga urgente. FBref no había publicado los 6 partidos del 29-11 (calendario bajado a las 00:01 del 30-11 sin marcador). Se cargaron desde la API pública de ESPN (scoreboard y summary de `chi.1`), con nombres homologados con el catálogo y verificación de que los goles de los eventos cuadran con cada marcador (6 de 6). Inserciones por MCP, sin tocar filas existentes: 6 partidos en `partidos`, 57 eventos y 12 filas de estadísticas con `match_id` "espn_<id>", y `marcador` en `fbref_calendario` para la jornada 29. Cruce global: 710 de 710 partidos cuadran. Faltan las planillas de jugadores (`jugadores_partido`) de esos 6 partidos: se completan cuando FBref publique, corriendo `bajar_soccerdata.py 2026 --jugadores` y `extraer_eventos_fbref.py`. El extractor reemplaza la temporada 2026, así que las filas "espn_" se sustituyen por las de FBref sin duplicarse.
 - **L32** S25 hecho, con 31 pruebas nuevas. El orquestador actualizó la prueba del PR #1 que esperaba los nombres de pestaña anteriores. La suite da 402 passed. Revisión en pantalla con Supabase real: Jugadores sin errores y 8 gráficos; Tendencias, Equipos y Posiciones sin excepciones. El implementador también hizo que el mapa de calor de Tendencias muestre el error de S12 si fallan los eventos, porque `cargar_eventos` ya no los silencia.
+- **L33** (usuario): "sigamos con detalle equipo"; en el cuestionario eligió "Ampliar la ficha que ya existe". El orquestador fija el detalle en S26. Rama `feat/ficha-goles-forma`, desde `main` (f593d41, con ESPN como fuente de Chile).
+- **L34** S26 hecho por el worker, test-first (RED: 16 y 7 fallas; GREEN), con 24 pruebas nuevas; la suite da 831 passed. Decisiones del worker: la liga es el promedio de los equipos también en las líneas de goles del partido; tarjetas vacías no se dan con datos reales (`preparar_equipos` las deja en 0); la frase resumen de Goles es propia; el selector de forma se llama "Partidos". La captura sin interacción de Chrome no sirve para elegir un equipo, así que la revisión visual queda para el usuario en http://localhost:8502.
+- **L35** (usuario): "fusiono con main y la subo a GitHub; -> haz esto". Fusionado en `main` y subido; 831 passed.

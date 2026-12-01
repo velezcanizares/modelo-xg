@@ -6,6 +6,8 @@ Se corre una vez desde la carpeta "Modelo XG/supabase" del Mac, con la clave sec
     python3 cargar_supabase.py
 
 Es idempotente: se puede volver a correr y actualiza en lugar de duplicar.
+Desde FECHA_CORTE_CHI (2026-11-29, ver fuente_chile.py) Chile es de ESPN: no sube partidos con fecha >= corte
+ni reemplaza el calendario ni las planillas de 2026.
 Sube primero la semilla equivalencia_equipos.csv a la base y homologa los nombres de equipo
 (local, visita, equipo) antes de escribir; si algún equipo no tiene equivalencia, sale con
 código 1 sin escribir nada.
@@ -22,6 +24,7 @@ import db_supabase as db  # noqa: E402
 BASE = AQUI.parent                    # carpeta Modelo XG
 sys.path.insert(0, str(BASE))
 import equipos  # noqa: E402
+from fuente_chile import FECHA_CORTE_CHI, TEMPORADA_PLANILLAS_ESPN_CHI  # noqa: E402
 INICIALES = AQUI / "datos_iniciales"  # clima, estadios y backtest (generados en la nube)
 
 RENOMBRE_FBREF = {"Wk": "wk", "Day": "dia", "Date": "fecha", "Time": "hora", "Home": "local",
@@ -75,6 +78,20 @@ def subir_jugadores(j: pd.DataFrame):
         print(f"  jugadores_partido {t}: {db.reemplazar('jugadores_partido', g, temporada=int(t), liga='CHI')} filas")
 
 
+def sin_chile_espn(partidos: pd.DataFrame, calendarios: list, jugadores):
+    """Desde FECHA_CORTE_CHI Chile es de ESPN: se omiten los partidos con fecha >= corte, el calendario de esa
+    temporada y las planillas de TEMPORADA_PLANILLAS_ESPN_CHI, para no pisar ni borrar filas de ESPN."""
+    corte = FECHA_CORTE_CHI.isoformat()
+    post = partidos["fecha"].astype(str) >= corte
+    partidos = partidos[~post]
+    calendarios = [f for f in calendarios if int(f.temporada.iloc[0]) < FECHA_CORTE_CHI.year]
+    if jugadores is not None:
+        jugadores = jugadores[jugadores["temporada"].astype(int) < TEMPORADA_PLANILLAS_ESPN_CHI]
+    print(f"  Chile desde el {corte} es de ESPN (FECHA_CORTE_CHI): se omiten {int(post.sum())} partidos, "
+          f"el calendario {FECHA_CORTE_CHI.year} y las planillas {TEMPORADA_PLANILLAS_ESPN_CHI}")
+    return partidos, calendarios, jugadores
+
+
 def main():
     if not db.configurado():
         sys.exit("Faltan SUPABASE_URL y SUPABASE_KEY (ver encabezado de este archivo).")
@@ -88,6 +105,7 @@ def main():
     except equipos.EquipoSinEquivalencia as e:
         print(e)
         sys.exit(1)
+    partidos, calendarios, jugadores = sin_chile_espn(partidos, calendarios, jugadores)
     print("Subiendo a Supabase...")
     print(f"  equivalencia_equipos: {db.subir('equivalencia_equipos', semilla, 'nombre_fuente')} filas")
     subir_partidos(partidos)

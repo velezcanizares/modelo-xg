@@ -265,6 +265,86 @@ def ficha_equipo(sel, hist, resaltado, temp, lc_txt, lt_txt):
                         f"Comete {est.fmt_num(fc, 2)} faltas por partido (liga {est.fmt_num(fl, 2)}) y "
                         f"recibe {est.fmt_num(fr, 2)}.{sufijo_hist}", "ficha_faltas",
                         [["faltas_pp", "faltas_recibidas_pp"]])
+    izq3, der3 = st.columns(2)  # S26: fila 3, Goles | Forma reciente
+    with izq3:
+        seccion_goles(sel, hist, resaltado, sufijo_hist)
+    with der3:
+        seccion_forma(sel, resaltado)
+
+
+# ---------- ficha: goles y forma reciente (S26) ----------
+VENTANAS_FORMA = {"Últimos 5": 5, "Últimos 10": 10}
+
+
+def _goles_txt(v, es_pct):
+    return _linea_txt(v, " %", 1) if es_pct else _linea_txt(v, "", 2)
+
+
+def _dif_txt(v, liga, es_pct):
+    if v is None or liga is None or v != v or liga != liga:
+        return "—"
+    return signo(v - liga, 1 if es_pct else 2) + (" pp" if es_pct else "")
+
+
+def seccion_goles(sel, hist, resaltado, sufijo_hist):
+    st.markdown("##### Goles")
+    st.caption("% de los partidos del equipo sobre cada línea y goles por partido (del marcador)")
+    g = eqs.ficha_goles(sel, resaltado, hist if len(hist) else None)
+    pct = g[g["seccion"] == "Goles %"]
+    pp = g[g["seccion"] == "Goles por partido"]
+    st.plotly_chart(gr.ficha_barras(list(pct["etiqueta"]), list(pct["equipo"]), list(pct["liga"]),
+                                    list(pct["historico"]), resaltado, " %", 1, 100),
+                    width="stretch", key="ficha_goles_pct")
+    st.plotly_chart(gr.ficha_barras(list(pp["etiqueta"]), list(pp["equipo"]), list(pp["liga"]),
+                                    list(pp["historico"]), resaltado, "", 2),
+                    width="stretch", key="ficha_goles_pp")
+    f = g.set_index("clave")
+    s25, gf, gc = f.loc["partido_2,5"], f.loc["goles_favor_pp"], f.loc["goles_contra_pp"]
+    st.caption(f"En {_linea_txt(s25['equipo'], ' %')} de sus partidos hay más de 2,5 goles "
+               f"(liga {_linea_txt(s25['liga'], ' %')}); marca {est.fmt_num(gf['equipo'], 2)} goles por "
+               f"partido (liga {est.fmt_num(gf['liga'], 2)}) y recibe {est.fmt_num(gc['equipo'], 2)} "
+               f"(liga {est.fmt_num(gc['liga'], 2)}).{sufijo_hist}")
+    es_pct = [s == "Goles %" for s in g["seccion"]]
+    with st.expander("Ver los datos como tabla"):
+        st.dataframe(pd.DataFrame({
+            "Indicador": g["etiqueta"],
+            resaltado: [_goles_txt(v, p) for v, p in zip(g["equipo"], es_pct)],
+            "Liga": [_goles_txt(v, p) for v, p in zip(g["liga"], es_pct)],
+            "Diferencia": [_dif_txt(v, l, p) for v, l, p in zip(g["equipo"], g["liga"], es_pct)],
+            "Histórico": [_goles_txt(v, p) for v, p in zip(g["historico"], es_pct)]}),
+            hide_index=True, width="stretch")
+
+
+def _entero_o_vacio(v):
+    return "" if v is None or v != v else str(int(v))
+
+
+def seccion_forma(sel, resaltado):
+    st.markdown("##### Forma reciente")
+    ventana = segmentado("Partidos", VENTANAS_FORMA, "Últimos 5", "ficha_forma_ventana")
+    f = eqs.forma_reciente(sel, resaltado, VENTANAS_FORMA[ventana])
+    st.caption("Del más reciente al más antiguo, dentro de la selección")
+    u = uris(f["rival"])
+    tab = pd.DataFrame({
+        "": [u[r] for r in f["rival"]],
+        "Fecha": [d.strftime("%d-%m") if pd.notna(d) else "—" for d in f["fecha"]],
+        "Rival": f["rival"],
+        "L/V": f["condicion"],
+        "Marcador": f["marcador"],
+        "Resultado": f["resultado"],
+        "Goles": f["goles_total"],
+        "Más de 2,5": ["✓" if v else "✗" for v in f["mas_2_5"]],
+        "Ambos marcan": ["✓" if v else "✗" for v in f["ambos_marcan"]],
+        "Córners": [_entero_o_vacio(v) for v in f["corners_total"]],
+        "Tarjetas": [_entero_o_vacio(v) for v in f["tarjetas_total"]],
+    })
+    if not any(u.values()):
+        tab = tab.drop(columns=[""])
+        config = {}
+    else:
+        config = {"": st.column_config.ImageColumn("", width="small")}
+    st.dataframe(tab, hide_index=True, width="stretch", column_config=config)
+    st.caption(eqs.frase_forma(f))
 
 
 # ---------- tablero ----------

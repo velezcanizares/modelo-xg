@@ -7,6 +7,8 @@ Definiciones:
 - Una fila por equipo y partido jugado (sin ADJ). Cruce por temporada, local y visita; nunca por fecha.
 - Tarjetas = amarilla + segunda amarilla + roja. Los goles salen del marcador, no de los eventos.
 - «Propio» = lo que hace el equipo; «rival» = lo que hace su rival en ese partido.
+- ``centros``, ``intercepciones`` y ``fueras_de_juego`` sin dato (ESPN puede no entregarlos) quedan NaN (nunca 0)
+  y cualquier promedio los salta (``_media``).
 - Los porcentajes no se redondean aquí. Sin datos, los indicadores devuelven ``None``.
 """
 from __future__ import annotations
@@ -16,6 +18,7 @@ import pandas as pd
 import estadisticas as est
 
 CLAVE = ["temporada", "local", "visita"]
+SIN_DATO_ESPN = ("centros", "intercepciones", "fueras_de_juego")
 TIPOS_TARJETA = ("amarilla", "segunda_amarilla", "roja")
 LINEA_CORNERS_PROPIO = 4.5
 LINEA_TARJETAS_PROPIO = 1.5
@@ -42,8 +45,9 @@ def preparar_equipos(stats: pd.DataFrame, eventos: pd.DataFrame, partidos: pd.Da
     else:
         base["arbitro"] = None
     nums = ["posesion", "faltas", "corners", "tiros", "tiros_al_arco"]
-    s = stats[CLAVE + ["equipo"] + nums].copy()
-    for c in nums:
+    opcionales = [c for c in SIN_DATO_ESPN if c in stats.columns]
+    s = stats[CLAVE + ["equipo"] + nums + opcionales].copy()
+    for c in nums + opcionales:
         s[c] = pd.to_numeric(s[c], errors="coerce")
     df = s.merge(base, on=CLAVE, how="inner")
     es_local = df["equipo"] == df["local"]
@@ -68,7 +72,7 @@ def preparar_equipos(stats: pd.DataFrame, eventos: pd.DataFrame, partidos: pd.Da
                 "arbitro", "corners", "corners_rival", "tiros", "tiros_rival", "tiros_al_arco",
                 "tiros_al_arco_rival",
                 "faltas", "faltas_recibidas", "posesion", "tarjetas", "tarjetas_rival", "goles",
-                "goles_rival"]
+                "goles_rival"] + opcionales
     return df[columnas].sort_values(["fecha", "local", "equipo"], kind="stable").reset_index(drop=True)
 
 
@@ -88,10 +92,11 @@ def filtrar_equipos(df: pd.DataFrame, temporada: int, jornada_desde: int | None 
 
 
 def partidos_unicos(df: pd.DataFrame) -> pd.DataFrame:
-    """Una fila por partido, con ``corners_total`` y ``tarjetas_total`` (propio + rival)."""
+    """Una fila por partido, con ``corners_total``, ``tarjetas_total`` y ``goles_total`` (propio + rival)."""
     u = df.drop_duplicates(CLAVE).copy()
     u["corners_total"] = u["corners"] + u["corners_rival"]
     u["tarjetas_total"] = u["tarjetas"] + u["tarjetas_rival"]
+    u["goles_total"] = u["goles"] + u["goles_rival"]
     return u.reset_index(drop=True)
 
 
@@ -315,6 +320,78 @@ def ficha_valores(df: pd.DataFrame, equipo: str, historico_df: pd.DataFrame | No
               "historico": float(ph[col].mean()) if ph is not None else float("nan")}
              for sec, clave, et, col in defs]
     return pd.DataFrame(filas, columns=["seccion", "clave", "etiqueta", "equipo", "liga", "historico"])
+
+
+# ---------------------------------------------------------------- ficha: goles y forma (S26)
+GOLES_FICHA = [  # (sección, clave, etiqueta, valor por fila de equipo, es %)
+    ("Goles %", "partido_1,5", "Partido >1,5", lambda g: (g["goles"] + g["goles_rival"]) > 1.5, True),
+    ("Goles %", "partido_2,5", "Partido >2,5", lambda g: (g["goles"] + g["goles_rival"]) > 2.5, True),
+    ("Goles %", "partido_3,5", "Partido >3,5", lambda g: (g["goles"] + g["goles_rival"]) > 3.5, True),
+    ("Goles %", "ambos_marcan", "Ambos marcan", lambda g: (g["goles"] > 0) & (g["goles_rival"] > 0), True),
+    ("Goles %", "valla_invicta", "Valla invicta", lambda g: g["goles_rival"] == 0, True),
+    ("Goles %", "marca", "Marca (>0,5 propios)", lambda g: g["goles"] > 0.5, True),
+    ("Goles %", "propios_1,5", "Propios >1,5", lambda g: g["goles"] > 1.5, True),
+    ("Goles por partido", "goles_favor_pp", "Goles a favor", lambda g: g["goles"], False),
+    ("Goles por partido", "goles_contra_pp", "Goles en contra", lambda g: g["goles_rival"], False),
+]
+COLUMNAS_FORMA = ["fecha", "rival", "condicion", "goles", "goles_rival", "marcador", "resultado",
+                  "goles_total", "mas_2_5", "ambos_marcan", "corners_total", "tarjetas_total"]
+
+
+def _goles_por_equipo(df: pd.DataFrame) -> pd.DataFrame:
+    """Por equipo (índice), el % o la media por partido de cada indicador de ``GOLES_FICHA``."""
+    cols = {}
+    for _, clave, _, valor, es_pct in GOLES_FICHA:
+        serie = valor(df).astype(float)
+        cols[clave] = serie.groupby(df["equipo"]).mean() * (100 if es_pct else 1)
+    return pd.DataFrame(cols)
+
+
+def ficha_goles(df: pd.DataFrame, equipo: str, historico_df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Goles del equipo (del marcador): % sobre 1,5/2,5/3,5 del partido, ambos marcan, valla invicta,
+    marca, propios > 1,5 y goles a favor y en contra por partido, frente a la liga (media de equipos)
+    y al histórico de la liga."""
+    _validar_equipo(df, equipo)
+    pe = _goles_por_equipo(df)
+    ph = _goles_por_equipo(historico_df) if historico_df is not None and len(historico_df) else None
+    filas = [{"seccion": sec, "clave": clave, "etiqueta": et, "equipo": float(pe.loc[equipo, clave]),
+              "liga": float(pe[clave].mean()),
+              "historico": float(ph[clave].mean()) if ph is not None else float("nan")}
+             for sec, clave, et, _, _ in GOLES_FICHA]
+    return pd.DataFrame(filas, columns=["seccion", "clave", "etiqueta", "equipo", "liga", "historico"])
+
+
+def forma_reciente(df: pd.DataFrame, equipo: str, n: int) -> pd.DataFrame:
+    """Últimos ``n`` partidos del equipo en la selección, del más reciente al más antiguo (si hay menos,
+    los que haya). Córners y tarjetas del partido quedan vacíos (NaN) si falta el dato de un lado."""
+    if int(n) < 1:
+        raise ValueError(f"La ventana debe ser de al menos 1 partido, no {n!r}")
+    _validar_equipo(df, equipo)
+    mios = df[df["equipo"] == equipo].sort_values("fecha", ascending=False, kind="stable").head(int(n))
+    gf, gc = mios["goles"].astype("int64"), mios["goles_rival"].astype("int64")
+    out = pd.DataFrame({
+        "fecha": mios["fecha"],
+        "rival": mios["rival"],
+        "condicion": mios["condicion"].map({"local": "L", "visita": "V"}),
+        "goles": gf,
+        "goles_rival": gc,
+        "marcador": gf.astype(str) + "-" + gc.astype(str),
+        "resultado": ["G" if a > b else ("P" if a < b else "E") for a, b in zip(gf, gc)],
+        "goles_total": gf + gc,
+        "mas_2_5": (gf + gc) > 2.5,
+        "ambos_marcan": (gf > 0) & (gc > 0),
+        "corners_total": mios["corners"].astype(float) + mios["corners_rival"].astype(float),
+        "tarjetas_total": mios["tarjetas"].astype(float) + mios["tarjetas_rival"].astype(float),
+    }, columns=COLUMNAS_FORMA)
+    return out.reset_index(drop=True)
+
+
+def frase_forma(forma: pd.DataFrame) -> str:
+    """«En los últimos <k>: <G>G <E>E <P>P · más de 2,5 en <x> · ambos marcan en <y>»."""
+    r = forma["resultado"]
+    return (f"En los últimos {len(forma)}: {int((r == 'G').sum())}G {int((r == 'E').sum())}E "
+            f"{int((r == 'P').sum())}P · más de 2,5 en {int(forma['mas_2_5'].sum())} · ambos marcan en "
+            f"{int(forma['ambos_marcan'].sum())}")
 
 
 # ---------------------------------------------------------------- por mercado (S24)
