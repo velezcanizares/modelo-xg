@@ -186,6 +186,13 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
     - Equipo con pocos datos: menos de 5 partidos en la temporada o sin la temporada anterior; se avisa.
   - El boceto usa interruptores de estado solo de demostración; esos no van en la app.
 
+- **S29** (usuario, literal): "me gustaria que agregues una vista de los partidos de la siguiente fecha, para tener una vista panorámica con la hora que se juega en chile (asi como tenía uno de los otros bocetos). Respecto a 1: agrega el cambio, vemos el boceto nuevo y si se aprueba publicamos." Decisiones del orquestador:
+  - Primero se itera el boceto `design/previa-partido/03-informe-guiado.html`; la implementación espera a que el usuario apruebe el boceto nuevo.
+  - **Vista panorámica de la fecha** arriba de la previa, antes del partido elegido: todos los partidos de la próxima jornada en tarjetas agrupadas por día, con escudos, equipos, hora de Chile (America/Santiago, rotulada "hora de Chile"), estadio y árbitro o "por confirmar". Cada tarjeta lleva un dato rápido del modelo, el % de más de 2,5 goles, o "sin pronóstico".
+  - Al elegir una tarjeta se abre su previa debajo; reemplaza al selector actual. El partido elegido queda marcado sin depender solo del color.
+  - A 1440 px, una grilla de 4 columnas; en pantallas angostas, 1 o 2 columnas.
+  - En la app, la hora de las ligas extranjeras se convierte a hora de Chile (mismo criterio que `hora_chile` del proyecto).
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -200,7 +207,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22-S24 (371 passed) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19, S25 | página Jugadores (PR #1 + lo que falta): explorador RED → implementador → explorador GREEN + docs | hecho (402 passed) | e298a37 (PR #1) + ver git log |
 | E6 | S5, S26 | ficha de equipo: goles y forma reciente en la ficha de S23 (worker: RED → GREEN + docs; revisión visual del orquestador) | hecho (831 passed) | 5f231bf |
-| E7 | S5, S27, S28 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación (worker: RED → GREEN + docs) → revisión del usuario | implementado (878 passed); falta revisión del usuario | 8bd7ac4 (bocetos); rama feat/bocetos-previa |
+| E7 | S5, S27, S28 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación (worker: RED → GREEN + docs) → revisión del usuario | S28 implementado (878 passed); S29: iterando el boceto 03 | 8bd7ac4 (bocetos); rama feat/bocetos-previa |
 | E8 | S5 | confiabilidad del modelo | hecho con M6 de modelo-ml (página «Confiabilidad del modelo») | ver modelo-ml.md |
 | E9 | S3 | investigar una fuente de cuotas | pendiente | — |
 
@@ -245,3 +252,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L37** E7, bocetos en `design/previa-partido/` (manifiesto `design.json`, `feature` = este documento), con datos reales en `datos-reales.json` y `escudos-48px.json` (worker, solo lectura de Supabase). Partido de ejemplo: Cobresal–Colo-Colo, jornada 30 (06-12-2026), elegido por tener 13 partidos de cara a cara e historia 2026 completa de ambos. Ningún partido de la jornada 30 tiene árbitro asignado, así que los bocetos muestran el estado «por confirmar» y un ejemplo ilustrativo rotulado. Artboards, cada uno de un worker en paralelo: `01-tablero-mercados.html`, `02-cara-a-cara.html` y `03-informe-guiado.html`. Los tres revisados por sus autores en Chrome sin interfaz a 1440 y 640 px, sin desbordes ni errores de JS. Falta que el usuario elija.
 - **L38** (usuario): eligió `design/previa-partido/03-informe-guiado.html` («Informe guiado»); `01-tablero-mercados` y `02-cara-a-cara` quedan como alternativas. Decisiones de la implementación en S28.
 - **L39** S28 implementado por el worker, test-first (RED: 25 fallas y 22 errores; GREEN), con 45 pruebas nuevas; la suite da 878 passed. Contrastado contra Supabase real (solo lectura) con `datos-reales.json`: coincide, salvo los promedios por equipo de la liga (1,43 frente a 1,42 goles y 4,98 frente a 4,99 córners), porque el worker usa el total por partido dividido por 2. Decisiones del worker: el índice de preguntas va en la barra lateral, el mapa de minutos parte con el local atacando y una «jornada» sin número son los 7 días desde el primer partido.
+- **L40** (usuario): el texto de S29. Sobre `.agents/`, `.claude/` y `graphify-out/obsidian/`: "eso no lo borres dejalo asi, es importante que puedas acceder a estas herramientas". El orquestador comprobó que graphify funciona (`graphify query` sobre `graphify-out/graph.json`).
