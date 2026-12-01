@@ -14,6 +14,9 @@ no están en la base (más rápido que ``bajar_espn.py``, que reemplaza temporad
   filas de otra fuente para el mismo partido. Los scripts FBref de Chile quedaron solo para consulta.
 
 Cada corrida queda en la tabla ``actualizaciones`` (migración 003): inicio, fin, origen, estado y detalle.
+Antes de empezar, la corrida se reserva en la base con ``reservar_actualizacion`` (migración 005, E14): una sola
+en curso a la vez y 15 minutos entre corridas (salvo ``--origen rutina``). Si la base no concede la reserva, no
+se actualiza nada, se muestra el motivo y el comando sale con código 0. Sin la migración 005, sigue como antes.
 
 Uso (con SUPABASE_URL y la clave secreta en SUPABASE_KEY o SUPABASE_SECRET_KEY):
     python3 actualizar.py                 # todas las ligas, temporada en curso
@@ -288,6 +291,9 @@ def puede_correr(db, ahora: datetime | None = None, espera: int = ESPERA_MINUTOS
 def resumen_texto(resultados: list[dict]) -> str:
     partes = []
     for r in resultados:
+        if "rechazada" in r:
+            partes.append(f"No se actualizó: {r['rechazada']}")
+            continue
         if "error" in r:
             partes.append(f"{r['liga']} {r['temporada']}: error ({r['error']})")
             continue
@@ -302,15 +308,53 @@ def resumen_texto(resultados: list[dict]) -> str:
     return "; ".join(partes)
 
 
+def reservar(db, origen: str) -> tuple[bool, int | None, str]:
+    """Reserva atómica de la corrida con ``reservar_actualizacion`` (migración 005).
+
+    Devuelve ``(True, id, "")`` si la base concede la reserva (ya insertó la fila ``en_curso``),
+    ``(False, None, motivo)`` si la rechaza, y levanta la excepción del cliente si la función no existe.
+    """
+    filas = db.rpc("reservar_actualizacion", {"p_origen": origen, "p_espera_min": ESPERA_MINUTOS,
+                                               "p_en_curso_max": EN_CURSO_MAXIMO})
+    fila = (filas[0] if filas else {}) if isinstance(filas, list) else (filas or {})
+    if fila.get("id") is None:
+        return False, None, fila.get("motivo") or "La base no concedió la actualización."
+    return True, int(fila["id"]), ""
+
+
+def _registro_sin_reserva(db, origen: str, log) -> tuple[dict | None, str]:
+    """Camino anterior a la migración 005: la app mira la espera y después se inserta la fila."""
+    if origen == "app":
+        ok, motivo = puede_correr(db)
+        if not ok:
+            return None, motivo
+    try:
+        return db.insertar("actualizaciones", {"origen": origen, "estado": "en_curso"}), ""
+    except Exception as e:  # noqa: BLE001 - sin tabla de registro igual se actualiza
+        log(f"(sin registro de actualizaciones: {e})")
+        return None, ""
+
+
 def actualizar_todo(db, ligas: list[str] | None = None, origen: str = "manual", log=print,
                     hoy: date | None = None) -> list[dict]:
-    """Actualiza las ligas pedidas (todas por defecto) y deja el registro en ``actualizaciones``."""
+    """Actualiza las ligas pedidas (todas por defecto) y deja el registro en ``actualizaciones``.
+
+    Si la base no concede la reserva (otra corrida en curso o la espera entre corridas), no escribe nada y
+    devuelve ``[{"rechazada": motivo}]``.
+    """
     ligas = [x for x in ORDEN if x in (ligas or ORDEN)]
     registro = None
     try:
-        registro = db.insertar("actualizaciones", {"origen": origen, "estado": "en_curso"})
-    except Exception as e:  # noqa: BLE001 - sin tabla de registro igual se actualiza
-        log(f"(sin registro de actualizaciones: {e})")
+        concedida, id_reserva, motivo = reservar(db, origen)
+    except Exception as e:  # noqa: BLE001 - base sin la migración 005 (o sin rpc): como antes
+        log(f"(sin reserva atómica: {str(e)[:200]})")
+        registro, motivo = _registro_sin_reserva(db, origen, log)
+        concedida = not motivo
+    else:
+        registro = {"id": id_reserva} if concedida else None
+    if not concedida:
+        log(motivo)
+        return [{"rechazada": motivo}]
     resultados = []
     for liga in ligas:
         for t in temporadas_en_curso(liga, hoy):
@@ -341,7 +385,7 @@ def main(argv=None) -> int:
     if ligas and set(ligas) - set(ORDEN):
         ap.error(f"ligas desconocidas: {sorted(set(ligas) - set(ORDEN))}")
     res = actualizar_todo(db, ligas, a.origen)
-    return 1 if any("error" in r for r in res) else 0
+    return 1 if any("error" in r for r in res) else 0  # rechazada: 0, no es una falla
 
 
 if __name__ == "__main__":

@@ -137,3 +137,13 @@ python3 actualizar.py --origen rutina  # como lo registran las corridas programa
 - Ligas ESPN: agrega los partidos terminados que faltan (partidos, eventos, estadísticas, planillas) y rehace el calendario de la temporada.
 - Chile: mismo camino ESPN, pero solo desde el 2026-11-29: nunca agrega, cambia ni borra filas de partidos anteriores al corte (FBref) y no deja dos fuentes para el mismo partido.
 - La app escribe con `SUPABASE_SECRET_KEY` (secrets de Streamlit). Los scripts siguen usando `SUPABASE_KEY` con la clave secreta, como siempre.
+
+### Reserva de la corrida (migración 005, E14)
+
+`migraciones/005_reserva_actualizacion.sql` crea la función `reservar_actualizacion(p_origen, p_espera_min, p_en_curso_max)` y un índice único parcial que impide dos filas `en_curso` a la vez. `actualizar.py` la llama (`db_supabase.rpc`) antes de escribir nada; bajo un candado de transacción (`pg_advisory_xact_lock`):
+
+1. cierra como `error` («sin cerrar») las corridas `en_curso` de hace 20 minutos o más;
+2. si queda una `en_curso`, o la última `ok` empezó hace menos de 15 minutos (la espera no aplica a `--origen rutina`), no inserta nada y devuelve el motivo, con la hora de inicio en hora de Chile: «Ya hay una actualización en curso. Empezó el 30-11-2026 08:55 (hora de Chile).» o «La última actualización fue hace 5 min; espera 15 min entre corridas. Empezó el …»;
+3. si no, inserta la fila `en_curso` y devuelve su `id`.
+
+Con la reserva rechazada, `actualizar.py` no actualiza nada, muestra el motivo y sale con código 0. La función es `security definer` y solo la ejecuta `service_role` (la clave secreta); `anon` y `authenticated` no la pueden llamar. Sin la migración 005 (la función no existe), `actualizar.py` sigue como antes: inserta su fila y la app mira la espera con `puede_correr`. Para deshacer: `drop function if exists reservar_actualizacion(text, int, int); drop index if exists actualizaciones_un_en_curso_idx;`.

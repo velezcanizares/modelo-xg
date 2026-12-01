@@ -19,6 +19,7 @@ App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estad�
 
 - En la barra lateral: «Última actualización: <fecha y hora de Chile> (correcta / con errores / en curso)» y el botón **Actualizar datos**, que trae de ESPN los partidos nuevos de todas las ligas (cerca de 1 minuto) y limpia la caché de la app.
 - Para escribir, la app necesita `SUPABASE_SECRET_KEY` en sus secrets (Streamlit Cloud → Settings → Secrets); sin ella el botón avisa y no hace nada. Entre una corrida y la siguiente deben pasar 15 minutos.
+- Muchos usuarios a la vez (E14): en cada servidor de Streamlit hay un candado compartido entre sesiones. Si otra sesión ya está actualizando, el clic responde enseguida «Ya hay una actualización en curso; los datos se refrescan solos al terminar.» sin consultar la base. El botón queda deshabilitado mientras corre la actualización iniciada por esa sesión. Entre servidores y frente a las rutinas decide la base (`reservar_actualizacion`, migración 005): si no concede la corrida, la app muestra su motivo con la hora de inicio en hora de Chile y no escribe nada.
 - Además corre sola los lunes y jueves a las 00:00 y los sábados a las 20:00 (hora de Chile). Cada corrida queda en la tabla `actualizaciones`.
 
 ## Tendencias de la liga: qué muestra
