@@ -549,14 +549,35 @@ def revisar_carga_completa(db, tablas: dict[str, pd.DataFrame], temporada: int) 
     revisar = ["partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido",
                "jugadores_partido"]
     for tabla in revisar:
-        previas = _claves(db.leer(tabla, liga="CHI", temporada=int(temporada), columnas="fecha,local,visita"))
-        if not (tabla == "jugadores_partido" and int(temporada) == TEMPORADA_PLANILLAS_ESPN_CHI):
-            previas = {k for k in previas if k[0] >= corte}
+        if tabla == "jugadores_partido" and int(temporada) == TEMPORADA_PLANILLAS_ESPN_CHI:
+            continue  # se reemplazan partido a partido: lo que ESPN no trae se conserva (L44)
+        calendario = tabla == "fbref_calendario"
+        previas = db.leer(tabla, liga="CHI", temporada=int(temporada),
+                          columnas="fecha,local,visita" + (",marcador" if calendario else ""))
+        if calendario and "marcador" in previas:  # un partido por jugar puede reprogramarse (L44)
+            previas = previas[previas["marcador"].notna()]
+        previas = {k for k in _claves(previas) if k[0] >= corte}
         faltan = sorted(previas - _claves(tablas[tabla]))
         if faltan:
             raise CargaIncompleta(
                 f"CHI {temporada}: no se escribe nada; ESPN no trajo {len(faltan)} partidos que ya están en "
                 f"{tabla}: " + ", ".join(f"{l}–{v} ({f})" for f, l, v in faltan[:8]) + (", …" if len(faltan) > 8 else ""))
+
+
+def reemplazar_planillas_por_partido(db, jug: pd.DataFrame, temporada: int) -> int:
+    """Planillas de Chile de la temporada: borra las de los partidos que trae ``jug`` (de cualquier fuente,
+    por ``match_id``) e inserta las de ESPN. Las de partidos que ESPN no trae (por ejemplo, los que no cuadran
+    con su marcador) se conservan, así cada partido queda con una sola fuente y no se pierde nada (L44)."""
+    previas = db.leer("jugadores_partido", liga="CHI", temporada=int(temporada),
+                      columnas="fecha,local,visita,match_id")
+    nuevas = _claves(jug)
+    if len(previas):
+        de_nuevas = [(str(f)[:10], l, v) in nuevas
+                     for f, l, v in previas[["fecha", "local", "visita"]].itertuples(index=False)]
+        ids = sorted(set(previas.loc[de_nuevas, "match_id"].astype(str)))
+        if ids:
+            db.borrar("jugadores_partido", "match_id", ids, liga="CHI", temporada=int(temporada))
+    return db.subir("jugadores_partido", jug)
 
 
 def escribir_chile(tablas: dict[str, pd.DataFrame], temporada: int) -> None:
@@ -573,7 +594,7 @@ def escribir_chile(tablas: dict[str, pd.DataFrame], temporada: int) -> None:
         print(f"  {tabla}: {len(df)} filas desde {FECHA_CORTE_CHI}")
     jug = tablas["jugadores_partido"]
     if len(jug) and int(temporada) == TEMPORADA_PLANILLAS_ESPN_CHI:
-        n = db.reemplazar("jugadores_partido", jug, liga="CHI", temporada=int(temporada))  # ambas fuentes
+        n = reemplazar_planillas_por_partido(db, jug, temporada)
     elif len(jug):
         borrar_desde_corte(db, "jugadores_partido", "CHI", temporada, jug["fecha"])
         n = db.subir("jugadores_partido", jug)
