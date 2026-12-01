@@ -79,6 +79,10 @@ def seccion_actualizar():
 
 seccion_actualizar()
 
+import redes  # noqa: E402
+
+st.markdown(redes.html_redes(), unsafe_allow_html=True)  # X y LinkedIn, arriba de cada página
+
 pagina = st.navigation([
     st.Page("pagina_tendencias.py", title="Tendencias", url_path="tendencias", default=True),
     st.Page("pagina_equipos.py", title="Equipos", url_path="equipos"),
