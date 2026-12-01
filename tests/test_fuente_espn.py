@@ -685,3 +685,28 @@ def test_bajar_espn_chile_sin_un_partido_con_planilla_2026_no_escribe_nada(monke
             "Colo-Colo–U. de Chile (2026-11-20)") in capsys.readouterr().out
     assert _escrituras(db) == []
     assert {k: _filas(v) for k, v in db.t.items()} == {k: _filas(v) for k, v in base.items()}
+
+
+def test_bajar_espn_chile_descarga_vacia_con_datos_cargados_no_escribe_y_sale_con_1(monkeypatch, capsys):  # S8
+    base = _tablas_base()
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, [])
+    assert be.main(["CHI", "2026"]) == 1
+    assert ("CHI 2026: no se escribe nada; ESPN no trajo 1 partidos que ya están en partidos: "
+            "U. Católica–Ñublense (2026-12-01)") in capsys.readouterr().out
+    assert _escrituras(db) == []
+
+
+def test_bajar_espn_chile_mas_de_8_faltantes_lista_8_y_puntos_suspensivos(monkeypatch, capsys):  # S8
+    base = _tablas_base()
+    extra = _df([_partido(2026, f"2026-12-1{d}", "Everton", "Cobresal", 0, 0) for d in range(10)])
+    base["partidos"] = pd.concat([base["partidos"], extra], ignore_index=True)
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, _eventos_chi())
+    assert be.main(["CHI", "2026"]) == 1
+    linea = next(l for l in capsys.readouterr().out.splitlines() if "ESPN no trajo" in l)
+    assert "ESPN no trajo 10 partidos que ya están en partidos: " in linea
+    assert linea.count("Everton–Cobresal") == 8 and linea.endswith(", …")
+    assert _escrituras(db) == []

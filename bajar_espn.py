@@ -556,7 +556,7 @@ def revisar_carga_completa(db, tablas: dict[str, pd.DataFrame], temporada: int) 
         if faltan:
             raise CargaIncompleta(
                 f"CHI {temporada}: no se escribe nada; ESPN no trajo {len(faltan)} partidos que ya están en "
-                f"{tabla}: " + ", ".join(f"{l}–{v} ({f})" for f, l, v in faltan[:8]))
+                f"{tabla}: " + ", ".join(f"{l}–{v} ({f})" for f, l, v in faltan[:8]) + (", …" if len(faltan) > 8 else ""))
 
 
 def escribir_chile(tablas: dict[str, pd.DataFrame], temporada: int) -> None:
@@ -633,6 +633,14 @@ def main(argv=None) -> int:
             if liga == "CHI":
                 rec = recortar_chile(tablas, t)
                 if not any(len(df) for df in rec.values()):
+                    if not a.simular and t >= FECHA_CORTE_CHI.year:  # ESPN vacío con datos ya cargados (S8)
+                        import db_supabase as db  # noqa: PLC0415
+                        try:
+                            revisar_carga_completa(db, rec, t)
+                        except CargaIncompleta as e:
+                            print(e)
+                            errores += 1
+                            continue
                     print(f"  CHI {t}: nada que escribir; antes del {FECHA_CORTE_CHI} Chile es de FBref")
                     continue
                 print(f"  CHI {t}: se escribe solo desde el {FECHA_CORTE_CHI} ({len(rec['partidos'])} partidos)"

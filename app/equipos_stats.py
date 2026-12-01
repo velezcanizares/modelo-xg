@@ -7,8 +7,8 @@ Definiciones:
 - Una fila por equipo y partido jugado (sin ADJ). Cruce por temporada, local y visita; nunca por fecha.
 - Tarjetas = amarilla + segunda amarilla + roja. Los goles salen del marcador, no de los eventos.
 - «Propio» = lo que hace el equipo; «rival» = lo que hace su rival en ese partido.
-- ``centros``, ``intercepciones`` y ``fueras_de_juego`` no existen en las filas de ESPN: quedan NaN (nunca 0) y
-  cualquier promedio los salta (``_media``).
+- ``centros``, ``intercepciones`` y ``fueras_de_juego`` sin dato (ESPN puede no entregarlos) quedan NaN (nunca 0)
+  y cualquier promedio los salta (``_media``).
 - Los porcentajes no se redondean aquí. Sin datos, los indicadores devuelven ``None``.
 """
 from __future__ import annotations

@@ -36,7 +36,7 @@ Equipo: orquestador (Opus 5.5), `implementador` (Sonnet 5.5) y `explorador` (Hai
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
 | F1 | S3-S6 | explorador RED → implementador → GREEN + docs | hecho; verificado (L5) y revisión nativa aprobada (L6) | 216c7af, ede49f1 |
-| F3 | S6, S8, S9 | protecciones, cargar_supabase y texto de S6: orquestador inline, RED → GREEN + docs (Risk: item 1) | hecho (805 passed) | rama fix/espn-protecciones |
+| F3 | S6, S8, S9 | protecciones, cargar_supabase y texto de S6: orquestador inline, RED → GREEN + docs (Risk: item 1) | hecho (807 passed); verificado (L8) y revisión nativa aprobada | 10651a0 + corrección L8 |
 | F2 | S7 | migración por MCP con respaldo y verificación (Risk: item 1) | pendiente | — |
 
 ## Log
@@ -48,3 +48,4 @@ Equipo: orquestador (Opus 5.5), `implementador` (Sonnet 5.5) y `explorador` (Hai
 - **L5** Verificación independiente de F1 (gentle-ai-verify): S3, S4 y S5 cumplidos, 804 passed. Probó por consulta de solo lectura que ESPN trae centros, intercepciones y fueras de juego en el 100 % de las filas de las otras 7 ligas, lo que contradice el texto de S6. Avisos: `bajar_soccerdata.py` usa `--probar` (no `--simular`); `supabase/cargar_supabase.py` todavía reemplaza la temporada completa de Chile desde los CSV de FBref y rompería S3; una planilla de un partido que ESPN descarta se pierde.
 - **L6** Revisión nativa aprobada (lineage review-84bf4ece460366f8), con 3 avisos: R3-001 (falta la prueba de un partido posterior al corte con filas FBref), R3-002 (el reemplazo de planillas 2026 no revisa que la carga esté completa) y R4-001 (`borrar_desde_corte` borra partidos que la corrida no repone si ESPN falla).
 - **L7** (usuario, cuestionario): S6 "Guardar los valores reales"; protecciones "Sí, agregar protecciones"; `cargar_supabase.py` "Bloquear Chile después del corte"; copias del Finder con " 2" "Sí, borrarlas" (107 archivos no versionados, borrados).
+- **L8** F3: revisión nativa aprobada (review-a483df506a4adee6) con un aviso aceptado: la protección no tiene forma de saltarse, así que un partido que ESPN reprograme o renombre frena las cargas de la temporada hasta corregir la base (es la decisión de S8). Verificación independiente: S6, S8 y S9 cumplidos, 805 passed. Se corrigieron sus avisos: una descarga ESPN vacía con datos ya cargados ahora sale con código 1 y el mensaje de S8; con más de 8 faltantes, la lista termina en ", …"; se actualizó el comentario de `app/equipos_stats.py`. 2 pruebas nuevas, 807 passed. Pendiente para F2: comprobar con `bajar_espn.py CHI 2026 --simular` y una lectura de la base que las claves (fecha, local, visita) de las planillas FBref de 2026 coinciden con las de ESPN; si no, la protección frena la carga.
