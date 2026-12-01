@@ -38,7 +38,7 @@ Equipo: orquestador (Opus 5.5), `implementador` (Sonnet 5.5) y `explorador` (Hai
 | F1 | S3-S6 | explorador RED → implementador → GREEN + docs | hecho; verificado (L5) y revisión nativa aprobada (L6) | 216c7af, ede49f1 |
 | F3 | S6, S8, S9 | protecciones, cargar_supabase y texto de S6: orquestador inline, RED → GREEN + docs (Risk: item 1) | hecho (807 passed); verificado (L8) y revisión nativa aprobada | 10651a0 + corrección L8 |
 | F4 | S3, S8 | ajuste de la protección y planillas 2026 partido a partido (Risk: item 1) | hecho (895 passed); verificado (L45) | de5cb78 + corrección L45 |
-| F2 | S7 | migración por MCP con respaldo y verificación (Risk: item 1) | en curso | — |
+| F2 | S7 | migración por MCP con respaldo y verificación (Risk: item 1) | hecho (L46) | — |
 
 ## Log
 
@@ -53,3 +53,13 @@ Equipo: orquestador (Opus 5.5), `implementador` (Sonnet 5.5) y `explorador` (Hai
 - **L9** F2, chequeo de solo lectura (con `procesar` de ESPN y la base real): (1) los 6 partidos de la jornada 29 tienen hoy eventos, estadísticas y planillas de FBref (ids hexadecimales; el extractor FBref se volvió a correr después de L31 de app-estadisticas); (2) en la jornada 30 (por jugar) ESPN y la base difieren: La Serena–Audax es el 05-12 en ESPN y el 06-12 en la base, y las horas son 18:00 en ESPN y 20:30 en la base (FBref); (3) ESPN descarta 2 partidos de 2026 porque sus eventos no cuadran con el marcador: Everton–U. La Calera (02-02, 3–0) y U. La Calera–Cobresal (09-02, 0–3). La protección S8 frenaba la carga por (2) y por (3).
 - **L44** (usuario, cuestionario): partidos por jugar "Revisar solo los jugados"; planillas "Conservar esas 2 de FBref". Se ajustan S3 y S8 (F4). Con el cambio, la protección pasa contra la base real (solo lectura): "la carga pasaría".
 - **L45** F4: verificación independiente sin bloqueos (S3 y S8 cumplidos, 894 passed, 12 pruebas propias del verificador). La revisión nativa no estuvo disponible por los archivos sin versionar de las herramientas del otro agente (L40). Se corrigieron sus avisos: un `marcador` vacío cuenta como partido por jugar (prueba nueva; RED → GREEN) y los textos de `LEEME` y de `bajar_espn.py` describen el reemplazo partido a partido; 895 passed. Pendiente para el paso 4 de S7: comprobar que ningún partido quede con dos fuentes en las planillas por fechas distintas entre FBref y ESPN (aviso 2). Respaldo previo a F2: `respaldos/f2_chile_2026_20261201_145513/`.
+- **L46** F2 hecho por MCP, con el OK del usuario ("OK, ejecutar") después de ver el SQL. Respaldo previo: `respaldos/f2_chile_2026_20261201_145513/`. El SQL se generó desde la carga ESPN de `bajar_espn.procesar`, pasando por `revisar_carga_completa`, y antes se comprobó que ninguna tabla tiene claves foráneas ni triggers sobre estas 5.
+  - Transacción 1: desde el corte se reemplazaron 6 partidos, 14 filas de calendario, 57 eventos y 12 filas de estadísticas.
+  - Transacción 2: los 7.130 ESPN se cargaron primero en una tabla temporal (`f2_staging_jugadores`, ya borrada). Después, en una sola transacción, se borraron las planillas de los 230 `match_id` que trae ESPN y se insertaron esas filas.
+  - Verificación:
+    - 0 partidos con dos fuentes en eventos, estadísticas y planillas.
+    - Toda planilla de 2026 tiene su partido, y ningún partido quedó con planillas en dos fechas (aviso 2 de L45).
+    - Desde el corte, todo es ESPN (0 eventos FBref).
+    - Los goles de los eventos cuadran con el marcador en los 230 partidos de 2026.
+    - Las planillas de 2026 quedaron con 7.130 filas ESPN (230 partidos) y 59 de FBref (los 2 que ESPN descarta).
+  - Hallazgo anterior a esta migración (2024 y 2025 no se tocaron): 86 partidos de 2024 y 49 de 2025 de `eventos_partido` no cruzan con `partidos` por (fecha, local, visita), probablemente por diferencias de fecha entre FBref y `resultados_chile.csv`. La app cruza por (temporada, local, visita), así que no la afecta. Queda para revisar.
