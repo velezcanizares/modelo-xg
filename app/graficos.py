@@ -624,3 +624,92 @@ def calibracion_curva(cal, elegido: str | None = None) -> go.Figure:
     fig.update_xaxes(title_text="Probabilidad predicha (media del bin)", range=[0, 1], tickformat=".0%")
     fig.update_yaxes(title_text="Frecuencia observada", range=[0, 1], tickformat=".0%")
     return fig
+
+
+# ---------------------------------------------------------------- E7 (S28): previa del partido
+_ESTILOS_PREVIA = {  # relleno, borde, trama y color del texto de cada serie
+    "modelo": (ACENTO, ACENTO, "", "#ffffff"),
+    "local": (SEC, SEC, "", "#ffffff"),
+    "visita": ("#ffffff", TINTA, "", TINTA),
+    "h2h": ("#ffffff", ACENTO, "/", TINTA),
+}
+
+
+def previa_barras(etiquetas, series, referencia=None, nombre_ref: str = "Liga") -> go.Figure:
+    """Barras horizontales agrupadas en % (una fila por mercado): ``series`` es una lista de
+    ``(nombre, valores, estilo)`` con estilo ``modelo`` (acento), ``local`` (gris), ``visita`` (blanco con
+    borde) o ``h2h`` (trama). ``referencia`` (uno por fila o vacío) va como trazo punteado oscuro."""
+    n = len(etiquetas)
+    pos = list(range(n))
+    fig = go.Figure()
+    for nombre, valores, estilo in series:
+        relleno, borde, trama, texto = _ESTILOS_PREVIA[estilo]
+        vals = [None if v is None or v != v else float(v) for v in valores]
+        fig.add_trace(go.Bar(
+            x=vals, y=pos, orientation="h", name=nombre,
+            marker=dict(color=relleno, line=dict(color=borde, width=1.5),
+                        pattern=dict(shape=trama, fgcolor=ACENTO, size=6) if trama else None),
+            text=["" if v is None else _num(v) + " %" for v in vals], textposition="outside",
+            textfont=dict(color=TINTA, size=12), cliponaxis=False,
+            customdata=list(etiquetas),
+            hovertemplate=f"<b>%{{customdata}}</b><br>{nombre}: %{{x:.1f}} %<extra></extra>"))
+    if referencia is not None:
+        _trazos_punteados(fig, referencia, pos, nombre_ref, TINTA, 2.5, medio=0.45)
+    _base(fig, max(170, (22 * max(len(series), 1) + 26) * n + 70))
+    fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.08, margin=dict(l=10, r=50, t=30, b=10))
+    fig.update_xaxes(range=[0, 112], ticksuffix=" %", tickvals=[0, 25, 50, 75, 100])
+    fig.update_yaxes(tickvals=pos, ticktext=list(etiquetas), range=[n - 0.5, -0.5],
+                     gridcolor="rgba(0,0,0,0)")
+    return fig
+
+
+def previa_minutos(tramos, favor, contra, liga, nombre_favor: str, nombre_contra: str) -> go.Figure:
+    """% de los goles por tramo: a favor del atacante (acento) y en contra del defensor (blanco con borde),
+    con el % de la liga como trazo punteado en cada tramo."""
+    pos = list(range(len(tramos)))
+    fig = go.Figure()
+    for nombre, valores, estilo in ((nombre_favor, favor, "modelo"), (nombre_contra, contra, "visita")):
+        relleno, borde, _, _ = _ESTILOS_PREVIA[estilo]
+        vals = [None if v is None or v != v else float(v) for v in valores]
+        fig.add_trace(go.Bar(
+            x=pos, y=vals, name=nombre, marker=dict(color=relleno, line=dict(color=borde, width=1.5)),
+            text=["" if v is None else _num(v) for v in vals], textposition="outside",
+            textfont=dict(color=TINTA, size=12), cliponaxis=False, customdata=list(tramos),
+            hovertemplate=f"<b>Minutos %{{customdata}}'</b><br>{nombre}: %{{y:.1f}} %<extra></extra>"))
+    lg = [None if v is None or v != v else float(v) for v in liga]
+    xs, ys = [], []
+    for p, v in zip(pos, lg):
+        if v is not None:
+            xs += [p - 0.45, p + 0.45, None]
+            ys += [v, v, None]
+    if xs:
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name="Liga: % de goles del tramo",
+                                 line=dict(color=TINTA, width=2.5, dash="dash"), hoverinfo="skip"))
+    todos = [v for v in list(favor) + list(contra) + lg if v is not None and v == v]
+    _base(fig, 320)
+    fig.update_layout(barmode="group", bargap=0.3, margin=dict(l=10, r=10, t=30, b=10))
+    fig.update_xaxes(tickvals=pos, ticktext=[f"{t}'" for t in tramos], title="Tramo del partido (minutos)")
+    fig.update_yaxes(title="% de los goles", ticksuffix=" %", range=[0, (max(todos) if todos else 10) * 1.25 + 2])
+    return fig
+
+
+def previa_cara_a_cara(tabla) -> go.Figure:
+    """Goles de cada partido del cara a cara (más reciente arriba) con la línea de 2,5 goles punteada."""
+    n = len(tabla)
+    pos = list(range(n))
+    etiquetas = [f"{f:%d-%m-%Y} · {l} {m.replace('-', '–')} {v}"
+                 for f, l, m, v in zip(tabla["fecha"], tabla["local"], tabla["marcador"], tabla["visita"])]
+    goles = [int(g) for g in tabla["goles_total"]]
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=goles, y=pos, orientation="h", name="Goles del partido", marker=dict(color=ACENTO),
+        text=[str(g) for g in goles], textposition="outside", textfont=dict(color=TINTA, size=12),
+        cliponaxis=False, customdata=etiquetas,
+        hovertemplate="<b>%{customdata}</b><br>%{x} goles<extra></extra>"))
+    fig.add_trace(go.Scatter(x=[2.5, 2.5], y=[-0.5, n - 0.5], mode="lines", name="Línea de 2,5 goles",
+                             line=dict(color=TINTA, width=2, dash="dash"), hoverinfo="skip"))
+    _base(fig, max(170, 34 * n + 70))
+    fig.update_layout(margin=dict(l=10, r=30, t=30, b=10))
+    fig.update_xaxes(range=[0, max(goles + [6]) + 0.8], dtick=1, title="Goles del partido")
+    fig.update_yaxes(tickvals=pos, ticktext=etiquetas, range=[n - 0.5, -0.5], gridcolor="rgba(0,0,0,0)")
+    return fig

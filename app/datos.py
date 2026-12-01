@@ -220,6 +220,32 @@ def _cargar_calendario_arbitro(liga: str) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+COLUMNAS_CALENDARIO_PREVIA = ["temporada", "wk", "fecha", "hora", "local", "visita", "marcador", "estadio",
+                              "arbitro"]
+
+
+def cargar_calendario_previa() -> pd.DataFrame:
+    """Tabla ``fbref_calendario`` de la liga elegida con fecha, hora, marcador, estadio y árbitro (E7, S28):
+    de ahí salen los partidos por jugar de la previa."""
+    return _cargar_calendario_previa(liga_actual())
+
+
+@st.cache_data(ttl=3600)
+def _cargar_calendario_previa(liga: str) -> pd.DataFrame:
+    df = _leer("fbref_calendario", liga)
+    if len(df) == 0:
+        return pd.DataFrame(columns=COLUMNAS_CALENDARIO_PREVIA)
+    for c in COLUMNAS_CALENDARIO_PREVIA:
+        if c not in df:
+            df[c] = None
+    df = df[COLUMNAS_CALENDARIO_PREVIA].copy()
+    df["temporada"] = pd.to_numeric(df["temporada"], errors="coerce")
+    df = df.dropna(subset=["temporada"])
+    df["temporada"] = df["temporada"].astype("int64")
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
+    return df.reset_index(drop=True)
+
+
 def cargar_equipos() -> pd.DataFrame:
     """Una fila por equipo y partido jugado, con córners, tarjetas, tiros, faltas, jornada y árbitro."""
     import equipos_stats  # noqa: PLC0415 - evita ciclo de importación en la carga del módulo
