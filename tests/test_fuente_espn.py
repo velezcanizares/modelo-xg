@@ -675,16 +675,40 @@ def test_bajar_espn_chile_sin_un_partido_posterior_al_corte_no_escribe_nada(monk
     assert {k: _filas(v) for k, v in db.t.items()} == {k: _filas(v) for k, v in base.items()}
 
 
-def test_bajar_espn_chile_sin_un_partido_con_planilla_2026_no_escribe_nada(monkeypatch, capsys):  # S8 (R3-002)
+def test_bajar_espn_chile_planilla_2026_que_espn_no_trae_se_conserva(monkeypatch):  # S3, S8 (L44)
     base = _tablas_base()
     db = _BaseFalsa(base)
     monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
     _mock_espn(monkeypatch, [e for e in _eventos_chi() if e["id"] != "1001"])  # falta A, con planilla FBref
+    assert be.main(["CHI", "2026"]) == 0
+    jug = db.t["jugadores_partido"]
+    a = jug[(jug["fecha"] == "2026-11-20") & (jug["local"] == "Colo-Colo")]
+    assert sorted(a["jugador"]) == ["Jugador FB A1", "Jugador FB A2"] and set(a["match_id"]) == {"f0a1c0a1"}
+    otras = jug[(jug["temporada"] == 2026) & (jug["fecha"] != "2026-11-20")]
+    assert len(otras) and all(str(m).startswith("espn_") for m in otras["match_id"])
+    _una_sola_fuente(jug)
+
+
+def test_bajar_espn_chile_partido_por_jugar_reprogramado_no_frena_la_carga(monkeypatch):  # S8 (L44)
+    base = _tablas_base()
+    fixture = _cal(2026, "2026-12-13", "Cobresal", "Palestino", None, None)
+    base["fbref_calendario"] = pd.concat([base["fbref_calendario"], _df([fixture])], ignore_index=True)
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, _eventos_chi())  # ESPN no trae ese partido por jugar (reprogramado)
+    assert be.main(["CHI", "2026"]) == 0
+    cal = db.t["fbref_calendario"]
+    assert not ((cal["fecha"] == "2026-12-13") & (cal["local"] == "Cobresal")).any()
+
+
+def test_bajar_espn_chile_partido_jugado_que_falta_sigue_frenando(monkeypatch, capsys):  # S8
+    base = _tablas_base()
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, [e for e in _eventos_chi() if e["id"] != "1004"])
     assert be.main(["CHI", "2026"]) == 1
-    assert ("CHI 2026: no se escribe nada; ESPN no trajo 1 partidos que ya están en jugadores_partido: "
-            "Colo-Colo–U. de Chile (2026-11-20)") in capsys.readouterr().out
+    assert "ESPN no trajo 1 partidos que ya están en partidos: U. Católica–Ñublense (2026-12-01)" in capsys.readouterr().out
     assert _escrituras(db) == []
-    assert {k: _filas(v) for k, v in db.t.items()} == {k: _filas(v) for k, v in base.items()}
 
 
 def test_bajar_espn_chile_descarga_vacia_con_datos_cargados_no_escribe_y_sale_con_1(monkeypatch, capsys):  # S8
@@ -710,3 +734,13 @@ def test_bajar_espn_chile_mas_de_8_faltantes_lista_8_y_puntos_suspensivos(monkey
     assert "ESPN no trajo 10 partidos que ya están en partidos: " in linea
     assert linea.count("Everton–Cobresal") == 8 and linea.endswith(", …")
     assert _escrituras(db) == []
+
+
+def test_bajar_espn_chile_marcador_vacio_cuenta_como_por_jugar(monkeypatch):  # S8 (aviso 1 de F4)
+    base = _tablas_base()
+    fixture = _cal(2026, "2026-12-13", "Cobresal", "Palestino", "", None)
+    base["fbref_calendario"] = pd.concat([base["fbref_calendario"], _df([fixture])], ignore_index=True)
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, _eventos_chi())
+    assert be.main(["CHI", "2026"]) == 0
