@@ -41,6 +41,40 @@ fieldset.est legend{padding:0;margin-bottom:4px}
 .est-o label:has(input:checked){border-color:var(--ac);background:var(--ac-soft);font-weight:600}
 .est-o label:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:2px}
 
+/* Vista panorámica de la fecha */
+.fecha{max-width:1240px;margin:0 auto;padding:18px 24px 0}
+.fecha-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 18px}
+.fecha-h h2{margin:0;font-size:1.3rem;line-height:1.3}
+.fecha-h p{margin:0;font-size:.88rem;color:var(--mu)}
+.dia{margin:14px 0 0}
+.dia>h3{font-size:.95rem;margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.dia>h3 span{color:var(--mu);font-weight:400;font-size:.88rem}
+.pcs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pcs li{min-width:0;display:flex}
+.pc{font:inherit;color:var(--tx);text-align:left;width:100%;display:flex;flex-direction:column;gap:9px;background:var(--wh);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;cursor:pointer;min-width:0}
+.pc:hover{border-color:var(--ctl);background:#fbfcfe}
+.pc[aria-pressed="true"]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac);background:#f7faff}
+.pc:focus-visible{outline:3px solid var(--tx);outline-offset:3px}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pc-hora{display:flex;flex-direction:column;line-height:1.15}
+.pc-hora b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.pc-hora small{font-size:.72rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.pc-est{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--ctl);color:var(--mu);background:var(--wh);white-space:nowrap}
+.pc[aria-pressed="true"] .pc-est{background:var(--ac);border-color:var(--ac);color:#fff}
+.pc-eq{display:flex;flex-direction:column;gap:5px}
+.pc-eq>span{display:flex;align-items:center;gap:8px;font-weight:700;line-height:1.25;min-width:0}
+.pc-eq .esc{margin:0}
+.pc-eq i{margin-left:auto;font-style:normal;font-size:.7rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;padding-left:6px}
+.pc-dt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.82rem;border-top:1px solid var(--bd);padding-top:8px}
+.pc-dt .k{color:var(--mu)}
+.pc-dt .v{font-weight:600}
+.pc-dt .pend{font-size:.78rem;line-height:1.5}
+.pc-mod{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-top:auto;padding:7px 10px;border-radius:8px;background:var(--bg);font-size:.82rem}
+.pc-mod .k{color:var(--mu)}
+.pc-mod b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.pc-mod small{flex-basis:100%;color:var(--mu);font-size:.76rem;line-height:1.35}
+.pc-ej{align-self:flex-start;font-size:.72rem;font-weight:700;color:var(--ok);background:var(--ok-bg);border:1px solid var(--ok);border-radius:4px;padding:0 6px}
+
 /* Layout */
 .page{max-width:1240px;margin:0 auto;padding:20px 24px 40px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px}
 .page.solo{grid-template-columns:minmax(0,1fr)}
@@ -210,6 +244,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 24px 40px;font-size:.85rem;color
 footer p{margin:0 0 6px;max-width:110ch}
 
 @media (max-width:1099px){
+ .pcs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .page{grid-template-columns:1fr;gap:16px}
  nav.idx{position:static}
  nav.idx ol{flex-direction:row;flex-wrap:wrap;gap:2px 4px}
@@ -221,7 +256,7 @@ footer p{margin:0 0 6px;max-width:110ch}
  .arb{grid-template-columns:1fr}
 }
 @media (max-width:720px){
- header.top,.page,footer{padding-left:12px;padding-right:12px}
+ header.top,.fecha,.page,footer{padding-left:12px;padding-right:12px}
  h1{font-size:1.6rem}
  .meta{text-align:left}
  .g2,.g3{grid-template-columns:1fr}
@@ -240,6 +275,9 @@ footer p{margin:0 0 6px;max-width:110ch}
  .h2h .gl{grid-column:2/4;grid-row:2}
  .ctrls{padding:12px}
  .hint{display:block}
+}
+@media (max-width:680px){
+ .pcs{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -263,8 +301,7 @@ footer p{margin:0 0 6px;max-width:110ch}
   </div>
   <p class="meta" id="meta"></p>
  </div>
- <form class="ctrls" aria-label="Elegir partido y estado" onsubmit="return false">
-  <div class="f"><label for="partido">Partido de la jornada 30</label><select id="partido"></select></div>
+ <form class="ctrls" aria-label="Estados del boceto" onsubmit="return false">
   <fieldset class="est">
    <legend>Ver estados (solo en este boceto)</legend>
    <div class="est-o">
@@ -276,6 +313,16 @@ footer p{margin:0 0 6px;max-width:110ch}
   </fieldset>
  </form>
 </header>
+
+<section class="fecha" aria-labelledby="fecha-h">
+ <div class="fecha-h">
+  <h2 id="fecha-h">Partidos de la jornada 30</h2>
+  <p id="fecha-sub"></p>
+ </div>
+ <p class="sub" id="fecha-nota" style="margin:4px 0 0">Todos tienen pronóstico del modelo, pero este boceto solo trae la cifra de más de 2,5 goles de Cobresal – Colo-Colo; en la app, cada tarjeta muestra la suya.</p>
+ <div id="fecha-dias"></div>
+ <p class="vh" id="fecha-live" aria-live="polite"></p>
+</section>
 
 <div class="page">
  <nav class="idx" aria-labelledby="idx-h">
@@ -624,8 +671,37 @@ function error() {
  <p><button type="button" class="btn" data-reintentar>Volver a intentar</button></p></div>`;
 }
 
+/* ---------- vista panorámica de la fecha ---------- */
+const DIAS_F = [...new Set(D.selector_jornada.map(p => p.fecha))];
+const diaTit = f => { const s = fLarga(f).replace(/ de \d{4}$/, ''); return s[0].toUpperCase() + s.slice(1); };
+function modFecha(p, i) {
+ if (SP()) return `<span class="pc-mod"><span class="k">Modelo · más de 2,5 goles</span><b>Sin pronóstico</b></span>`;
+ if (i === EJ) { const m = M['goles_mas_2.5']; return `<span class="pc-mod"><span class="k">Modelo · más de 2,5 goles</span><b>${pct(m.prob * 100)}</b><small>Orientativo · menos de 2,5: ${pct((1 - m.prob) * 100)}</small></span>`; }
+ return `<span class="pc-mod"><span class="k">Modelo · más de 2,5 goles</span><b><span aria-hidden="true">—</span><span class="vh">sin cifra</span></b><small>Cifra no incluida en el boceto</small></span>`;
+}
+function tarjetaFecha(p, i) {
+ const on = i === S.idx;
+ const arb = p.arbitro ? `<span class="v">${esc(p.arbitro)}</span>` : '<span class="v"><span class="pend"><span aria-hidden="true">◷</span>Por confirmar</span></span>';
+ return `<li><button type="button" class="pc" data-partido="${i}" aria-pressed="${on}">
+  <span class="pc-top"><span class="pc-hora"><b>${esc(p.hora)} h</b><small>Hora de Chile</small></span><span class="pc-est">${on ? '<span aria-hidden="true">✓</span>Viendo' : 'Ver previa'}</span></span>
+  <span class="pc-eq"><span>${img(p.local, 28)}${esc(p.local)}<i>Local</i></span><span>${img(p.visita, 28)}${esc(p.visita)}<i>Visita</i></span></span>
+  <span class="pc-dt"><span class="k">Estadio</span><span class="v">${esc(p.estadio)}</span><span class="k">Árbitro</span>${arb}</span>
+  ${p.ejemplo ? '<span class="pc-ej">Informe completo en este boceto</span>' : ''}
+  ${modFecha(p, i)}
+ </button></li>`;
+}
+function fecha() {
+ $('fecha-nota').hidden = SP();
+ $('fecha-dias').innerHTML = DIAS_F.map((f, k) => {
+  const ps = D.selector_jornada.map((p, i) => [p, i]).filter(([p]) => p.fecha === f);
+  return `<div class="dia" role="group" aria-labelledby="dia-${k}"><h3 id="dia-${k}">${diaTit(f)}<span>${ps.length} ${ps.length === 1 ? 'partido' : 'partidos'}</span></h3>
+  <ul class="pcs">${ps.map(([p, i]) => tarjetaFecha(p, i)).join('')}</ul></div>`;
+ }).join('');
+}
+
 /* ---------- render ---------- */
 function render() {
+ fecha();
  const p = D.selector_jornada[S.idx], main = $('contenido');
  if (S.estado === 'cargando') main.innerHTML = cargando();
  else if (S.estado === 'error') main.innerHTML = error();
@@ -641,27 +717,28 @@ function render() {
 
 /* ---------- inicio ---------- */
 (function init() {
- const sel = $('partido');
- D.selector_jornada.forEach((p, i) => {
-  const o = document.createElement('option');
-  o.value = i; o.textContent = `${p.local} – ${p.visita} · ${dCorto(p.fecha)} ${fdc(p.fecha)} · ${p.hora}`;
-  if (i === EJ) o.selected = true; sel.appendChild(o);
- });
+ $('fecha-sub').textContent = `${D.selector_jornada.length} partidos · ${DIAS_F.map(f => fLarga(f).replace(/ de \d{4}$/, '')).join(' y ')} · horas en hora de Chile · elige uno para ver su previa abajo`;
+ const elegir = i => {
+  const p = D.selector_jornada[i];
+  S.idx = i; render();
+  document.querySelector(`.pc[data-partido="${i}"]`).focus();
+  $('fecha-live').textContent = `Mostrando la previa de ${p.local} – ${p.visita}, más abajo.`;
+ };
  $('meta').innerHTML = `<strong>Datos hasta el ${fd(D.metadatos.datos_hasta)}</strong> · ${G.liga.partidos} partidos de ${H.temporada}<br>Pronóstico del modelo del ${fd(P.generado)}`;
  $('pie').innerHTML = `<p><strong>Fuente:</strong> ${esc(D.metadatos.fuente)}. Datos hasta el ${fd(D.metadatos.datos_hasta)}; se excluyen los ${esc(D.metadatos.excluye)}.</p>
  <p>Porcentajes sobre partidos jugados de ${H.temporada}. Tarjetas = amarilla + segunda amarilla + roja. Córners y tarjetas disponibles desde ${D.metadatos.eventos_y_estadisticas_desde}. "Confiable": mercado que superó a las referencias en la validación del modelo (${fd(P.periodo_validacion.slice(0, 10))} a ${fd(P.periodo_validacion.slice(-10))}); "Orientativo": el resto.</p>`;
- sel.addEventListener('change', () => { S.idx = +sel.value; render(); });
  document.querySelectorAll('input[name=estado]').forEach(r => r.addEventListener('change', () => { S.estado = r.value; render(); }));
  document.addEventListener('click', e => {
   const t = e.target.closest('button,a[data-red]');
   if (!t) return;
   if (t.matches('a[data-red]')) { e.preventDefault(); return; }
   const press = () => t.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t));
-  if (t.dataset.min) { S.min = t.dataset.min; press(); $('min-body').innerHTML = minChart(); $('q-minutos-a').innerHTML = minConcl(); }
+  if (t.dataset.partido !== undefined) elegir(+t.dataset.partido);
+  else if (t.dataset.min) { S.min = t.dataset.min; press(); $('min-body').innerHTML = minChart(); $('q-minutos-a').innerHTML = minConcl(); }
   else if (t.dataset.forma) { S.forma = t.dataset.forma; press(); $('forma-body').innerHTML = formaBody(); }
   else if (t.dataset.fam) { S.fam = t.dataset.fam; press(); $('merc-body').innerHTML = mercTabla(); }
   else if ('famReset' in t.dataset) { S.fam = 'todos'; S.soloConf = false; $('solo-conf').checked = false; document.querySelectorAll('[data-fam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fam === 'todos')); $('merc-body').innerHTML = mercTabla(); }
-  else if ('volver' in t.dataset) { S.idx = EJ; sel.value = EJ; render(); $('contenido').focus(); }
+  else if ('volver' in t.dataset) { S.idx = EJ; render(); $('contenido').focus(); }
   else if ('reintentar' in t.dataset) { S.estado = 'normal'; document.querySelector('input[name=estado][value=normal]').checked = true; render(); $('contenido').focus(); }
  });
  document.addEventListener('change', e => { if (e.target.id === 'solo-conf') { S.soloConf = e.target.checked; $('merc-body').innerHTML = mercTabla(); } });
