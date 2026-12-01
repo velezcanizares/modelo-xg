@@ -16,6 +16,12 @@ Definiciones:
 - «Menos de» = 1 − probabilidad del modelo. Confiable = supera a las dos referencias en ``validacion_ml``.
 - Cara a cara: partidos entre los dos equipos desde 2020, en cualquier cancha.
 - Pocos datos: menos de 5 partidos en la temporada o no jugó la temporada anterior de la liga.
+- Vista de la fecha (S29): los partidos de la próxima jornada en tarjetas agrupadas por día en hora de
+  Chile. ``fbref_calendario`` guarda fecha y hora en la hora local de la liga (FBref en Chile y
+  ``bajar_espn.py``, que convierte el instante UTC de ESPN a la zona de ``bajar_espn.LIGAS``). La hora de
+  Chile se obtiene ubicando fecha + hora en la zona de la liga y convirtiéndola a America/Santiago, igual
+  que ``modelo_app.hora_chile`` (conversión con la base de zonas horarias, con horario de verano). Chile
+  queda igual; el día de la tarjeta es el día en Chile (puede cambiar al cruzar la medianoche).
 """
 from __future__ import annotations
 
@@ -55,6 +61,14 @@ CIERRE_CONFIABLES = "Señal confiable: estos mercados superaron a las referencia
 CIERRE_ORIENTATIVOS = "Solo orientativo: estos mercados no superaron a las referencias en la validación."
 SIN_MODELO = "Sin pronóstico del modelo."
 COLUMNAS_PARTIDO = ["temporada", "jornada", "fecha", "hora", "local", "visita", "estadio", "arbitro", "etiqueta"]
+ZONA_CHILE = "America/Santiago"
+# Zona horaria de cada liga: la misma de ``bajar_espn.LIGAS`` (una prueba vigila que coincidan; la app se
+# despliega sin ese script).
+ZONAS_LIGA = {"ARG": "America/Argentina/Buenos_Aires", "BRA": "America/Sao_Paulo", "ENG": "Europe/London",
+              "ESP": "Europe/Madrid", "ITA": "Europe/Rome", "GER": "Europe/Berlin", "FRA": "Europe/Paris",
+              "CHI": ZONA_CHILE}
+SIN_PRONOSTICO = "Sin pronóstico"
+MAS_2_5 = "goles_mas_2.5"
 
 
 # ---------------------------------------------------------------- formato
@@ -118,15 +132,114 @@ def proxima_jornada(calendario: pd.DataFrame, hoy) -> pd.DataFrame:
     return sel.reset_index(drop=True)
 
 
-def encabezado(fila, etiqueta_temporada=str) -> dict:
-    """Textos del encabezado: fecha larga, hora, estadio, jornada y árbitro (o «Por confirmar»)."""
+def encabezado(fila, etiqueta_temporada=str, zona: str = ZONA_CHILE) -> dict:
+    """Textos del encabezado: fecha larga, hora, estadio, jornada y árbitro (o «Por confirmar»). Fecha y
+    hora en hora de Chile (S29): ``zona`` es la de la liga."""
     temp = etiqueta_temporada(int(fila["temporada"]))
     jornada = "—" if pd.isna(fila["jornada"]) else str(int(fila["jornada"]))
-    return {"local": fila["local"], "visita": fila["visita"], "fecha": fecha_larga(fila["fecha"]),
-            "hora": "—" if _vacio(fila["hora"]) else str(fila["hora"]),
+    dia, hora = a_hora_chile(fila["fecha"], fila["hora"], zona)
+    return {"local": fila["local"], "visita": fila["visita"], "fecha": fecha_larga(dia),
+            "hora": hora or "—",
             "estadio": "—" if _vacio(fila["estadio"]) else str(fila["estadio"]),
             "jornada": f"{jornada} · Temporada {temp}",
             "arbitro": POR_CONFIRMAR if _vacio(fila["arbitro"]) else str(fila["arbitro"])}
+
+
+# ---------------------------------------------------------------- vista de la fecha (S29)
+def zona_liga(codigo: str | None) -> str:
+    """Zona horaria de la liga; America/Santiago si no se conoce."""
+    return ZONAS_LIGA.get(codigo or "", ZONA_CHILE)
+
+
+def a_hora_chile(fecha, hora, zona: str = ZONA_CHILE) -> tuple[pd.Timestamp, str | None]:
+    """Fecha y hora locales de la liga (``zona``) -> (día en Chile, «HH:MM» en Chile). Sin hora, el día
+    queda igual y la hora es ``None``."""
+    dia = pd.Timestamp(fecha).normalize()
+    if _vacio(hora):
+        return dia, None
+    try:
+        t = pd.Timestamp(f"{dia:%Y-%m-%d} {str(hora).strip()}")
+    except ValueError:  # hora ilegible: se muestra sin hora
+        return dia, None
+    if zona != ZONA_CHILE:
+        t = (t.tz_localize(zona, ambiguous=False, nonexistent="shift_forward")
+             .tz_convert(ZONA_CHILE).tz_localize(None))
+    return t.normalize(), f"{t:%H:%M}"
+
+
+def titulo_dia(fecha) -> str:
+    """2026-12-05 -> «Sábado 5 de diciembre»."""
+    f = pd.Timestamp(fecha)
+    return f"{DIAS[f.weekday()].capitalize()} {f.day} de {MESES[f.month - 1]}"
+
+
+def etiqueta_dia(fecha, n: int) -> str:
+    """«Sábado 5 de diciembre · 3 partidos»."""
+    return f"{titulo_dia(fecha)} · {_plural(n, 'partido', 'partidos')}"
+
+
+def prob_mas_2_5(pron: pd.DataFrame, fila) -> float | None:
+    """Probabilidad del modelo de más de 2,5 goles del partido (``None`` sin pronóstico)."""
+    if pron is None or len(pron) == 0:
+        return None
+    pp = pronostico_partido(pron, fila)
+    p = pp.loc[pp["mercado"] == MAS_2_5, "prob"]
+    return None if len(p) == 0 or pd.isna(p.iloc[0]) else float(p.iloc[0])
+
+
+def texto_mas_2_5(prob) -> str:
+    """0.591 -> «59,1 %»; «Sin pronóstico» si falta."""
+    return SIN_PRONOSTICO if prob is None or prob != prob else pct(prob * 100)
+
+
+def vista_jornada(jornada: pd.DataFrame, pron: pd.DataFrame, zona: str = ZONA_CHILE) -> list[dict]:
+    """Partidos de ``jornada`` (de ``proxima_jornada``) agrupados por día en Chile, por día y hora de Chile:
+    ``[{"dia", "titulo", "partidos": [{"clave", "local", "visita", "hora", "estadio", "arbitro", "prob",
+    "mas_2_5"}]}]``. ``clave`` es la ``etiqueta`` del partido."""
+    tarjetas = []
+    for orden, fila in enumerate(jornada.to_dict("records")):
+        dia, hora = a_hora_chile(fila["fecha"], fila["hora"], zona)
+        prob = prob_mas_2_5(pron, fila)
+        tarjetas.append({"_orden": (dia, hora or "", orden), "dia": dia, "clave": fila["etiqueta"],
+                         "local": fila["local"], "visita": fila["visita"], "hora": hora or "—",
+                         "estadio": "—" if _vacio(fila["estadio"]) else str(fila["estadio"]),
+                         "arbitro": POR_CONFIRMAR if _vacio(fila["arbitro"]) else str(fila["arbitro"]),
+                         "prob": prob, "mas_2_5": texto_mas_2_5(prob)})
+    tarjetas.sort(key=lambda x: x["_orden"])
+    grupos: list[dict] = []
+    for x in tarjetas:
+        x.pop("_orden")
+        dia = x.pop("dia")
+        if not grupos or grupos[-1]["dia"] != dia:
+            grupos.append({"dia": dia, "partidos": []})
+        grupos[-1]["partidos"].append(x)
+    for g in grupos:
+        g["titulo"] = etiqueta_dia(g["dia"], len(g["partidos"]))
+    return grupos
+
+
+def titulo_vista(jornada: pd.DataFrame) -> str:
+    """«Partidos de la jornada 6», o «Partidos por jugar» si el calendario no trae jornada."""
+    j = jornada["jornada"].iloc[0] if len(jornada) else None
+    return "Partidos por jugar" if j is None or pd.isna(j) else f"Partidos de la jornada {int(j)}"
+
+
+def subtitulo_vista(grupos: list[dict]) -> str:
+    """«8 partidos · sábado 5 de diciembre y domingo 6 de diciembre · horas en hora de Chile · …»."""
+    if not grupos:
+        return ""
+    n = sum(len(g["partidos"]) for g in grupos)
+    dias = [titulo_dia(g["dia"]).lower() for g in grupos]
+    lista = dias[0] if len(dias) == 1 else ", ".join(dias[:-1]) + " y " + dias[-1]
+    return (f"{_plural(n, 'partido', 'partidos')} · {lista} · horas en hora de Chile · elige uno para ver su "
+            "previa abajo")
+
+
+def partido_elegido(claves: list[str], actual) -> str | None:
+    """El partido elegido si sigue en la jornada; si no, el primero (``None`` si no hay partidos)."""
+    if not claves:
+        return None
+    return actual if actual in claves else claves[0]
 
 
 # ---------------------------------------------------------------- pronóstico y validación
@@ -550,9 +663,10 @@ def _corto(m: pd.Series, local: str, visita: str) -> str:
 
 # ---------------------------------------------------------------- informe completo
 def informe(fila, partidos: pd.DataFrame, equipos: pd.DataFrame, eventos: pd.DataFrame, pron: pd.DataFrame,
-            validacion: pd.DataFrame, etiqueta_temporada=str) -> dict:
+            validacion: pd.DataFrame, etiqueta_temporada=str, zona: str = ZONA_CHILE) -> dict:
     """Todo lo que muestra la previa del partido ``fila`` (de ``proxima_jornada``), en la temporada del
-    partido. ``partidos`` sale de ``estadisticas.preparar`` y ``equipos`` de ``preparar_equipos``."""
+    partido. ``partidos`` sale de ``estadisticas.preparar`` y ``equipos`` de ``preparar_equipos``. ``zona``
+    es la de la liga (fecha y hora del encabezado en hora de Chile)."""
     L, V, temp = fila["local"], fila["visita"], int(fila["temporada"])
     tt = etiqueta_temporada(temp)
     p_temp = partidos[partidos["temporada"] == temp]
@@ -606,7 +720,7 @@ def informe(fila, partidos: pd.DataFrame, equipos: pd.DataFrame, eventos: pd.Dat
          "texto": f"{L} {_gep(fl)} · {V} {_gep(fv)} en sus últimos {max(len(fl), len(fv))}"},
         {"id": "q-h2h", "insignia": DATOS_REALES, "texto": h2h_corto},
     ]
-    return {"encabezado": encabezado(fila, etiqueta_temporada), "temporada": temp, "con_pronostico": con_pron,
+    return {"encabezado": encabezado(fila, etiqueta_temporada, zona), "temporada": temp, "con_pronostico": con_pron,
             "pronostico": pp, "mercados": mercados, "goles": tabla_goles(p_temp, L, V),
             "corners_tarjetas": tabla_corners_tarjetas(eq_temp, L, V), "minutos": mins, "forma": forma,
             "cara_a_cara": h2h, "valla_invicta": valla_invicta(g_temp, L, V), "arbitro": arb, "referencia_tarjetas": ref, "conclusiones": conclusiones,

@@ -140,6 +140,73 @@ def _hoy() -> pd.Timestamp:
     return pd.Timestamp.now(tz="America/Santiago").tz_localize(None).normalize()
 
 
+# ---------- vista de la fecha (S29) ----------
+CLAVE_ELEGIDO = "previa_partido"
+CSS_FECHA = (f"<style>.st-key-previa_tarjeta_elegida{{border:2px solid {ACENTO} !important;"
+             f"box-shadow:0 0 0 2px {ACENTO};background:#f7faff}}</style>")
+
+
+def _elegir(clave: str) -> None:
+    st.session_state[CLAVE_ELEGIDO] = clave
+
+
+def _tarjeta_fecha_html(p: dict, elegido: bool) -> str:
+    def equipo(nombre, lado):
+        uri = escudos.data_uri(nombre)
+        img = f"<img src='{uri}' height='28' width='28' alt=''>" if uri else ""
+        return (f"<div style='display:flex;align-items:center;gap:8px;font-weight:700;line-height:1.25'>{img}"
+                f"<span>{html.escape(nombre)}</span><span style='margin-left:auto;font-size:.7rem;color:{SEC};"
+                f"text-transform:uppercase;letter-spacing:.05em'>{lado}</span></div>")
+    arb = html.escape(p["arbitro"])
+    if p["arbitro"] == ps.POR_CONFIRMAR:
+        arb = f"<span style='font-weight:400;font-size:.8rem;color:#7a4a00'>◷ {arb}</span>"
+    estado = (f"<span style='font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:999px;"
+              f"background:{ACENTO};color:#fff;white-space:nowrap'>✓ Viendo</span>" if elegido else "")
+    return (
+        f"<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:8px'>"
+        f"<div style='line-height:1.15'><b style='font-size:1.3rem'>{html.escape(p['hora'])} h</b><br>"
+        f"<small style='font-size:.72rem;font-weight:700;color:{SEC};text-transform:uppercase;"
+        f"letter-spacing:.05em'>Hora de Chile</small></div>{estado}</div>"
+        f"<div style='display:flex;flex-direction:column;gap:5px;margin:8px 0'>{equipo(p['local'], 'Local')}"
+        f"{equipo(p['visita'], 'Visita')}</div>"
+        f"<div style='display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.82rem;"
+        f"border-top:1px solid {LINEA};padding-top:8px'><span style='color:{SEC}'>Estadio</span>"
+        f"<span style='font-weight:600'>{html.escape(p['estadio'])}</span><span style='color:{SEC}'>Árbitro</span>"
+        f"<span style='font-weight:600'>{arb}</span></div>"
+        f"<div style='display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;"
+        f"margin-top:8px;padding:7px 10px;border-radius:8px;background:#f5f7fa;font-size:.82rem'>"
+        f"<span style='color:{SEC}'>Modelo · más de 2,5 goles</span><b style='font-size:1.05rem'>"
+        f"{html.escape(p['mas_2_5'])}</b></div>")
+
+
+def vista_fecha(jornada: pd.DataFrame, pron: pd.DataFrame, zona: str) -> str:
+    """Tarjetas de los partidos de la jornada, agrupadas por día en hora de Chile, en una grilla de 4
+    columnas. Cada una tiene un botón que elige el partido. Devuelve la clave del partido elegido."""
+    grupos = ps.vista_jornada(jornada, pron, zona)
+    claves = [p["clave"] for g in grupos for p in g["partidos"]]
+    elegido = ps.partido_elegido(claves, st.session_state.get(CLAVE_ELEGIDO))
+    st.session_state[CLAVE_ELEGIDO] = elegido
+    st.markdown(CSS_FECHA, unsafe_allow_html=True)
+    st.subheader(ps.titulo_vista(jornada), anchor="partidos-de-la-fecha")
+    st.caption(ps.subtitulo_vista(grupos))
+    i = 0
+    for g in grupos:
+        dia, _, n = g["titulo"].partition(" · ")
+        st.markdown(f"<b>{html.escape(dia)}</b> <span style='color:{SEC}'>· {html.escape(n)}</span>",
+                    unsafe_allow_html=True)
+        for desde in range(0, len(g["partidos"]), 4):
+            cols = st.columns(4)
+            for col, p in zip(cols, g["partidos"][desde:desde + 4]):
+                sel = p["clave"] == elegido
+                with col.container(border=True, key="previa_tarjeta_elegida" if sel else f"previa_tarjeta_{i}"):
+                    st.markdown(_tarjeta_fecha_html(p, sel), unsafe_allow_html=True)
+                    st.button("✓ Viendo" if sel else "Ver previa", key=f"previa_ver_{i}", width="stretch",
+                              type="primary" if sel else "secondary", on_click=_elegir, args=(p["clave"],),
+                              help=f"Ver la previa de {p['local']} – {p['visita']} más abajo")
+                i += 1
+    return elegido
+
+
 # ---------- secciones ----------
 def tarjeta_partido(e: dict) -> None:
     with st.container(border=True):
@@ -151,7 +218,7 @@ def tarjeta_partido(e: dict) -> None:
         if e["arbitro"] == ps.POR_CONFIRMAR:
             arb = (f"<span style='padding:0 8px;border:1px dashed #a86a12;border-radius:999px;background:#fdf2df;"
                    f"color:#7a4a00'>◷ {arb}</span>")
-        datos_partido = [("Fecha", html.escape(e["fecha"])), ("Hora", html.escape(e["hora"])),
+        datos_partido = [("Fecha", html.escape(e["fecha"])), ("Hora de Chile", html.escape(e["hora"])),
                          ("Estadio", html.escape(e["estadio"])), ("Jornada", html.escape(e["jornada"])),
                          ("Árbitro", arb)]
         st.markdown(f"<div style='display:flex;flex-wrap:wrap;gap:6px 22px;border-top:1px solid {LINEA};"
@@ -448,14 +515,13 @@ def main():
     if len(por_jugar) == 0:
         st.info(f"{ps.SIN_PARTIDOS}. Aparecerán cuando el calendario tenga partidos sin jugar desde hoy.")
         st.stop()
-    jornada = por_jugar["jornada"].iloc[0]
-    etiqueta = "Partido de la jornada " + str(int(jornada)) if pd.notna(jornada) else "Partido por jugar"
-    elegido = st.selectbox(etiqueta, list(por_jugar["etiqueta"]), key="previa_partido")
+    zona = ps.zona_liga(datos.liga_actual())
+    elegido = vista_fecha(por_jugar, pron, zona)
     fila = por_jugar[por_jugar["etiqueta"] == elegido].iloc[0]
     L, V = fila["local"], fila["visita"]
     temp = int(fila["temporada"])
     tt = datos.etiqueta_temporada(temp)
-    inf = ps.informe(fila, partidos, equipos, eventos, pron, validacion, datos.etiqueta_temporada)
+    inf = ps.informe(fila, partidos, equipos, eventos, pron, validacion, datos.etiqueta_temporada, zona)
 
     with der:
         hasta = partidos["fecha"].max() if len(partidos) else pd.NaT

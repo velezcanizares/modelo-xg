@@ -462,3 +462,115 @@ def test_no_modifica_los_argumentos(t, fila):
     ps.informe(fila, p, e, ev, pr, va)
     for orig, cop in zip((p, e, ev, pr, va), copias):
         pd.testing.assert_frame_equal(orig, cop)
+
+
+# ================================================================ S29: vista panorámica de la fecha
+# Partidos de la jornada en tarjetas agrupadas por día, en hora de Chile, con el % de más de 2,5 goles.
+def _cal_extranjero():
+    """Jornada 14 de una liga de España (hora de Madrid, UTC+1 en diciembre; Chile está en UTC-3)."""
+    filas = [("2026-12-05", "21:00", "Real", "Betis", "Estadio Real", "Gil"),
+             ("2026-12-06", "02:00", "Sevilla", "Celta", "Estadio Sevilla", None),
+             ("2026-12-06", "18:00", "Girona", "Cádiz", "Estadio Girona", None)]
+    cal = pd.DataFrame([{"temporada": 2026, "wk": "14", "fecha": f, "hora": h, "local": l, "visita": v,
+                         "marcador": None, "estadio": e, "arbitro": a} for f, h, l, v, e, a in filas])
+    cal["fecha"] = pd.to_datetime(cal["fecha"])
+    return cal
+
+
+def test_s29_vista_agrupa_por_dia_con_hora_estadio_arbitro_y_mas_de_2_5(t):
+    sel = ps.proxima_jornada(_calendario(t), HOY)
+    grupos = ps.vista_jornada(sel, _pron(t))
+    assert [g["titulo"] for g in grupos] == ["Sábado 14 de marzo · 2 partidos"]
+    p = grupos[0]["partidos"]
+    assert [x["clave"] for x in p] == ["Alfa – Beta · sáb 14-03 · 18:00", "Gama – Delta · sáb 14-03 · 20:30"]
+    assert [(x["local"], x["visita"]) for x in p] == [(A, B), (C, D)]
+    assert [x["hora"] for x in p] == ["18:00", "20:30"]
+    assert [x["estadio"] for x in p] == ["Estadio Alfa", "Estadio Gama"]
+    assert [x["arbitro"] for x in p] == ["Por confirmar", "Pérez"]
+    assert p[0]["prob"] == pytest.approx(0.52) and p[1]["prob"] is None
+    assert [x["mas_2_5"] for x in p] == ["52,0 %", "Sin pronóstico"]
+
+
+def test_s29_titulo_del_dia_en_castellano_y_plural():
+    assert ps.titulo_dia("2026-12-05") == "Sábado 5 de diciembre"
+    assert ps.etiqueta_dia("2026-12-05", 3) == "Sábado 5 de diciembre · 3 partidos"
+    assert ps.etiqueta_dia("2026-12-06", 1) == "Domingo 6 de diciembre · 1 partido"
+    assert ps.etiqueta_dia("2026-01-14", 2) == "Miércoles 14 de enero · 2 partidos"
+
+
+def test_s29_hora_de_chile_sin_cambio_en_chile_y_convertida_en_ligas_extranjeras():
+    dia = pd.Timestamp
+    assert ps.a_hora_chile("2026-12-05", "20:30", "America/Santiago") == (dia("2026-12-05"), "20:30")
+    assert ps.a_hora_chile("2026-12-05", "21:00", "Europe/Madrid") == (dia("2026-12-05"), "17:00")
+    # cruza la medianoche: 02:00 del domingo en Madrid son las 22:00 del sábado en Chile
+    assert ps.a_hora_chile("2026-12-06", "02:00", "Europe/Madrid") == (dia("2026-12-05"), "22:00")
+    # invierno de Chile (UTC-4) frente a Buenos Aires (UTC-3)
+    assert ps.a_hora_chile("2026-07-01", "21:00", "America/Argentina/Buenos_Aires") == (dia("2026-07-01"), "20:00")
+    assert ps.a_hora_chile("2026-12-05", None, "Europe/Madrid") == (dia("2026-12-05"), None)
+    assert ps.a_hora_chile("2026-12-05", "", "Europe/Madrid") == (dia("2026-12-05"), None)
+
+
+def test_s29_zona_de_cada_liga_igual_a_la_de_bajar_espn():
+    import bajar_espn
+    assert ps.ZONAS_LIGA == {codigo: v[1] for codigo, v in bajar_espn.LIGAS.items()}
+    assert ps.zona_liga("CHI") == "America/Santiago"
+    assert ps.zona_liga("ESP") == "Europe/Madrid"
+    assert ps.zona_liga("XXX") == "America/Santiago"
+
+
+def test_s29_vista_liga_extranjera_cambia_el_dia_al_cruzar_la_medianoche():
+    sel = ps.proxima_jornada(_cal_extranjero(), pd.Timestamp("2026-12-01"))
+    grupos = ps.vista_jornada(sel, pd.DataFrame(), "Europe/Madrid")
+    assert [g["titulo"] for g in grupos] == ["Sábado 5 de diciembre · 2 partidos", "Domingo 6 de diciembre · 1 partido"]
+    assert [[(x["local"], x["hora"]) for x in g["partidos"]] for g in grupos] == [
+        [("Real", "17:00"), ("Sevilla", "22:00")], [("Girona", "14:00")]]
+    assert [x["arbitro"] for g in grupos for x in g["partidos"]] == ["Gil", "Por confirmar", "Por confirmar"]
+    assert {x["mas_2_5"] for g in grupos for x in g["partidos"]} == {"Sin pronóstico"}
+    assert ps.subtitulo_vista(grupos) == ("3 partidos · sábado 5 de diciembre y domingo 6 de diciembre · horas en "
+                                          "hora de Chile · elige uno para ver su previa abajo")
+
+
+def test_s29_mas_de_2_5_del_modelo_o_sin_pronostico(t):
+    sel = ps.proxima_jornada(_calendario(t), HOY)
+    assert ps.prob_mas_2_5(_pron(t), sel.iloc[0]) == pytest.approx(0.52)
+    assert ps.prob_mas_2_5(_pron(t), sel.iloc[1]) is None
+    assert ps.prob_mas_2_5(pd.DataFrame(), sel.iloc[0]) is None
+    assert ps.texto_mas_2_5(0.591) == "59,1 %"
+    assert ps.texto_mas_2_5(None) == "Sin pronóstico"
+    assert ps.texto_mas_2_5(float("nan")) == "Sin pronóstico"
+    assert ps.SIN_PRONOSTICO == "Sin pronóstico"
+
+
+def test_s29_partido_elegido_por_defecto_el_primero(t):
+    assert ps.partido_elegido(["a", "b"], None) == "a"
+    assert ps.partido_elegido(["a", "b"], "b") == "b"
+    assert ps.partido_elegido(["a", "b"], "z") == "a"  # p. ej. al cambiar de liga
+    assert ps.partido_elegido([], None) is None
+
+
+def test_s29_titulo_y_subtitulo_de_la_vista(t):
+    sel = ps.proxima_jornada(_calendario(t), HOY)
+    assert ps.titulo_vista(sel) == "Partidos de la jornada 6"
+    assert ps.titulo_vista(sel.assign(jornada=pd.NA)) == "Partidos por jugar"
+    assert ps.subtitulo_vista(ps.vista_jornada(sel, _pron(t))) == (
+        "2 partidos · sábado 14 de marzo · horas en hora de Chile · elige uno para ver su previa abajo")
+
+
+def test_s29_vista_no_modifica_los_argumentos(t):
+    sel, pron = ps.proxima_jornada(_calendario(t), HOY), _pron(t)
+    copias = (sel.copy(), pron.copy())
+    ps.vista_jornada(sel, pron)
+    pd.testing.assert_frame_equal(sel, copias[0])
+    pd.testing.assert_frame_equal(pron, copias[1])
+
+
+def test_s29_encabezado_de_liga_extranjera_en_hora_de_chile():
+    sel = ps.proxima_jornada(_cal_extranjero(), pd.Timestamp("2026-12-01"))
+    e = ps.encabezado(sel.iloc[1], zona="Europe/Madrid")  # Sevilla–Celta, 02:00 del domingo en Madrid
+    assert (e["fecha"], e["hora"]) == ("sábado 5 de diciembre de 2026", "22:00")
+    assert ps.encabezado(sel.iloc[1])["hora"] == "02:00"  # sin zona, como viene del calendario
+
+
+def test_s29_hora_ilegible_no_rompe_la_vista():
+    assert ps.a_hora_chile("2026-12-05", "por definir", "Europe/Madrid") == (pd.Timestamp("2026-12-05"), None)
+    assert ps.subtitulo_vista([]) == ""

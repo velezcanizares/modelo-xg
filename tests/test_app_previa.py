@@ -22,8 +22,6 @@ for ruta in (RAIZ / "app", RAIZ, Path(__file__).resolve().parent):
 from test_previa_stats import tablas  # noqa: E402
 
 ERROR_SUPABASE = "No se pudieron leer los datos de Supabase"
-OPCION_1 = "Alfa – Beta · jue 14-03 · 18:00"
-OPCION_2 = "Gama – Delta · jue 14-03 · 20:30"
 Q1_MODELO = ("Modelo: 52,0 % para «Más de 2,5 goles» (está parejo). Se dio en 40,0 % de los partidos 2026 de "
              "Alfa y en 40,0 % de los de Beta (liga: 50,0 %). Solo orientativo: este mercado no superó a las "
              "referencias en la validación.")
@@ -88,18 +86,72 @@ def _contiene(at, fragmento):
     return any(fragmento in _plano(t) for t in _textos(at))
 
 
-def _partido(at):
-    return at.selectbox(key="previa_partido")
+def _ver(at, i):
+    """Clic en «Ver previa» de la tarjeta ``i`` de la vista de la fecha (S29, reemplaza al selector)."""
+    at.button(key=f"previa_ver_{i}").click().run()
+    assert not at.exception, at.exception
+    return at
 
 
-# ================================================================ selector y encabezado
-def test_selector_con_los_partidos_de_la_proxima_jornada_y_el_primero_por_defecto(fake_db):
+def _tarjetas(at):
+    """Texto plano de cada tarjeta de partido de la vista de la fecha."""
+    return [_plano(str(m.value)) for m in at.markdown if "Modelo · más de 2,5 goles" in str(m.value)]
+
+
+# ================================================================ S29: vista panorámica de la fecha
+def test_s29_vista_de_la_fecha_reemplaza_al_selector(fake_db):
     at = _app()
-    sel = _partido(at)
-    assert list(sel.options) == [OPCION_1, OPCION_2]
-    assert sel.value == OPCION_1
-    assert sel.label == "Partido de la jornada 6"
     assert at.title[0].value == "Previa del partido"
+    assert not at.selectbox, "las tarjetas reemplazan al selector de S28"
+    assert "Partidos de la jornada 6" in [s.value for s in at.subheader]
+    assert _contiene(at, "2 partidos · jueves 14 de marzo · horas en hora de Chile · elige uno para ver su "
+                         "previa abajo")
+    assert _contiene(at, "Jueves 14 de marzo · 2 partidos")
+    t = _tarjetas(at)
+    assert len(t) == 2
+    for txt in ("18:00 h", "Hora de Chile", "Alfa", "Beta", "Local", "Visita", "Estadio Alfa", "Por confirmar",
+                "Modelo · más de 2,5 goles", "52,0 %"):
+        assert txt in t[0], txt
+    for txt in ("20:30 h", "Gama", "Delta", "Estadio Gama", "Pérez", "Sin pronóstico"):
+        assert txt in t[1], txt
+    assert "Por confirmar" not in t[1] and "Sin pronóstico" not in t[0]
+
+
+def test_s29_por_defecto_el_primero_marcado_sin_depender_del_color(fake_db):
+    at = _app()
+    assert at.button(key="previa_ver_0").label == "✓ Viendo"
+    assert at.button(key="previa_ver_1").label == "Ver previa"
+    assert "✓ Viendo" in _tarjetas(at)[0] and "✓ Viendo" not in _tarjetas(at)[1]
+    assert _contiene(at, Q1_MODELO)  # la previa de abajo es la de Alfa – Beta
+
+
+def test_s29_elegir_otra_tarjeta_muestra_su_previa(fake_db):
+    at = _ver(_app(), 1)
+    assert at.button(key="previa_ver_0").label == "Ver previa"
+    assert at.button(key="previa_ver_1").label == "✓ Viendo"
+    assert "✓ Viendo" in _tarjetas(at)[1] and "✓ Viendo" not in _tarjetas(at)[0]
+    assert not _contiene(at, Q1_MODELO)
+    assert _contiene(at, "Árbitro: Pérez")
+    assert any("Sin pronóstico del modelo para este partido" in i.value for i in at.info)
+    # se mantiene al volver a ejecutar la página (p. ej. al tocar otro control)
+    at.run()
+    assert not at.exception, at.exception
+    assert at.button(key="previa_ver_1").label == "✓ Viendo"
+
+
+def test_s29_liga_extranjera_muestra_la_hora_de_chile(fake_db):
+    fake_db.tablas["ligas"] = pd.concat([fake_db.tablas["ligas"], pd.DataFrame([{
+        "codigo": "ESP", "nombre": "LaLiga", "pais": "España", "orden": 5, "temporada_cruzada": True}])],
+        ignore_index=True)
+    at = AppTest.from_file(PAGINA, default_timeout=120)
+    at.session_state["liga"] = "ESP"
+    at.run()
+    assert not at.exception, at.exception
+    t = _tarjetas(at)
+    # 18:00 y 20:30 de Madrid (UTC+1) el 14-03-2030 son las 14:00 y 16:30 en Chile (UTC-3)
+    assert "14:00 h" in t[0] and "16:30 h" in t[1]
+    assert "18:00 h" not in " ".join(t)
+    assert _contiene(at, "Hora de Chile 14:00"), "el encabezado de la previa también va en hora de Chile"
 
 
 def test_sin_partidos_por_jugar_avisa(fake_db):
@@ -107,7 +159,7 @@ def test_sin_partidos_por_jugar_avisa(fake_db):
     fake_db.tablas["fbref_calendario"] = cal[cal["marcador"].notna() & (cal["marcador"] != "")]
     at = _app()
     assert any("No hay partidos por jugar en esta liga" in i.value for i in at.info)
-    assert not at.selectbox
+    assert not at.selectbox and not at.button
 
 
 def test_encabezado_con_arbitro_por_confirmar(fake_db):
@@ -117,9 +169,7 @@ def test_encabezado_con_arbitro_por_confirmar(fake_db):
 
 
 def test_encabezado_con_arbitro_asignado_y_muestra_baja(fake_db):
-    at = _app()
-    _partido(at).set_value(OPCION_2).run()
-    assert not at.exception
+    at = _ver(_app(), 1)
     assert _contiene(at, "Pérez")
     assert not _contiene(at, "Árbitro por confirmar")
     assert _contiene(at, "muestra baja")
@@ -185,7 +235,7 @@ def test_error_de_supabase_se_explica_sin_traceback(fake_db):
 def test_equipo_con_pocos_datos_avisa(fake_db):
     at = _app()
     assert not any("pocos datos" in w.value for w in at.warning)
-    _partido(at).set_value(OPCION_2).run()
+    _ver(at, 1)
     assert any(w.value == "Delta tiene pocos datos: no jugó la temporada 2025. Sus conclusiones son menos firmes."
                for w in at.warning)
 
