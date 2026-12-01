@@ -1,4 +1,4 @@
-# App de estadísticas: Tendencias, Equipos, Jugadores y Posiciones
+# App de estadísticas: Tendencias, Equipos, Jugadores, Posiciones y Rendimiento en X
 
 App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estadísticas de la Primera División de Chile. Tiene cuatro páginas, elegidas con `st.navigation` en `app/app.py`:
 
@@ -6,6 +6,7 @@ App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estad�
 - **Equipos** (`app/pagina_equipos.py`): tablero comparativo de córners, tarjetas, tiros y faltas por equipo, hecho sobre el boceto 03 «Tablero comparativo» (`design/equipos/03-tablero-comparativo.html`).
 - **Jugadores** (`app/pagina_jugadores.py`): goleadores, asistidores y tarjetas por jugador con su minuto.
 - **Posiciones** (`app/pagina_posiciones.py`): tabla de posiciones por temporada y hasta una jornada.
+- **Rendimiento en X** (`app/pagina_x.py`): qué posts de la cuenta de X funcionan (E14).
 
 ## Ligas (E12)
 
@@ -85,6 +86,15 @@ Usa los mismos filtros de temporada, jornadas y equipo a resaltar que Tendencias
 - Pos, equipo con escudo, PJ, G, E, P, GF, GC, DG y Pts. Orden: puntos, diferencia de gol, goles a favor.
 - Los partidos ADJ **sí cuentan** (suman puntos en la tabla oficial). No hay descuentos de puntos por sanciones: comparar con la tabla oficial antes de publicar.
 - Cálculos en `app/posiciones.py`. En **Equipos**, el control «Equipos: 6 primeros» usa esta misma tabla.
+
+## Rendimiento en X: qué muestra (E14)
+
+- **Qué mide**: las cifras públicas de cada post de la cuenta de X (vistas, respuestas, reposts, Me gusta y guardados) y los seguidores del perfil. No depende de la liga elegida.
+- **Indicadores**: seguidores (con su cambio desde la 1.ª medición), posts medidos (hilos y comentarios), vistas, tasa de interacción y vistas por hilo (suma de las vistas de todos los posts de un hilo).
+- **«Lo que aprendemos»**: frases cortas con lo que muestran los datos, cada una con su muestra (caída de vistas dentro del hilo, con o sin imagen, serie Chile u otras ligas, comentarios en otras cuentas y el post con más vistas).
+- **Gráficos y tablas**: vistas por posición en el hilo, vistas nuevas por día, comparaciones por tipo, serie, imagen y hora de publicación, y la tabla de todos los posts con su enlace.
+- **Definiciones**: interacciones = respuestas + reposts + Me gusta + guardados; tasa de interacción = interacciones ÷ vistas. Cada post se mide una vez al día (cifras acumuladas) y se usa su última medición diaria. Con menos de 5 posts (o hilos) en un grupo se marca «muestra chica»: es una pista, no una conclusión.
+- **Datos**: tablas `posts_x`, `metricas_x` y `cuenta_x` (migración `supabase/migraciones/004_metricas_x.sql`), que llena `metricas_x.py` con la lectura de X. Cálculos en `app/x_stats.py`; pruebas en `tests/test_metricas_x.py`.
 
 ## Cómo correrla localmente
 

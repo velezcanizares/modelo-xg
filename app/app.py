@@ -90,5 +90,6 @@ pagina = st.navigation([
     st.Page("pagina_posiciones.py", title="Posiciones", url_path="posiciones"),
     st.Page("pagina_pronosticos.py", title="Pronósticos", url_path="pronosticos"),
     st.Page("pagina_confiabilidad.py", title="Confiabilidad del modelo", url_path="confiabilidad"),
+    st.Page("pagina_x.py", title="Rendimiento en X", url_path="x"),
 ])
 pagina.run()
