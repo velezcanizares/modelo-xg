@@ -135,19 +135,19 @@ def base_tmp(tmp_path, monkeypatch, cargar):
     (base / "fuentes").mkdir(parents=True)
     shutil.copy(SEMILLA, base / "equivalencia_equipos.csv")
     pd.DataFrame([
-        {"temporada": 2026, "fecha": "2026-01-30", "local": "Univ. de Chile", "visita": "Audax Italiano",
+        {"temporada": 2025, "fecha": "2025-01-30", "local": "Univ. de Chile", "visita": "Audax Italiano",
          "goles_local": 0, "goles_visita": 0, "neutral": 0, "fin_partido": "F", "total_goles": 0},
     ]).to_csv(base / "resultados_chile.csv", index=False)
     pd.DataFrame([
-        {"Wk": 1.0, "Day": "Fri", "Date": "2026-01-30", "Time": "20:00", "Home": "Univ. de Chile",
+        {"Wk": 1.0, "Day": "Fri", "Date": "2025-01-30", "Time": "20:00", "Home": "Univ. de Chile",
          "Score": "0–0", "Away": "Audax Italiano", "Attendance": None, "Venue": "Estadio Nacional",
          "Referee": None, "Match Report": None, "Notes": None},
-        {"Wk": 2.0, "Day": "Sat", "Date": "2026-02-07", "Time": "18:00", "Home": "CD Limache",
+        {"Wk": 2.0, "Day": "Sat", "Date": "2025-02-07", "Time": "18:00", "Home": "CD Limache",
          "Score": "2–1", "Away": "Universidad de Concepción", "Attendance": 1500.0, "Venue": "Limache",
          "Referee": None, "Match Report": None, "Notes": None},
-    ], columns=FBREF_COLS).to_csv(base / "fuentes" / "fbref_chile_2026.csv", index=False)
+    ], columns=FBREF_COLS).to_csv(base / "fuentes" / "fbref_chile_2025.csv", index=False)
     pd.DataFrame([
-        {"temporada": 2026, "fecha": "2026-01-30", "local": "Univ. de Chile", "visita": "Audax Italiano",
+        {"temporada": 2025, "fecha": "2025-01-30", "local": "Univ. de Chile", "visita": "Audax Italiano",
          "marcador": "0–0", "match_id": "abc", "equipo": "Univ. de Chile", "condicion": "local",
          "jugador": "Jugador Uno", "jugador_id": None, "titular": 1, "posicion": "MF", "edad": "25-100",
          "minutes": 90, "goals": 0, "assists": 0, "pens_made": 0, "pens_att": 0, "shots": 1,
@@ -272,7 +272,7 @@ def test_main_equipo_sin_equivalencia_sale_con_codigo_1_sin_escribir(cargar, db_
 
 
 def test_main_valida_todas_las_temporadas_antes_de_escribir(cargar, db_falsa, base_tmp):
-    # 2026 está bien; el error está en 2024, la última temporada que se procesa
+    # 2025 está bien; el error está en 2024, la última temporada que se procesa
     pd.DataFrame([_calendario_fbref("Equipo Inventado", "Audax Italiano").iloc[0].to_dict()],
                  columns=FBREF_COLS).to_csv(base_tmp / "fuentes" / "fbref_chile_2024.csv", index=False)
     with pytest.raises(SystemExit) as salida:
@@ -320,3 +320,36 @@ def test_bajar_jugadores_homologados_local_visita_equipo(bajar, seed_dict):
     assert salida.loc[0, "local"] == "U. de Chile"
     assert salida.loc[0, "visita"] == "Deportes Limache"
     assert salida.loc[0, "equipo"] == "U. de Chile"
+
+
+# ---------------------------------------------------------------- fuente-espn S9: Chile desde el corte es de ESPN
+
+def test_main_no_toca_chile_desde_el_corte_ni_calendario_ni_planillas_2026(cargar, db_falsa, base_tmp, capsys):
+    fuentes = base_tmp / "fuentes"
+    pd.DataFrame([
+        {"temporada": 2025, "fecha": "2025-01-30", "local": "Univ. de Chile", "visita": "Audax Italiano",
+         "goles_local": 0, "goles_visita": 0, "neutral": 0, "fin_partido": "F", "total_goles": 0},
+        {"temporada": 2026, "fecha": "2026-11-28", "local": "Audax Italiano", "visita": "Univ. de Chile",
+         "goles_local": 1, "goles_visita": 0, "neutral": 0, "fin_partido": "F", "total_goles": 1},
+        {"temporada": 2026, "fecha": "2026-11-29", "local": "Univ. de Chile", "visita": "Audax Italiano",
+         "goles_local": 2, "goles_visita": 0, "neutral": 0, "fin_partido": "F", "total_goles": 2},
+    ]).to_csv(base_tmp / "resultados_chile.csv", index=False)
+    cal26 = _calendario_fbref("Univ. de Chile", "Audax Italiano")
+    cal26["Date"] = "2026-11-29"
+    cal26.to_csv(fuentes / "fbref_chile_2026.csv", index=False)
+    j = pd.read_csv(fuentes / "fbref_jugadores_partido.csv")
+    j26 = j.copy()
+    j26["temporada"], j26["fecha"] = 2026, "2026-11-28"
+    pd.concat([j, j26]).to_csv(fuentes / "fbref_jugadores_partido.csv", index=False)
+
+    cargar.main()
+
+    esc = _escrituras(db_falsa)
+    partidos = pd.concat([c["df"] for c in esc if c["tabla"] == "partidos"])
+    assert sorted(partidos["fecha"]) == ["2025-01-30", "2026-11-28"]
+    cal = [c for c in esc if c["tabla"] == "fbref_calendario"]
+    assert [c["filtros"]["temporada"] for c in cal] == [2025]
+    jug = [c for c in esc if c["tabla"] == "jugadores_partido"]
+    assert [c["filtros"]["temporada"] for c in jug] == [2025]
+    assert ("  Chile desde el 2026-11-29 es de ESPN (FECHA_CORTE_CHI): se omiten 1 partidos, "
+            "el calendario 2026 y las planillas 2026") in capsys.readouterr().out

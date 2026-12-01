@@ -41,7 +41,7 @@ SUPABASE_KEY = "sb_publishable_..."
 ```
 pip install supabase
 cd "~/Documents/Modelo XG/supabase"
-python3 cargar_supabase.py          # carga inicial de todo (se puede repetir sin duplicar)
+python3 cargar_supabase.py          # carga inicial de todo (se puede repetir sin duplicar; en Chile no toca nada desde 2026-11-29 ni el calendario y las planillas 2026)
 cd ..
 python3 bajar_espn.py CHI 2026      # Chile desde ESPN (solo desde 2026-11-29, más las planillas 2026)
 python3 bajar_soccerdata.py --probar # FBref solo para consulta: no escribe (sin --probar sale con código 1)
@@ -53,7 +53,9 @@ Desde cualquier otro equipo basta `db_supabase.leer("partidos")` con la clave pu
 - **Otras 7 ligas:** ESPN (`bajar_espn.py`, `actualizar.py`).
 - **Chile:** FBref hasta el 2026-11-28 y ESPN desde el 2026-11-29 (`FECHA_CORTE_CHI` en `fuente_chile.py`, un solo lugar). Lo anterior al corte (`partidos`, `fbref_calendario`, `eventos_partido`, `estadisticas_equipo_partido`) se queda con FBref y ningún cargador lo modifica ni lo borra. Excepción: `jugadores_partido` de Chile 2026 viene entero de ESPN (`bajar_espn.py CHI 2026` borra las filas de CHI 2026 de ambas fuentes e inserta las de ESPN). Cada partido de Chile tiene una sola fuente en cada tabla de detalle (`match_id` `espn_<id>` o hexadecimal de FBref).
 - **Scripts FBref (`bajar_soccerdata.py`, `extraer_eventos_fbref.py`): solo para consulta.** Ya no escriben en Supabase; sin `--probar` / `--simular` terminan con código 1 y el mensaje «Chile se carga desde ESPN desde el 2026-11-29 (FECHA_CORTE_CHI); este script quedó solo para consulta.»
-- ESPN no entrega `centros`, `intercepciones` ni `fueras_de_juego`: en las filas ESPN quedan vacías (nunca 0) y la app las promedia sin contar los vacíos.
+- `centros`, `intercepciones` y `fueras_de_juego`: si ESPN los entrega se guardan con su valor (incluido el 0 real); si no, quedan vacíos (nunca 0) y la app los promedia sin contar los vacíos.
+- `bajar_espn.py CHI <temporada>` revisa antes de borrar nada que ESPN haya traído todos los partidos de Chile que ya están en la base desde el corte (y, en 2026, todos los que tienen planilla). Si falta alguno, no escribe nada, muestra «CHI <temporada>: no se escribe nada; ESPN no trajo <n> partidos que ya están en <tabla>: …» y termina con código 1. Se vuelve a correr cuando ESPN los entregue.
+- `cargar_supabase.py` no sube partidos de Chile con fecha ≥ corte ni reemplaza el calendario y las planillas de 2026, que son de ESPN.
 
 ## Catálogo de equipos
 

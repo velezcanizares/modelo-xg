@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ## [Sin publicar]
 
 ### Cambiado
+- Protecciones de la carga de Chile (F3 de `odd/tasks/fuente-espn.md`, S6, S8 y S9): `bajar_espn.py CHI` no borra ni escribe nada si ESPN no trajo partidos que ya están en la base desde el corte o planillas de 2026, y sale con código 1 con la lista de partidos que faltan. `supabase/cargar_supabase.py` ya no sube partidos de Chile desde el 2026-11-29 ni reemplaza el calendario y las planillas de 2026. `centros`, `intercepciones` y `fueras_de_juego` se guardan cuando ESPN los entrega. Pruebas nuevas en `tests/test_fuente_espn.py` (6) y `tests/test_homologar_al_escribir.py` (1).
 - Chile desde ESPN desde la jornada 29 de 2026 (F1 de `odd/tasks/fuente-espn.md`, S3–S6): `FECHA_CORTE_CHI = 2026-11-29` en `fuente_chile.py`. `actualizar.py` trata a Chile como las demás ligas pero solo escribe partidos con fecha ≥ corte (`espn_<id>`, una sola fuente por partido) y no toca lo anterior (FBref). `bajar_espn.py` ya no bloquea Chile: escribe solo desde el corte más `jugadores_partido` de 2026 completo (reemplaza las filas de ambas fuentes); una temporada anterior al corte no escribe nada. `bajar_soccerdata.py` y `extraer_eventos_fbref.py` quedaron solo para consulta: sin `--probar`/`--simular` salen con código 1 y no escriben. `preparar_equipos` conserva vacíos `centros`, `intercepciones` y `fueras_de_juego` (ESPN no los entrega). Pruebas en `tests/test_fuente_espn.py`.
 
 ### Agregado

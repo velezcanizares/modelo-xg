@@ -590,9 +590,98 @@ def test_bajar_espn_chile_equipo_desconocido_no_escribe(monkeypatch):
 def test_bajar_espn_chile_escribe_nombres_canonicos(monkeypatch):
     db = _BaseFalsa(_tablas_base())
     monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
-    _mock_espn(monkeypatch, _eventos_chi_nombres_espn())
+    # carga completa (S8), con N (1006) bajo los nombres de ESPN
+    _mock_espn(monkeypatch, [e for e in _eventos_chi() if e["id"] != "1006"] + _eventos_chi_nombres_espn())
     assert be.main(["CHI", "2026"]) == 0
     j = db.t["jugadores_partido"]
     j = j[j["match_id"] == "espn_1006"]
     assert len(j) and set(j["local"]) == {"U. de Chile"} and set(j["visita"]) == {"Everton"}
     assert set(j["equipo"]) <= {"U. de Chile", "Everton"}
+
+
+# ----------------------------------------------------------------------------- S8: cargas incompletas
+def test_corte_borde_medianoche_santiago():  # S3
+    for utc, n in (("2026-11-29T02:59Z", 0), ("2026-11-29T03:00Z", 1)):
+        p = be.leer_partido(_evento_chi(9001, utc, "Palestino", "Cobresal"), ESPN_ENG["resumen"], "CHI", 2026)
+        assert len(be.recortar_chile(be.construir_tablas([p])[0], 2025)["partidos"]) == n
+
+
+def _base_con_jornada_29_fbref():
+    base = _tablas_base()
+
+    def add(t, r):
+        base[t] = pd.concat([base[t], _df([r])], ignore_index=True)
+
+    add("partidos", _partido(2026, "2026-11-29", "Palestino", "Cobresal", 0, 0))
+    add("fbref_calendario", _cal(2026, "2026-11-29", "Palestino", "Cobresal", "0–0",
+                                 "https://fbref.com/en/matches/abcd0001"))
+    add("eventos_partido", _ev(2026, "2026-11-29", "abcd0001", "Palestino", "Cobresal", "Palestino", "amarilla", 3))
+    add("estadisticas_equipo_partido",
+        _st(2026, "2026-11-29", "abcd0001", "Palestino", "Cobresal", "Palestino", "local", 50))
+    add("jugadores_partido", _jug(2026, "2026-11-29", "abcd0001", "Palestino", "Cobresal", "Palestino", "FB P"))
+    return base
+
+
+def test_actualizar_reemplaza_fbref_de_jornada_29_sin_dos_fuentes(monkeypatch):  # S3, S4 (R3-001)
+    base = _base_con_jornada_29_fbref()
+    db = _BaseFalsa(base)
+    _mock_espn(monkeypatch, _eventos_chi())
+    a.actualizar_todo(db, ["CHI"], origen="t", log=lambda *_: None, hoy=date(2026, 12, 5))
+    for t in TABLAS_DETALLE:
+        d = db.t[t]
+        assert set(d[d["fecha"] == "2026-11-29"]["match_id"]) == {"espn_1008"}
+        _una_sola_fuente(d)
+    for t in ("partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido"):
+        assert _antes_del_corte(db.t[t]) == _antes_del_corte(base[t])
+
+
+def test_bajar_espn_reemplaza_fbref_de_jornada_29_sin_dos_fuentes(monkeypatch):  # S3, S4 (R3-001)
+    base = _base_con_jornada_29_fbref()
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, _eventos_chi())
+    assert be.main(["CHI", "2026"]) == 0
+    for t in TABLAS_DETALLE:
+        d = db.t[t]
+        assert set(d[d["fecha"] == "2026-11-29"]["match_id"]) == {"espn_1008"}
+        _una_sola_fuente(d)
+    for t in ("partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido"):
+        assert _antes_del_corte(db.t[t]) == _antes_del_corte(base[t])
+
+
+def test_bajar_espn_chile_es_idempotente(monkeypatch):  # S3, S4
+    db = _BaseFalsa(_tablas_base())
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, _eventos_chi())
+    assert be.main(["CHI", "2026"]) == 0
+    snap = {k: _filas(v) for k, v in db.t.items()}
+    assert be.main(["CHI", "2026"]) == 0
+    assert {k: _filas(v) for k, v in db.t.items()} == snap
+
+
+def _escrituras(db):
+    return [e for e in db.escrituras if e[0] != "insertar"]
+
+
+def test_bajar_espn_chile_sin_un_partido_posterior_al_corte_no_escribe_nada(monkeypatch, capsys):  # S8 (R4-001)
+    base = _tablas_base()
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, [e for e in _eventos_chi() if e["id"] != "1004"])  # falta D (2026-12-01)
+    assert be.main(["CHI", "2026"]) == 1
+    assert ("CHI 2026: no se escribe nada; ESPN no trajo 1 partidos que ya están en partidos: "
+            "U. Católica–Ñublense (2026-12-01)") in capsys.readouterr().out
+    assert _escrituras(db) == []
+    assert {k: _filas(v) for k, v in db.t.items()} == {k: _filas(v) for k, v in base.items()}
+
+
+def test_bajar_espn_chile_sin_un_partido_con_planilla_2026_no_escribe_nada(monkeypatch, capsys):  # S8 (R3-002)
+    base = _tablas_base()
+    db = _BaseFalsa(base)
+    monkeypatch.setitem(sys.modules, "db_supabase", db.modulo())
+    _mock_espn(monkeypatch, [e for e in _eventos_chi() if e["id"] != "1001"])  # falta A, con planilla FBref
+    assert be.main(["CHI", "2026"]) == 1
+    assert ("CHI 2026: no se escribe nada; ESPN no trajo 1 partidos que ya están en jugadores_partido: "
+            "Colo-Colo–U. de Chile (2026-11-20)") in capsys.readouterr().out
+    assert _escrituras(db) == []
+    assert {k: _filas(v) for k, v in db.t.items()} == {k: _filas(v) for k, v in base.items()}

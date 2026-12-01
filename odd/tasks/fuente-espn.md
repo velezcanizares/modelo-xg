@@ -17,7 +17,7 @@ Equipo: orquestador (Opus 5.5), `implementador` (Sonnet 5.5) y `explorador` (Hai
   - **`actualizar.py`:** Chile usa el mismo camino ESPN que las demás ligas, respetando S3: nunca borra ni reemplaza filas de Chile con fecha < corte, salvo las planillas de 2026.
   - **Scripts FBref de Chile** (`bajar_soccerdata.py`, `extraer_eventos_fbref.py`): ya no escriben en Supabase. Sin `--simular`, terminan con código 1 y el mensaje exacto "Chile se carga desde ESPN desde el 2026-11-29 (FECHA_CORTE_CHI); este script quedó solo para consulta." El modo `--simular` sigue funcionando.
 - **S6** App y modelo:
-  - **Columnas sin dato en ESPN** (`centros`, `intercepciones`, `fueras_de_juego`): en las filas ESPN quedan vacías, nunca en 0. La app las muestra como "—" o las promedia sin contar los vacíos.
+  - **Columnas `centros`, `intercepciones` y `fueras_de_juego`:** si ESPN las trae se guardan con su valor (incluido el 0 real); si no las trae, quedan vacías, nunca en 0. La app promedia sin contar los vacíos. (Decisión del usuario en L7; antes decía que en ESPN siempre quedaban vacías, pero ESPN las trae en el 100 % de las filas de las otras 7 ligas, L5.)
   - **Modelo:** sigue funcionando con las dos fuentes, porque las variables que usa coinciden entre FBref y ESPN.
 - **S7** Migración de datos, por MCP y después de que el código esté en `main`:
   1. Respaldo en CSV de las filas de Chile que se van a borrar (local, fuera de git).
@@ -25,11 +25,18 @@ Equipo: orquestador (Opus 5.5), `implementador` (Sonnet 5.5) y `explorador` (Hai
   3. Planillas de Chile 2026: borrar las filas FBref e insertar todas las de ESPN.
   4. Verificar S4 (0 partidos con dos fuentes), el cruce de goles con marcador en todos los partidos y los conteos por temporada.
 
+- **S8** Protección ante cargas incompletas de `bajar_espn.py` para Chile (avisos R3-002 y R4-001 de la revisión, L6; decisión del usuario en L7):
+  - Antes de borrar nada, para cada tabla (`partidos`, `fbref_calendario`, `eventos_partido`, `estadisticas_equipo_partido`), todo partido (fecha, local, visita) de Chile que ya está en la base con fecha ≥ corte tiene que venir en la carga nueva. Para `jugadores_partido` de 2026, lo mismo con todos los partidos de la temporada que ya tienen planilla.
+  - Si falta alguno, no se escribe ni se borra nada de Chile en esa temporada, se informa "CHI <temporada>: no se escribe nada; ESPN no trajo <n> partidos que ya están en <tabla>: <local>–<visita> (<fecha>), …" (hasta 8) y el script termina con código 1.
+  - Pruebas: los tres casos que propuso el verificador (borde de medianoche en Santiago, jornada 29 con filas FBref que pasan a ESPN sin dos fuentes, e idempotencia de `bajar_espn CHI 2026`), más una carga ESPN incompleta que no escribe nada.
+- **S9** `supabase/cargar_supabase.py` respeta S3 (aviso 2 del verificador, L5; decisión del usuario en L7): no sube partidos de Chile con fecha ≥ corte, no reemplaza el calendario de la temporada 2026 ni las planillas de 2026 (que son de ESPN) y lo informa en la salida. Las temporadas anteriores se cargan igual que antes.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
 |---|---|---|---|---|
-| F1 | S3-S6 | explorador RED → implementador → GREEN + docs | en curso | — |
+| F1 | S3-S6 | explorador RED → implementador → GREEN + docs | hecho; verificado (L5) y revisión nativa aprobada (L6) | 216c7af, ede49f1 |
+| F3 | S6, S8, S9 | protecciones, cargar_supabase y texto de S6: orquestador inline, RED → GREEN + docs (Risk: item 1) | hecho (805 passed) | rama fix/espn-protecciones |
 | F2 | S7 | migración por MCP con respaldo y verificación (Risk: item 1) | pendiente | — |
 
 ## Log
@@ -38,3 +45,6 @@ Equipo: orquestador (Opus 5.5), `implementador` (Sonnet 5.5) y `explorador` (Hai
 - **L2** Exploración (solo lectura): `bajar_espn.py` (histórico, excluye Chile en `:468-469`) y `actualizar.py` (incremental, con rama propia de Chile en `:251-282`). Las actualizaciones automáticas no están en el repo. Duplicados: los `match_id` hexadecimales de FBref y los "espn_" de ESPN nunca se reemplazan entre sí.
 - **L3** Comparación real FBref frente a ESPN (2 partidos del 28-11, 4 equipos): córners, faltas, tiros y tiros al arco idénticos; posesión igual salvo redondeo; tarjetas totales iguales. Nombres de jugadores con coincidencia exacta del 81 % al 94 % (por ejemplo, "pepe" y "gedeon diaz" difieren).
 - **L4** (usuario): eligió el corte en la jornada 29 con las planillas de 2026 desde ESPN, y que el cambio lo haga este equipo.
+- **L5** Verificación independiente de F1 (gentle-ai-verify): S3, S4 y S5 cumplidos, 804 passed. Probó por consulta de solo lectura que ESPN trae centros, intercepciones y fueras de juego en el 100 % de las filas de las otras 7 ligas, lo que contradice el texto de S6. Avisos: `bajar_soccerdata.py` usa `--probar` (no `--simular`); `supabase/cargar_supabase.py` todavía reemplaza la temporada completa de Chile desde los CSV de FBref y rompería S3; una planilla de un partido que ESPN descarta se pierde.
+- **L6** Revisión nativa aprobada (lineage review-84bf4ece460366f8), con 3 avisos: R3-001 (falta la prueba de un partido posterior al corte con filas FBref), R3-002 (el reemplazo de planillas 2026 no revisa que la carga esté completa) y R4-001 (`borrar_desde_corte` borra partidos que la corrida no repone si ESPN falla).
+- **L7** (usuario, cuestionario): S6 "Guardar los valores reales"; protecciones "Sí, agregar protecciones"; `cargar_supabase.py` "Bloquear Chile después del corte"; copias del Finder con " 2" "Sí, borrarlas" (107 archivos no versionados, borrados).

@@ -532,9 +532,37 @@ def recortar_chile(tablas: dict[str, pd.DataFrame], temporada: int) -> dict[str,
     return out
 
 
+class CargaIncompleta(Exception):
+    """ESPN no trajo partidos que ya están en la base: escribir borraría datos que no se reponen."""
+
+
+def _claves(df: pd.DataFrame) -> set[tuple[str, str, str]]:
+    if not len(df):
+        return set()
+    return {(str(f)[:10], l, v) for f, l, v in df[["fecha", "local", "visita"]].itertuples(index=False)}
+
+
+def revisar_carga_completa(db, tablas: dict[str, pd.DataFrame], temporada: int) -> None:
+    """Antes de borrar nada: todo partido de Chile que ya está en la base desde el corte (y, en la temporada de
+    planillas ESPN, todo partido con planilla) tiene que venir en ``tablas``. Si no, ``CargaIncompleta``."""
+    corte = FECHA_CORTE_CHI.isoformat()
+    revisar = ["partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido",
+               "jugadores_partido"]
+    for tabla in revisar:
+        previas = _claves(db.leer(tabla, liga="CHI", temporada=int(temporada), columnas="fecha,local,visita"))
+        if not (tabla == "jugadores_partido" and int(temporada) == TEMPORADA_PLANILLAS_ESPN_CHI):
+            previas = {k for k in previas if k[0] >= corte}
+        faltan = sorted(previas - _claves(tablas[tabla]))
+        if faltan:
+            raise CargaIncompleta(
+                f"CHI {temporada}: no se escribe nada; ESPN no trajo {len(faltan)} partidos que ya están en "
+                f"{tabla}: " + ", ".join(f"{l}–{v} ({f})" for f, l, v in faltan[:8]))
+
+
 def escribir_chile(tablas: dict[str, pd.DataFrame], temporada: int) -> None:
-    """``tablas`` ya recortadas con ``recortar_chile``."""
+    """``tablas`` ya recortadas con ``recortar_chile``. Antes de escribir, ``revisar_carga_completa``."""
     import db_supabase as db  # noqa: PLC0415
+    revisar_carga_completa(db, tablas, temporada)
     for tabla in ("partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido"):
         df = tablas[tabla]
         borrar_desde_corte(db, tabla, "CHI", temporada, df["fecha"])
@@ -610,7 +638,11 @@ def main(argv=None) -> int:
                 print(f"  CHI {t}: se escribe solo desde el {FECHA_CORTE_CHI} ({len(rec['partidos'])} partidos)"
                       + (", más las planillas de toda la temporada" if t == TEMPORADA_PLANILLAS_ESPN_CHI else ""))
                 if not a.simular:
-                    escribir(tablas, liga, t)
+                    try:
+                        escribir(tablas, liga, t)
+                    except CargaIncompleta as e:
+                        print(e)
+                        errores += 1
             elif not a.simular and n["partidos"]:
                 escribir(tablas, liga, t)
     return 1 if errores else 0
