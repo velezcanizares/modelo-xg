@@ -1,8 +1,9 @@
-# App de estadísticas: Tendencias, Equipos, Jugadores y Posiciones
+# App de estadísticas: Tendencias, Previa del partido, Equipos, Jugadores y Posiciones
 
-App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estadísticas de la Primera División de Chile. Tiene cuatro páginas, elegidas con `st.navigation` en `app/app.py`:
+App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estadísticas de la Primera División de Chile. Sus páginas se eligen con `st.navigation` en `app/app.py`:
 
 - **Tendencias** (`app/pagina_tendencias.py`): tendencias de goles y localía, hechas sobre el boceto 03 «Por mercado» (`design/tendencias-liga/03-por-mercado.html`).
+- **Previa del partido** (`app/pagina_previa.py`, url `previa`, segunda en el menú): informe guiado de un partido por jugar, hecho sobre el boceto 03 «Informe guiado» (`design/previa-partido/03-informe-guiado.html`).
 - **Equipos** (`app/pagina_equipos.py`): tablero comparativo de córners, tarjetas, tiros y faltas por equipo, hecho sobre el boceto 03 «Tablero comparativo» (`design/equipos/03-tablero-comparativo.html`).
 - **Jugadores** (`app/pagina_jugadores.py`): goleadores, asistidores y tarjetas por jugador con su minuto.
 - **Posiciones** (`app/pagina_posiciones.py`): tabla de posiciones por temporada y hasta una jornada.
@@ -34,6 +35,27 @@ App Streamlit de `app/` que lee la base de Supabase del proyecto y dibuja estad�
 - **Escudos**: `escudos/<equipo>.png`, en la raíz del repo. Se generan con `python3 bajar_imagenes.py --todos --solo-escudos` y van al repo de GitHub. Donde aparecen: ranking por equipo, tablas por equipo, localía por equipo y junto al equipo elegido en «Forma de <equipo>». Un equipo sin escudo se muestra solo con el nombre, y si la carpeta no existe la página sigue igual.
 - **Histórico**: solo aparece como línea punteada de referencia en los gráficos de la temporada elegida. No hay gráficos de evolución por temporada ni de localía por temporada.
 - Las tablas de cada gráfico están en «Ver tabla de datos». Los números usan coma decimal.
+
+## Previa del partido: qué muestra (E7, S28)
+
+Usa la liga elegida en la barra lateral. Todo se calcula sobre la temporada del partido, sin partidos ADJ.
+
+- **Partidos de la jornada <n>** (S29, vista panorámica de la fecha; reemplaza al selector de S28): todos los partidos por jugar de la próxima jornada (filas de `fbref_calendario` sin marcador y con fecha desde hoy; la jornada es la del primero por fecha y hora, y si el calendario no trae jornada, los 7 días desde ese partido, con el título «Partidos por jugar»). Van en tarjetas agrupadas por día («Sábado 5 de diciembre · 3 partidos»), en una grilla de 4 columnas (Streamlit las apila en pantallas angostas). Cada tarjeta lleva la hora rotulada «Hora de Chile», escudos, local y visita, estadio, árbitro o «Por confirmar» y el dato del modelo «Modelo · más de 2,5 goles» de `pronosticos_ml` («59,1 %»), o «Sin pronóstico». El botón «Ver previa» elige el partido y abre su previa debajo; el elegido dice «✓ Viendo» y tiene un borde más grueso. Por defecto, el primero por fecha y hora. Sin partidos por jugar: «No hay partidos por jugar en esta liga».
+- **Hora de Chile**: `fbref_calendario` guarda fecha y hora en la hora local de la liga (FBref en Chile; `bajar_espn.py` convierte el instante UTC de ESPN a la zona de `bajar_espn.LIGAS`). La app ubica fecha + hora en la zona de la liga (`previa_stats.ZONAS_LIGA`, igual a la de `bajar_espn.LIGAS`) y la convierte a America/Santiago, como `modelo_app.hora_chile`, con horario de verano. Chile queda igual; en las ligas extranjeras el día puede cambiar (las 02:00 del domingo en Madrid son las 22:00 del sábado en Chile), y las tarjetas se agrupan por el día en Chile. El encabezado de la previa usa la misma hora.
+- **Encabezado**: escudos, local y visita, fecha larga, hora de Chile, estadio, jornada y temporada, y árbitro, o «Por confirmar». A la derecha, «Datos hasta el <fecha> · <n> partidos de <temporada>» y la fecha del pronóstico del modelo.
+- **Índice** «Preguntas del informe» en la barra lateral, con enlaces a cada sección, y el bloque **«En 30 segundos»** con una línea por pregunta y su insignia: «✓ Confiable», «≈ Orientativo», «◐ Confiable en parte» o «● Datos reales».
+- **Las 8 preguntas**, cada una con su conclusión de una línea arriba del gráfico, un expander «Ver los datos como tabla» y otro «¿Cómo leer esta sección?»:
+  1. ¿Habrá más de 2,5 goles? Más de 1,5 / 2,5 / 3,5: modelo, % de los partidos de cada equipo en la temporada, cara a cara desde 2020 y la liga punteada; goles esperados por el modelo.
+  2. ¿Ambos marcan? Ambos marcan, cada equipo marca y más de 1,5 propios; valla invicta de cada equipo frente a la liga.
+  3. ¿En qué minutos suelen caer los goles? % de los goles de un equipo y de los que recibe el otro por tramo (0-15 … 76-90+), con la liga punteada; un selector cambia qué equipo ataca.
+  4. ¿Cuántos córners habrá? Propios de cada equipo (3,5 / 4,5 / 5,5) y del partido (8,5 / 9,5 / 10,5).
+  5. ¿Cuántas tarjetas habrá? Del partido (3,5 / 4,5 / 5,5) y de cada equipo (1,5 / 2,5); árbitro: tarjetas por partido, % sobre 4,5 y n en la temporada y desde la primera con datos, con «muestra baja» bajo 8 partidos. Sin árbitro, «Árbitro por confirmar» y la referencia de la liga.
+  6. ¿Cómo llegan los dos equipos? Últimos 5 de cada uno, o el local de local y la visita de visita (fecha, rival con escudo, cancha, marcador, G/E/P, goles, ✓/✗ más de 2,5 y ambos marcan, córners y tarjetas).
+  7. ¿Qué dice el cara a cara? Partidos desde 2020 con sus goles y la línea de 2,5; victorias por equipo, sin importar la cancha.
+  8. ¿Qué dice el modelo en todos los mercados? Los 24 mercados con «Modelo: más / sí», «Menos / no» (1 − probabilidad), % de cada equipo, liga y validación; filtro por familia y «Solo los <k> confiables».
+- **Pronóstico**: de `pronosticos_ml` para ese partido. Confiables: los mercados que en `validacion_ml` mejoran a `liga` y a `liga_condicion`; las conclusiones de los demás terminan en «Solo orientativo: este mercado no superó a las referencias en la validación.».
+- **Estados**: «Cargando la previa desde Supabase…» mientras carga; si Supabase falla, «No se pudieron leer los datos de Supabase: …» con qué revisar. Sin pronóstico (ligas sin modelo), las conclusiones salen solo de frecuencias, con el aviso «Sin pronóstico del modelo para este partido: …». Un equipo con menos de 5 partidos en la temporada o que no jugó la temporada anterior de la liga lleva el aviso «<equipo> tiene pocos datos: … Sus conclusiones son menos firmes.».
+- Cálculos en `app/previa_stats.py` (sin Streamlit), que reutiliza `estadisticas`, `equipos_stats` y `modelo_app`; gráficos `previa_barras`, `previa_minutos` y `previa_cara_a_cara` en `app/graficos.py`. Pruebas en `tests/test_previa_stats.py` y `tests/test_app_previa.py`.
 
 ## Equipos: qué muestra
 

@@ -1,0 +1,28 @@
+{
+  "title": "Previa de un partido",
+  "brief": "Previa de un partido por jugar de la Primera División de Chile para apostadores: pronóstico del modelo por mercado, forma, goles, córners y tarjetas, cara a cara y árbitro (S27 de odd/tasks/app-estadisticas.md)",
+  "feature": "odd/tasks/app-estadisticas.md",
+  "artboards": [
+    {
+      "file": "01-tablero-mercados.html",
+      "title": "Tablero de mercados",
+      "tradeoff": "Va directo a la apuesta (modelo frente a frecuencia real por mercado); el contexto de los equipos queda en segundo plano",
+      "width": 1440,
+      "height": 4860
+    },
+    {
+      "file": "02-cara-a-cara.html",
+      "title": "Cara a cara en espejo",
+      "tradeoff": "Comparar local y visita es inmediato; los mercados del modelo quedan menos destacados",
+      "width": 1440,
+      "height": 3960
+    },
+    {
+      "file": "03-informe-guiado.html",
+      "title": "Informe guiado",
+      "tradeoff": "Cuenta una historia con conclusiones claras y abre con la vista panorámica de la fecha; es más largo y menos escaneable",
+      "width": 1440,
+      "height": 11540
+    }
+  ]
+}

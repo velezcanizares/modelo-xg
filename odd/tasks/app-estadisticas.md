@@ -157,6 +157,44 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - **Cálculos:** funciones puras en `app/equipos_stats.py` sobre las filas de `preparar_equipos`, con pruebas pytest. Hay que agregar el total de goles donde haga falta.
   - **Estados:** con menos partidos que la ventana se muestran los que haya. Sin equipo elegido, nada cambia. Mismos estados de S12.
 
+- **S27** E7, bocetos de la previa de un partido (decisión del orquestador a partir de S3, S4, S5 y L4, con la opción aceptada en L36). Van en `design/previa-partido/`, con tres direcciones de 1440 px que difieran en estructura y con datos reales en `design/previa-partido/datos-reales.json`.
+  - **Partido de ejemplo:** uno por jugar de la próxima jornada de Chile que tenga pronóstico en `pronosticos_ml`.
+  - **Contenido de la previa (todas las direcciones):**
+    - **Encabezado:** escudos, equipos, fecha, hora, estadio, jornada y árbitro si está asignado. Selector de partido de la próxima jornada.
+    - **Pronóstico del modelo** (`pronosticos_ml`): probabilidades de los mercados de goles (más/menos 1,5/2,5/3,5, ambos marcan, goles por equipo), tarjetas y córners. Los 5 mercados que superan a las referencias en la validación (M3: córners por equipo) se marcan como confiables; el resto se muestra como orientativo.
+    - **Forma:** últimos 5 partidos de cada equipo (G/E/P, marcador, más de 2,5, ambos marcan), más la forma del local como local y la de la visita como visita.
+    - **Goles en la temporada:** a favor y en contra por partido, % más de 2,5, ambos marcan y valla invicta, comparados con la liga, más minutos de gol por tramo (los de S17).
+    - **Córners y tarjetas** por equipo, a favor y en contra por partido.
+    - **Cara a cara** desde 2020: resultados y promedio de goles.
+    - **Árbitro:** tarjetas por partido, % sobre 4,5 y n partidos; muestra baja si tiene menos de 8.
+    - Estados: sin pronóstico, sin árbitro asignado y equipo recién ascendido con pocos datos.
+  - **Direcciones:** `01-tablero-mercados` (mercados primero: tarjetas por mercado con la probabilidad del modelo frente a la frecuencia real de cada equipo); `02-cara-a-cara` (comparación espejo, local a la izquierda y visita a la derecha, fila por estadística); `03-informe-guiado` (secciones como preguntas de apuesta con una conclusión arriba de cada gráfico).
+  - Paleta y estilo de la app (S11). Sin URLs externas: los escudos van embebidos desde el JSON.
+
+- **S28** (usuario, eligió en el cuestionario): "03 · Informe guiado". Se implementa `design/previa-partido/03-informe-guiado.html` como página nueva de la app. El boceto es la especificación visual: sus partes se llevan a los componentes y estilos que ya usa la app, sin copiar su HTML. Decisiones del orquestador:
+  - **Navegación:** página "Previa del partido" (`app/pagina_previa.py`, url `previa`), segunda en el menú, después de Tendencias. Usa la liga elegida en la barra lateral.
+  - **Selector:** partidos por jugar de la próxima jornada de la liga (filas de `fbref_calendario` sin marcador y con fecha desde hoy). Por defecto, el primero por fecha y hora. Si no hay partidos por jugar, se avisa "No hay partidos por jugar en esta liga".
+  - **Contenido:** el de S27 para el partido elegido y la temporada en curso, calculado con funciones puras en `app/previa_stats.py` (sin Streamlit) y probado con pytest. Se reutiliza lo que ya existe en `app/estadisticas.py` y `app/equipos_stats.py`.
+    - Encabezado: escudos, fecha, hora, estadio, jornada y árbitro, o "Por confirmar".
+    - Índice de preguntas y bloque "En 30 segundos".
+    - Las 8 preguntas del boceto, cada una con su conclusión de una línea arriba del gráfico y su tabla en un expander.
+  - **Pronóstico:** se lee de `pronosticos_ml` para ese partido; "menos de" es 1 − prob. Los mercados confiables salen de `validacion_ml` (los que superan a las dos referencias). Las conclusiones de mercados orientativos no se presentan como señal fuerte.
+  - **Árbitro:** si está asignado, sus tarjetas por partido, el % sobre 4,5 y n (con "muestra baja" bajo 8). Si no, "Por confirmar" más la referencia de la liga. El ejemplo ilustrativo del boceto no va en la app.
+  - **Estados (S12):**
+    - Cargando y error de Supabase, como en el resto de la app.
+    - Sin pronóstico: las conclusiones salen solo de frecuencias, con un aviso. Es el caso de las ligas sin modelo.
+    - Equipo con pocos datos: menos de 5 partidos en la temporada o sin la temporada anterior; se avisa.
+  - El boceto usa interruptores de estado solo de demostración; esos no van en la app.
+
+- **S29** (usuario, literal): "me gustaria que agregues una vista de los partidos de la siguiente fecha, para tener una vista panorámica con la hora que se juega en chile (asi como tenía uno de los otros bocetos). Respecto a 1: agrega el cambio, vemos el boceto nuevo y si se aprueba publicamos." Decisiones del orquestador:
+  - Primero se itera el boceto `design/previa-partido/03-informe-guiado.html`; la implementación espera a que el usuario apruebe el boceto nuevo.
+  - **Vista panorámica de la fecha** arriba de la previa, antes del partido elegido: todos los partidos de la próxima jornada en tarjetas agrupadas por día, con escudos, equipos, hora de Chile (America/Santiago, rotulada "hora de Chile"), estadio y árbitro o "por confirmar". Cada tarjeta lleva un dato rápido del modelo, el % de más de 2,5 goles, o "sin pronóstico".
+  - Al elegir una tarjeta se abre su previa debajo; reemplaza al selector actual. El partido elegido queda marcado sin depender solo del color.
+  - A 1440 px, una grilla de 4 columnas; en pantallas angostas, 1 o 2 columnas.
+  - En la app, la hora de las ligas extranjeras se convierte a hora de Chile (mismo criterio que `hora_chile` del proyecto).
+
+- **S30** (usuario, literal, tarea futura): "como tarea futura, quiero que mejoremos los botones de actualizar, por si muchos usuarios lo aprietan al mismo tiempo la aplicación no colapse". Contexto: hoy `actualizar.puede_correr` impone una espera de 15 minutos entre corridas, consultando la tabla `actualizaciones`, pero dos clics simultáneos pueden pasar el chequeo antes de que exista el registro de la corrida. Se define al retomarla.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -164,16 +202,17 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E1 | S5-S8 | bocetos (implementador, uno por artboard) → el orquestador revisa y abre el canvas → el usuario elige | hecho: eligió 03 | a176496 |
 | E2a | S10, S4 | `app/estadisticas.py`: explorador RED → implementador → explorador GREEN | hecho (152 passed) | ver git log |
 | E2b | S9, S11-S13 | `app/app.py` + gráficos Plotly + tema + requirements: implementador → explorador prueba con AppTest y documenta | hecho (163 passed) | ver git log |
-| E3 | S2 | publicación en Streamlit Cloud | pendiente | — |
+| E3 | S2 | publicación en Streamlit Cloud | hecho: https://modelo-xg-chile.streamlit.app (L30) | — |
 | E4 | S16 | `extraer_eventos_fbref.py` + tablas nuevas: explorador RED → implementador → explorador GREEN + docs; el usuario crea las tablas y corre `--simular` y la carga | hecho: cargado en Supabase por MCP (L16) | ver git log |
 | E2c | S14, S15, S17 | rediseño de Tendencias (temporada actual, mapa de calor, forma, localía por equipo, escudos) | hecho (271 passed) | ver git log |
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
 | E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22-S24 (371 passed) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19, S25 | página Jugadores (PR #1 + lo que falta): explorador RED → implementador → explorador GREEN + docs | hecho (402 passed) | e298a37 (PR #1) + ver git log |
 | E6 | S5, S26 | ficha de equipo: goles y forma reciente en la ficha de S23 (worker: RED → GREEN + docs; revisión visual del orquestador) | hecho (831 passed) | 5f231bf |
-| E7 | S5 | previa de un partido | pendiente | — |
-| E8 | S5 | confiabilidad del modelo | pendiente | — |
+| E7 | S5, S27, S28 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación (worker: RED → GREEN + docs) → revisión del usuario | hecho (892 passed) | 8bd7ac4 (bocetos); rama feat/bocetos-previa |
+| E8 | S5 | confiabilidad del modelo | hecho con M6 de modelo-ml (página «Confiabilidad del modelo») | ver modelo-ml.md |
 | E9 | S3 | investigar una fuente de cuotas | pendiente | — |
+| E14 | S30 | botón «Actualizar datos» resistente a muchos usuarios a la vez (tarea futura) | pendiente | — |
 
 ## Log
 
@@ -212,3 +251,11 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L33** (usuario): "sigamos con detalle equipo"; en el cuestionario eligió "Ampliar la ficha que ya existe". El orquestador fija el detalle en S26. Rama `feat/ficha-goles-forma`, desde `main` (f593d41, con ESPN como fuente de Chile).
 - **L34** S26 hecho por el worker, test-first (RED: 16 y 7 fallas; GREEN), con 24 pruebas nuevas; la suite da 831 passed. Decisiones del worker: la liga es el promedio de los equipos también en las líneas de goles del partido; tarjetas vacías no se dan con datos reales (`preparar_equipos` las deja en 0); la frase resumen de Goles es propia; el selector de forma se llama "Partidos". La captura sin interacción de Chrome no sirve para elegir un equipo, así que la revisión visual queda para el usuario en http://localhost:8502.
 - **L35** (usuario): "fusiono con main y la subo a GitHub; -> haz esto". Fusionado en `main` y subido; 831 passed.
+- **L36** (usuario): marcar E3 y E8 como hechas ("Sí, marcarlas como hechas"); siguiente: "E7: previa de un partido" (opción: "Página nueva para un partido por jugar: forma de ambos, cara a cara, árbitro y pronóstico del modelo. Primero bocetos."), y "continua".
+- **L37** E7, bocetos en `design/previa-partido/` (manifiesto `design.json`, `feature` = este documento), con datos reales en `datos-reales.json` y `escudos-48px.json` (worker, solo lectura de Supabase). Partido de ejemplo: Cobresal–Colo-Colo, jornada 30 (06-12-2026), elegido por tener 13 partidos de cara a cara e historia 2026 completa de ambos. Ningún partido de la jornada 30 tiene árbitro asignado, así que los bocetos muestran el estado «por confirmar» y un ejemplo ilustrativo rotulado. Artboards, cada uno de un worker en paralelo: `01-tablero-mercados.html`, `02-cara-a-cara.html` y `03-informe-guiado.html`. Los tres revisados por sus autores en Chrome sin interfaz a 1440 y 640 px, sin desbordes ni errores de JS. Falta que el usuario elija.
+- **L38** (usuario): eligió `design/previa-partido/03-informe-guiado.html` («Informe guiado»); `01-tablero-mercados` y `02-cara-a-cara` quedan como alternativas. Decisiones de la implementación en S28.
+- **L39** S28 implementado por el worker, test-first (RED: 25 fallas y 22 errores; GREEN), con 45 pruebas nuevas; la suite da 878 passed. Contrastado contra Supabase real (solo lectura) con `datos-reales.json`: coincide, salvo los promedios por equipo de la liga (1,43 frente a 1,42 goles y 4,98 frente a 4,99 córners), porque el worker usa el total por partido dividido por 2. Decisiones del worker: el índice de preguntas va en la barra lateral, el mapa de minutos parte con el local atacando y una «jornada» sin número son los 7 días desde el primer partido.
+- **L40** (usuario): el texto de S29. Sobre `.agents/`, `.claude/` y `graphify-out/obsidian/`: "eso no lo borres dejalo asi, es importante que puedas acceder a estas herramientas". El orquestador comprobó que graphify funciona (`graphify query` sobre `graphify-out/graph.json`).
+- **L41** S29, boceto 03 iterado: «Partidos de la jornada 30», con 8 tarjetas agrupadas por día (hora de Chile, escudos, estadio, árbitro «por confirmar» y % de más de 2,5 goles del modelo). Las tarjetas reemplazan al selector. El JSON del boceto solo trae la cifra del partido de ejemplo; las otras 7 tarjetas muestran «—», con una nota que dice que en la app cada tarjeta lleva la suya. Revisado en Chrome sin interfaz a 1440, 900 y 640 px: sin desbordes ni errores de JS, y la selección funciona con mouse y con teclado. Falta la aprobación del usuario.
+- **L42** (usuario): "quedó bien, apliquemos el cambio y subamos a gitub" (aprueba el boceto 03 con S29). Tarea futura: S30 / E14.
+- **L43** S29 implementado por el worker, test-first (RED: 15 y 2 fallas; GREEN), con 15 pruebas nuevas, 1 reemplazada y 3 ajustadas porque ya no existe el selector; la suite da 892 passed. Hora de Chile: `fbref_calendario` guarda la hora local de cada liga (`ZONAS_LIGA` copia las zonas de `bajar_espn.LIGAS`, con una prueba de paridad) y se convierte a America/Santiago. El encabezado de la previa también pasa a hora de Chile. No hubo revisión en el navegador: el usuario pidió publicar con el boceto aprobado.
