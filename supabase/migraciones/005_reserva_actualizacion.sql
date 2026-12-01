@@ -26,7 +26,7 @@ create or replace function reservar_actualizacion(p_origen text, p_espera_min in
 returns table (id bigint, motivo text)
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
 #variable_conflict use_column
 declare

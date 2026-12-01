@@ -322,6 +322,14 @@ def reservar(db, origen: str) -> tuple[bool, int | None, str]:
     return True, int(fila["id"]), ""
 
 
+def _funcion_inexistente(e: Exception) -> bool:
+    """La base no tiene ``reservar_actualizacion`` (sin la migración 005) o el cliente no sabe llamar funciones.
+    Cualquier otro error (permiso, red, índice único) no es motivo para correr sin reserva (L49)."""
+    if isinstance(e, AttributeError):
+        return True
+    return getattr(e, "code", None) in ("PGRST202", "42883") or "Could not find the function" in str(e)
+
+
 def _registro_sin_reserva(db, origen: str, log) -> tuple[dict | None, str]:
     """Camino anterior a la migración 005: la app mira la espera y después se inserta la fila."""
     if origen == "app":
@@ -346,10 +354,13 @@ def actualizar_todo(db, ligas: list[str] | None = None, origen: str = "manual", 
     registro = None
     try:
         concedida, id_reserva, motivo = reservar(db, origen)
-    except Exception as e:  # noqa: BLE001 - base sin la migración 005 (o sin rpc): como antes
-        log(f"(sin reserva atómica: {str(e)[:200]})")
-        registro, motivo = _registro_sin_reserva(db, origen, log)
-        concedida = not motivo
+    except Exception as e:  # noqa: BLE001
+        if not _funcion_inexistente(e):  # permiso, red, índice único...: no se corre sin reserva (L49)
+            concedida, motivo = False, f"No se pudo reservar la actualización: {str(e)[:200]}"
+        else:  # base sin la migración 005 (o sin rpc): como antes
+            log(f"(sin reserva atómica: {str(e)[:200]})")
+            registro, motivo = _registro_sin_reserva(db, origen, log)
+            concedida = not motivo
     else:
         registro = {"id": id_reserva} if concedida else None
     if not concedida:
@@ -385,7 +396,8 @@ def main(argv=None) -> int:
     if ligas and set(ligas) - set(ORDEN):
         ap.error(f"ligas desconocidas: {sorted(set(ligas) - set(ORDEN))}")
     res = actualizar_todo(db, ligas, a.origen)
-    return 1 if any("error" in r for r in res) else 0  # rechazada: 0, no es una falla
+    falla = any("error" in r or str(r.get("rechazada", "")).startswith("No se pudo reservar") for r in res)
+    return 1 if falla else 0  # rechazada por otra corrida o por la espera: 0, no es una falla
 
 
 if __name__ == "__main__":

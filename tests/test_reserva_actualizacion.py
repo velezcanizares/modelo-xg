@@ -312,3 +312,71 @@ def test_migracion_005_textos_iguales_a_los_de_puede_correr():
     assert "La última actualización fue hace %s min; espera %s min entre corridas." in texto
     assert "(hora de Chile)" in texto and "America/Santiago" in texto
     assert texto.lstrip().startswith("-- 005") and "Para deshacer" in texto
+
+
+# ----------------------------------------------------------------------------- B1 del verificador (L49)
+@pytest.mark.parametrize("origen", ["rutina", "manual", "app"])
+@pytest.mark.parametrize("exc", [
+    __import__("postgrest.exceptions", fromlist=["APIError"]).APIError({"code": "42501", "message": "permission denied"}),
+    ConnectionError("timed out"),
+    __import__("postgrest.exceptions", fromlist=["APIError"]).APIError({"code": "23505", "message": "duplicate key"}),
+])
+def test_error_de_la_reserva_que_no_es_funcion_inexistente_no_actualiza(monkeypatch, exc, origen):
+    import pandas as pd
+    import actualizar as A
+    ran, writes = [], []
+
+    class DB:
+        def rpc(self, *a):
+            raise exc
+
+        def insertar(self, *a):
+            writes.append(a)
+            return {"id": 1}
+
+        def actualizar(self, *a, **k):
+            writes.append(a)
+
+        def leer(self, *a, **k):
+            return pd.DataFrame()
+
+    monkeypatch.setattr(A, "actualizar_liga", lambda db, l, t, log: ran.append(l) or {"liga": l, "temporada": t, "nuevos": 0})
+    monkeypatch.setattr(A, "actualizar_chile", lambda db, t, log: ran.append("CHI") or {"liga": "CHI", "temporada": t, "nuevos": 0})
+    res = A.actualizar_todo(DB(), ["ARG"], origen=origen, log=lambda *_: None)
+    assert ran == [] and writes == []
+    assert res[0]["rechazada"].startswith("No se pudo reservar la actualización: ")
+
+
+def test_funcion_inexistente_por_codigo_pgrst202_sigue_como_hoy(monkeypatch):
+    import pandas as pd
+    import actualizar as A
+    from postgrest.exceptions import APIError
+    ran = []
+
+    class DB:
+        def rpc(self, *a):
+            raise APIError({"code": "PGRST202", "message": "Could not find the function"})
+
+        def insertar(self, *a):
+            return {"id": 1}
+
+        def actualizar(self, *a, **k):
+            pass
+
+        def leer(self, *a, **k):
+            return pd.DataFrame()
+
+    monkeypatch.setattr(A, "actualizar_liga", lambda db, l, t, log: ran.append(l) or {"liga": l, "temporada": t, "nuevos": 0})
+    A.actualizar_todo(DB(), ["ARG"], origen="rutina", log=lambda *_: None, hoy=__import__("datetime").date(2026, 12, 1))
+    assert ran == ["ARG"]
+
+
+def test_main_sale_con_1_si_no_se_pudo_reservar(monkeypatch):  # L49
+    import sys, types
+    import actualizar as A
+    monkeypatch.setitem(sys.modules, "db_supabase", types.ModuleType("db_supabase"))
+    monkeypatch.setattr(A, "actualizar_todo",
+                        lambda *a, **k: [{"rechazada": "No se pudo reservar la actualización: timed out"}])
+    assert A.main(["ARG"]) == 1
+    monkeypatch.setattr(A, "actualizar_todo", lambda *a, **k: [{"rechazada": "Ya hay una actualización en curso."}])
+    assert A.main(["ARG"]) == 0
