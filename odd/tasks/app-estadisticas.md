@@ -171,6 +171,21 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - **Direcciones:** `01-tablero-mercados` (mercados primero: tarjetas por mercado con la probabilidad del modelo frente a la frecuencia real de cada equipo); `02-cara-a-cara` (comparación espejo, local a la izquierda y visita a la derecha, fila por estadística); `03-informe-guiado` (secciones como preguntas de apuesta con una conclusión arriba de cada gráfico).
   - Paleta y estilo de la app (S11). Sin URLs externas: los escudos van embebidos desde el JSON.
 
+- **S28** (usuario, eligió en el cuestionario): "03 · Informe guiado". Se implementa `design/previa-partido/03-informe-guiado.html` como página nueva de la app. El boceto es la especificación visual: sus partes se llevan a los componentes y estilos que ya usa la app, sin copiar su HTML. Decisiones del orquestador:
+  - **Navegación:** página "Previa del partido" (`app/pagina_previa.py`, url `previa`), segunda en el menú, después de Tendencias. Usa la liga elegida en la barra lateral.
+  - **Selector:** partidos por jugar de la próxima jornada de la liga (filas de `fbref_calendario` sin marcador y con fecha desde hoy). Por defecto, el primero por fecha y hora. Si no hay partidos por jugar, se avisa "No hay partidos por jugar en esta liga".
+  - **Contenido:** el de S27 para el partido elegido y la temporada en curso, calculado con funciones puras en `app/previa_stats.py` (sin Streamlit) y probado con pytest. Se reutiliza lo que ya existe en `app/estadisticas.py` y `app/equipos_stats.py`.
+    - Encabezado: escudos, fecha, hora, estadio, jornada y árbitro, o "Por confirmar".
+    - Índice de preguntas y bloque "En 30 segundos".
+    - Las 8 preguntas del boceto, cada una con su conclusión de una línea arriba del gráfico y su tabla en un expander.
+  - **Pronóstico:** se lee de `pronosticos_ml` para ese partido; "menos de" es 1 − prob. Los mercados confiables salen de `validacion_ml` (los que superan a las dos referencias). Las conclusiones de mercados orientativos no se presentan como señal fuerte.
+  - **Árbitro:** si está asignado, sus tarjetas por partido, el % sobre 4,5 y n (con "muestra baja" bajo 8). Si no, "Por confirmar" más la referencia de la liga. El ejemplo ilustrativo del boceto no va en la app.
+  - **Estados (S12):**
+    - Cargando y error de Supabase, como en el resto de la app.
+    - Sin pronóstico: las conclusiones salen solo de frecuencias, con un aviso. Es el caso de las ligas sin modelo.
+    - Equipo con pocos datos: menos de 5 partidos en la temporada o sin la temporada anterior; se avisa.
+  - El boceto usa interruptores de estado solo de demostración; esos no van en la app.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -185,7 +200,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22-S24 (371 passed) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19, S25 | página Jugadores (PR #1 + lo que falta): explorador RED → implementador → explorador GREEN + docs | hecho (402 passed) | e298a37 (PR #1) + ver git log |
 | E6 | S5, S26 | ficha de equipo: goles y forma reciente en la ficha de S23 (worker: RED → GREEN + docs; revisión visual del orquestador) | hecho (831 passed) | 5f231bf |
-| E7 | S5, S27 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación | en curso: bocetos | rama feat/bocetos-previa |
+| E7 | S5, S27, S28 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación (worker: RED → GREEN + docs) → revisión del usuario | en curso: implementación del boceto 03 | 8bd7ac4 (bocetos); rama feat/bocetos-previa |
 | E8 | S5 | confiabilidad del modelo | hecho con M6 de modelo-ml (página «Confiabilidad del modelo») | ver modelo-ml.md |
 | E9 | S3 | investigar una fuente de cuotas | pendiente | — |
 
@@ -228,3 +243,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L35** (usuario): "fusiono con main y la subo a GitHub; -> haz esto". Fusionado en `main` y subido; 831 passed.
 - **L36** (usuario): marcar E3 y E8 como hechas ("Sí, marcarlas como hechas"); siguiente: "E7: previa de un partido" (opción: "Página nueva para un partido por jugar: forma de ambos, cara a cara, árbitro y pronóstico del modelo. Primero bocetos."), y "continua".
 - **L37** E7, bocetos en `design/previa-partido/` (manifiesto `design.json`, `feature` = este documento), con datos reales en `datos-reales.json` y `escudos-48px.json` (worker, solo lectura de Supabase). Partido de ejemplo: Cobresal–Colo-Colo, jornada 30 (06-12-2026), elegido por tener 13 partidos de cara a cara e historia 2026 completa de ambos. Ningún partido de la jornada 30 tiene árbitro asignado, así que los bocetos muestran el estado «por confirmar» y un ejemplo ilustrativo rotulado. Artboards, cada uno de un worker en paralelo: `01-tablero-mercados.html`, `02-cara-a-cara.html` y `03-informe-guiado.html`. Los tres revisados por sus autores en Chrome sin interfaz a 1440 y 640 px, sin desbordes ni errores de JS. Falta que el usuario elija.
+- **L38** (usuario): eligió `design/previa-partido/03-informe-guiado.html` («Informe guiado»); `01-tablero-mercados` y `02-cara-a-cara` quedan como alternativas. Decisiones de la implementación en S28.
