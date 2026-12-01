@@ -170,7 +170,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E5 | S3, S5 | Tendencias v2 | reemplazada por E10 y E11 | — |
 | E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22-S24 (371 passed) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19, S25 | página Jugadores (PR #1 + lo que falta): explorador RED → implementador → explorador GREEN + docs | hecho (402 passed) | e298a37 (PR #1) + ver git log |
-| E6 | S5, S26 | ficha de equipo: goles y forma reciente en la ficha de S23 (worker: RED → GREEN + docs; revisión visual del orquestador) | hecho (831 passed); falta revisión visual del usuario | rama feat/ficha-goles-forma |
+| E6 | S5, S26 | ficha de equipo: goles y forma reciente en la ficha de S23 (worker: RED → GREEN + docs; revisión visual del orquestador) | hecho (831 passed) | 5f231bf |
 | E7 | S5 | previa de un partido | pendiente | — |
 | E8 | S5 | confiabilidad del modelo | pendiente | — |
 | E9 | S3 | investigar una fuente de cuotas | pendiente | — |
@@ -211,3 +211,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L32** S25 hecho, con 31 pruebas nuevas. El orquestador actualizó la prueba del PR #1 que esperaba los nombres de pestaña anteriores. La suite da 402 passed. Revisión en pantalla con Supabase real: Jugadores sin errores y 8 gráficos; Tendencias, Equipos y Posiciones sin excepciones. El implementador también hizo que el mapa de calor de Tendencias muestre el error de S12 si fallan los eventos, porque `cargar_eventos` ya no los silencia.
 - **L33** (usuario): "sigamos con detalle equipo"; en el cuestionario eligió "Ampliar la ficha que ya existe". El orquestador fija el detalle en S26. Rama `feat/ficha-goles-forma`, desde `main` (f593d41, con ESPN como fuente de Chile).
 - **L34** S26 hecho por el worker, test-first (RED: 16 y 7 fallas; GREEN), con 24 pruebas nuevas; la suite da 831 passed. Decisiones del worker: la liga es el promedio de los equipos también en las líneas de goles del partido; tarjetas vacías no se dan con datos reales (`preparar_equipos` las deja en 0); la frase resumen de Goles es propia; el selector de forma se llama "Partidos". La captura sin interacción de Chrome no sirve para elegir un equipo, así que la revisión visual queda para el usuario en http://localhost:8502.
+- **L35** (usuario): "fusiono con main y la subo a GitHub; -> haz esto". Fusionado en `main` y subido; 831 passed.
