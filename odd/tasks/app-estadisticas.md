@@ -193,6 +193,8 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - A 1440 px, una grilla de 4 columnas; en pantallas angostas, 1 o 2 columnas.
   - En la app, la hora de las ligas extranjeras se convierte a hora de Chile (mismo criterio que `hora_chile` del proyecto).
 
+- **S30** (usuario, literal, tarea futura): "como tarea futura, quiero que mejoremos los botones de actualizar, por si muchos usuarios lo aprietan al mismo tiempo la aplicación no colapse". Contexto: hoy `actualizar.puede_correr` impone una espera de 15 minutos entre corridas, consultando la tabla `actualizaciones`, pero dos clics simultáneos pueden pasar el chequeo antes de que exista el registro de la corrida. Se define al retomarla.
+
 ## Tasks
 
 | ID | Specs | Ruta | Estado | Commit |
@@ -207,9 +209,10 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E10 | S18-S24 | página Equipos (boceto 03): explorador RED → implementador → explorador GREEN + docs | hecho con S22-S24 (371 passed) | b4ab02e, 18ae62a + ver git log |
 | E11 | S18, S19, S25 | página Jugadores (PR #1 + lo que falta): explorador RED → implementador → explorador GREEN + docs | hecho (402 passed) | e298a37 (PR #1) + ver git log |
 | E6 | S5, S26 | ficha de equipo: goles y forma reciente en la ficha de S23 (worker: RED → GREEN + docs; revisión visual del orquestador) | hecho (831 passed) | 5f231bf |
-| E7 | S5, S27, S28 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación (worker: RED → GREEN + docs) → revisión del usuario | S28 implementado (878 passed); S29: iterando el boceto 03 | 8bd7ac4 (bocetos); rama feat/bocetos-previa |
+| E7 | S5, S27, S28 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación (worker: RED → GREEN + docs) → revisión del usuario | S28 implementado (878 passed); S29: boceto aprobado, implementando | 8bd7ac4 (bocetos); rama feat/bocetos-previa |
 | E8 | S5 | confiabilidad del modelo | hecho con M6 de modelo-ml (página «Confiabilidad del modelo») | ver modelo-ml.md |
 | E9 | S3 | investigar una fuente de cuotas | pendiente | — |
+| E14 | S30 | botón «Actualizar datos» resistente a muchos usuarios a la vez (tarea futura) | pendiente | — |
 
 ## Log
 
@@ -254,3 +257,4 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L39** S28 implementado por el worker, test-first (RED: 25 fallas y 22 errores; GREEN), con 45 pruebas nuevas; la suite da 878 passed. Contrastado contra Supabase real (solo lectura) con `datos-reales.json`: coincide, salvo los promedios por equipo de la liga (1,43 frente a 1,42 goles y 4,98 frente a 4,99 córners), porque el worker usa el total por partido dividido por 2. Decisiones del worker: el índice de preguntas va en la barra lateral, el mapa de minutos parte con el local atacando y una «jornada» sin número son los 7 días desde el primer partido.
 - **L40** (usuario): el texto de S29. Sobre `.agents/`, `.claude/` y `graphify-out/obsidian/`: "eso no lo borres dejalo asi, es importante que puedas acceder a estas herramientas". El orquestador comprobó que graphify funciona (`graphify query` sobre `graphify-out/graph.json`).
 - **L41** S29, boceto 03 iterado: «Partidos de la jornada 30», con 8 tarjetas agrupadas por día (hora de Chile, escudos, estadio, árbitro «por confirmar» y % de más de 2,5 goles del modelo). Las tarjetas reemplazan al selector. El JSON del boceto solo trae la cifra del partido de ejemplo; las otras 7 tarjetas muestran «—», con una nota que dice que en la app cada tarjeta lleva la suya. Revisado en Chrome sin interfaz a 1440, 900 y 640 px: sin desbordes ni errores de JS, y la selección funciona con mouse y con teclado. Falta la aprobación del usuario.
+- **L42** (usuario): "quedó bien, apliquemos el cambio y subamos a gitub" (aprueba el boceto 03 con S29). Tarea futura: S30 / E14.
