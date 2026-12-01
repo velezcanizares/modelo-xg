@@ -43,8 +43,59 @@ def _hora_chile(valor) -> str:
     return "—" if pd.isna(t) else t.tz_convert("America/Santiago").strftime("%d-%m-%Y %H:%M")
 
 
+EN_CURSO_APP = "Ya hay una actualización en curso; los datos se refrescan solos al terminar."
+
+
+@st.cache_resource
+def _candado_actualizar():
+    """E14 (S30): candado único por servidor de Streamlit, compartido por todas las sesiones."""
+    import threading  # noqa: PLC0415
+    return threading.Lock()
+
+
+def _marcar_actualizando():
+    # Corre antes de volver a dibujar: el botón sale deshabilitado. Un botón deshabilitado devuelve False, así
+    # que el pedido queda en su propia clave.
+    st.session_state["actualizando_datos"] = True
+    st.session_state["actualizar_pedido"] = True
+
+
+def _correr_actualizacion(actualizar, db_supabase) -> tuple[str, str]:
+    """Corre la actualización de esta sesión y devuelve el aviso (tipo, texto) a mostrar después."""
+    candado = _candado_actualizar()
+    if not candado.acquire(blocking=False):  # otra sesión de este servidor ya está actualizando
+        return "info", EN_CURSO_APP
+    try:
+        if not db_supabase.puede_escribir():
+            return "error", "Falta SUPABASE_SECRET_KEY en los secrets de la app: sin ella no se puede escribir."
+        with st.sidebar.status("Actualizando…", expanded=True) as estado:
+            try:
+                resultados = actualizar.actualizar_todo(db_supabase, origen="app", log=st.write)
+            except Exception as e:  # noqa: BLE001 - sin traceback en la app (S12)
+                estado.update(label="Actualización con errores", state="error")
+                return "error", f"No se pudo actualizar: {e}"
+            rechazada = next((r["rechazada"] for r in resultados if "rechazada" in r), None)
+            if rechazada:  # la base no concedió la reserva: no se escribió nada
+                estado.update(label="Sin actualizar", state="complete", expanded=False)
+                return "info", rechazada
+            con_error = [r for r in resultados if "error" in r]
+            estado.update(label="Actualización con errores" if con_error else "Datos actualizados",
+                          state="error" if con_error else "complete", expanded=bool(con_error))
+        st.cache_data.clear()
+        if con_error:
+            return "warning", f"Actualización con errores: {actualizar.resumen_texto(con_error)}"
+        return "success", "Datos actualizados."
+    finally:
+        candado.release()
+
+
 def seccion_actualizar():
-    """Última actualización y botón que trae de ESPN los partidos nuevos de todas las ligas."""
+    """Última actualización y botón que trae de ESPN los partidos nuevos de todas las ligas.
+
+    E14 (S30): un candado por servidor responde enseguida a un segundo clic de cualquier sesión; el botón queda
+    deshabilitado mientras corre la actualización de esta sesión, y la base (``reservar_actualizacion``) decide
+    entre servidores y frente a las rutinas.
+    """
     import actualizar  # noqa: PLC0415 - módulo de la raíz del repo
     import db_supabase  # noqa: PLC0415
     st.sidebar.divider()
@@ -57,24 +108,23 @@ def seccion_actualizar():
         st.sidebar.caption(f"Última actualización: {_hora_chile(ultima.get('inicio'))} "
                            f"({estados.get(ultima.get('estado'), ultima.get('estado'))}). "
                            "Automáticas: lunes y jueves 00:00, sábado 20:00 (hora de Chile).")
-    if not st.sidebar.button("Actualizar datos", width="stretch",
-                             help="Trae de ESPN los partidos nuevos de todas las ligas (tarda cerca de 1 minuto)."):
+    corriendo = bool(st.session_state.get("actualizando_datos"))
+    st.sidebar.button("Actualizar datos", width="stretch", key="boton_actualizar", disabled=corriendo,
+                      on_click=_marcar_actualizando,
+                      help="Trae de ESPN los partidos nuevos de todas las ligas (tarda cerca de 1 minuto).")
+    pulsado = st.session_state.pop("actualizar_pedido", False)
+    aviso = st.session_state.pop("aviso_actualizar", None)
+    if aviso:
+        getattr(st.sidebar, aviso[0])(aviso[1])
+    if not pulsado:
+        if corriendo:  # no queda ninguna corrida de esta sesión en marcha (p. ej. se interrumpió)
+            st.session_state["actualizando_datos"] = False
         return
-    if not db_supabase.puede_escribir():
-        st.sidebar.error("Falta SUPABASE_SECRET_KEY en los secrets de la app: sin ella no se puede escribir.")
-        return
-    ok, motivo = actualizar.puede_correr(db_supabase)
-    if not ok:
-        st.sidebar.info(motivo)
-        return
-    with st.sidebar.status("Actualizando…", expanded=True) as estado:
-        resultados = actualizar.actualizar_todo(db_supabase, origen="app", log=st.write)
-        con_error = [r for r in resultados if "error" in r]
-        estado.update(label="Actualización con errores" if con_error else "Datos actualizados",
-                      state="error" if con_error else "complete", expanded=bool(con_error))
-    st.cache_data.clear()
-    if not con_error:
-        st.rerun()
+    try:
+        st.session_state["aviso_actualizar"] = _correr_actualizacion(actualizar, db_supabase)
+    finally:
+        st.session_state["actualizando_datos"] = False
+    st.rerun()  # vuelve a dibujar el botón habilitado, con el aviso debajo
 
 
 seccion_actualizar()

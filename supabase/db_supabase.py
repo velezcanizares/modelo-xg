@@ -146,6 +146,13 @@ def borrar(tabla: str, columna: str, valores: list, lote: int = 200, **filtros) 
         q.execute()
 
 
+def rpc(nombre: str, params: dict | None = None):
+    """Llama a una función de la base (p. ej. ``reservar_actualizacion``, migración 005) con el cliente de
+    escritura y devuelve sus filas (``.data``). Si la función no existe, el cliente levanta una excepción."""
+    c = cliente_escritura().schema(os.environ.get("SUPABASE_SCHEMA", "public"))
+    return c.rpc(nombre, params or {}).execute().data
+
+
 def insertar(tabla: str, fila: dict) -> dict:
     """Inserta una fila y devuelve la fila guardada (con su id)."""
     return _tabla(tabla, escritura=True).insert(_registros(pd.DataFrame([fila]))[0]).execute().data[0]

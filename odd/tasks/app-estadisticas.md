@@ -193,7 +193,19 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
   - A 1440 px, una grilla de 4 columnas; en pantallas angostas, 1 o 2 columnas.
   - En la app, la hora de las ligas extranjeras se convierte a hora de Chile (mismo criterio que `hora_chile` del proyecto).
 
-- **S30** (usuario, literal, tarea futura): "como tarea futura, quiero que mejoremos los botones de actualizar, por si muchos usuarios lo aprietan al mismo tiempo la aplicación no colapse". Contexto: hoy `actualizar.puede_correr` impone una espera de 15 minutos entre corridas, consultando la tabla `actualizaciones`, pero dos clics simultáneos pueden pasar el chequeo antes de que exista el registro de la corrida. Se define al retomarla.
+- **S30** (usuario, literal): "como tarea futura, quiero que mejoremos los botones de actualizar, por si muchos usuarios lo aprietan al mismo tiempo la aplicación no colapse"; retomada en L47 ("vamos por F2, luego E14"). Hoy `actualizar.puede_correr` lee la última fila de `actualizaciones` y después `actualizar_todo` inserta la suya. Ese lee y después escribe no es atómico: dos clics casi simultáneos, o un clic y una rutina programada, pueden lanzar dos corridas a la vez que escriben las mismas tablas. Decisiones del orquestador:
+  - **Reserva atómica en la base** (migración `supabase/migraciones/005_reserva_actualizacion.sql`): función `reservar_actualizacion(p_origen text, p_espera_min int, p_en_curso_max int) returns table(id bigint, motivo text)`. Toma `pg_advisory_xact_lock` y después:
+    - marca como `error` («sin cerrar») las corridas `en_curso` más viejas que `p_en_curso_max` minutos;
+    - si queda una `en_curso`, o la última `ok` empezó hace menos de `p_espera_min` minutos (la espera no aplica a las rutinas), no inserta nada y devuelve `id` nulo con el motivo;
+    - si no, inserta la fila `en_curso` y devuelve su `id`.
+    - Más un índice único parcial que impide dos filas `en_curso` a la vez.
+    - Es `security definer` y solo la puede ejecutar `service_role` (`revoke` a `public`, `anon` y `authenticated`), así que el público no la puede llamar.
+  - **`actualizar_todo`** reserva con esa función (`db_supabase.rpc`). Si no consigue la reserva, no actualiza nada y devuelve el motivo. Si la función no existe (base sin la migración 005), sigue como hoy.
+  - **En la app:**
+    - En cada servidor de Streamlit, un candado compartido entre sesiones (`st.cache_resource` + `threading.Lock`, sin esperar) responde enseguida a un segundo clic con "Ya hay una actualización en curso; los datos se refrescan solos al terminar", sin consultar la base.
+    - El botón queda deshabilitado mientras corre la actualización iniciada por esa sesión.
+    - El mensaje de la reserva rechazada sale de la base, con la hora de inicio en hora de Chile.
+  - Pruebas: reserva concedida y rechazada (en curso, espera y corrida vieja liberada), dos llamadas casi simultáneas con un solo ganador (con hilos y la base falsa), ningún dato escrito cuando se rechaza, y el comportamiento anterior cuando falta la función.
 
 ## Tasks
 
@@ -212,7 +224,7 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 | E7 | S5, S27, S28 | previa de un partido: datos reales (worker) → 3 bocetos (writers en paralelo) → el usuario elige → implementación (worker: RED → GREEN + docs) → revisión del usuario | hecho (892 passed) | 8bd7ac4 (bocetos); rama feat/bocetos-previa |
 | E8 | S5 | confiabilidad del modelo | hecho con M6 de modelo-ml (página «Confiabilidad del modelo») | ver modelo-ml.md |
 | E9 | S3 | investigar una fuente de cuotas | pendiente | — |
-| E14 | S30 | botón «Actualizar datos» resistente a muchos usuarios a la vez (tarea futura) | pendiente | — |
+| E14 | S30 | botón «Actualizar datos» resistente a muchos usuarios a la vez: worker RED → GREEN + docs; migración 005 con el OK del usuario; verificación independiente (Risk: items 2 y 4) | código verificado (931 passed); falta aplicar la migración 005 | f74e2ba + L49 |
 
 ## Log
 
@@ -259,3 +271,6 @@ Equipo (igual que en homologacion-equipos): orquestador Opus 5.5, `implementador
 - **L41** S29, boceto 03 iterado: «Partidos de la jornada 30», con 8 tarjetas agrupadas por día (hora de Chile, escudos, estadio, árbitro «por confirmar» y % de más de 2,5 goles del modelo). Las tarjetas reemplazan al selector. El JSON del boceto solo trae la cifra del partido de ejemplo; las otras 7 tarjetas muestran «—», con una nota que dice que en la app cada tarjeta lleva la suya. Revisado en Chrome sin interfaz a 1440, 900 y 640 px: sin desbordes ni errores de JS, y la selección funciona con mouse y con teclado. Falta la aprobación del usuario.
 - **L42** (usuario): "quedó bien, apliquemos el cambio y subamos a gitub" (aprueba el boceto 03 con S29). Tarea futura: S30 / E14.
 - **L43** S29 implementado por el worker, test-first (RED: 15 y 2 fallas; GREEN), con 15 pruebas nuevas, 1 reemplazada y 3 ajustadas porque ya no existe el selector; la suite da 892 passed. Hora de Chile: `fbref_calendario` guarda la hora local de cada liga (`ZONAS_LIGA` copia las zonas de `bajar_espn.LIGAS`, con una prueba de paridad) y se convierte a America/Santiago. El encabezado de la previa también pasa a hora de Chile. No hubo revisión en el navegador: el usuario pidió publicar con el boceto aprobado.
+- **L47** (usuario): "vamos por F2, luego E14 y al final definimos que vamos a hacer con m4 / e9". F2 se cerró en `odd/tasks/fuente-espn.md` (L46). E14 se diseña en S30.
+- **L48** E14 implementado por el worker, test-first (RED: 22 fallas; GREEN), con 26 pruebas nuevas y 1 reemplazada; la suite da 920 passed. El worker probó la migración 005 en un Postgres 17 local temporal: es idempotente, el índice único funciona, anon y authenticated no tienen permiso, service_role sí, y de dos transacciones simultáneas una espera el candado y queda rechazada. Decisiones: una reserva rechazada devuelve `[{"rechazada": motivo}]` y la línea de comandos sale con 0; la hora del motivo la formatea el SQL en hora de Chile; sin la función, la app vuelve a `puede_correr`.
+- **L49** E14: verificación independiente con un bloqueo (B1): cualquier error de la reserva (permiso, red o índice único) hacía correr la actualización sin reserva. Corregido: solo se corre sin reserva si la función no existe (`PGRST202`, `42883` o «Could not find the function»). Con cualquier otro error no se actualiza y se devuelve «No se pudo reservar la actualización: …», y la línea de comandos sale con 1. También `search_path = public, pg_temp` (aviso A4). 11 pruebas nuevas (RED → GREEN); la suite da 931 passed. Resto de S30 verificado: 30 llamadas simultáneas en un Postgres local dan 1 concedida y 29 rechazadas, anon y authenticated no tienen permiso, la migración es idempotente, y en la base real no hay filas `en_curso` que la limpieza vaya a tocar.
