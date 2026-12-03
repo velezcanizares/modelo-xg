@@ -26,7 +26,7 @@ FUENTES = {"negrita": [CARPETA_FUENTES / "LiberationSans-Bold.ttf",
                       Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf")]}
 FONDO_1, FONDO_2, ACENTO = (15, 39, 66), (10, 27, 48), (29, 95, 168)
 BLANCO, CLARO, TENUE = (255, 255, 255), (214, 228, 246), (185, 207, 233)
-VERDE_FONDO, VERDE_BORDE, VERDE_TEXTO, VERDE_OSCURO = (231, 244, 236), (111, 207, 151), (16, 51, 31), (29, 107, 60)
+SUAVE_FONDO, SUAVE_BORDE, SUAVE_TEXTO = (240, 245, 242), (195, 214, 203), (47, 90, 69)
 AMBAR_FONDO, AMBAR_BORDE, AMBAR_TEXTO = (253, 242, 223), (168, 106, 18), (122, 74, 0)
 
 
@@ -88,24 +88,13 @@ def _marca(draw, x: int, y: int) -> None:
     draw.ellipse((x + 8, y + 8, x + 22, y + 22), outline=BLANCO, width=3)
 
 
-def _check(draw, x: int, y: int, alto: int, color, ancho: int = 3) -> None:
-    """Marca ✓ dibujada con líneas (la fuente reducida no trae el glifo)."""
-    draw.line([(x, y + alto * 0.55), (x + alto * 0.35, y + alto * 0.9), (x + alto * 0.95, y + alto * 0.1)],
-              fill=color, width=ancho, joint="curve")
-
-
 def _insignia(draw, x: int, y: int, confiable: bool) -> None:
-    f = _fuente("negrita", 20)
-    texto = "Confiable" if confiable else "Orientativo"
-    marca = 22
-    ancho = int(_ancho(draw, texto, f)) + 14 * 2 + marca + 4
-    fondo, borde, color = ((VERDE_OSCURO, VERDE_OSCURO, BLANCO) if confiable else (AMBAR_FONDO, AMBAR_BORDE, AMBAR_TEXTO))
+    texto = "Mejor que el promedio" if confiable else "Orientativo"
+    f = _fuente("negrita", 19 if confiable else 20)
+    ancho = int(_ancho(draw, texto, f)) + 14 * 2
+    fondo, borde, color = ((SUAVE_FONDO, SUAVE_BORDE, SUAVE_TEXTO) if confiable else (AMBAR_FONDO, AMBAR_BORDE, AMBAR_TEXTO))
     draw.rounded_rectangle((x, y, x + ancho, y + 36), radius=18, fill=fondo, outline=borde, width=2)
-    if confiable:
-        _check(draw, x + 14, y + 8, 18, color)
-    else:
-        draw.text((x + 14, y + 17), "≈", font=_fuente("negrita", 22), fill=color, anchor="lm")
-    draw.text((x + 14 + marca + 4, y + 18), texto, font=f, fill=color, anchor="lm")
+    draw.text((x + 14, y + 18), texto, font=f, fill=color, anchor="lm")
 
 
 def _tarjeta(lienzo, draw, caja: tuple[int, int, int, int], t: dict) -> None:
@@ -113,9 +102,9 @@ def _tarjeta(lienzo, draw, caja: tuple[int, int, int, int], t: dict) -> None:
     x0, y0, x1, y1 = caja
     confiable = bool(t["confiable"])
     if confiable:
-        draw.rounded_rectangle((x0 - 4, y0 - 4, x1 + 4, y1 + 4), radius=24, fill=VERDE_BORDE)
-        draw.rounded_rectangle(caja, radius=20, fill=VERDE_FONDO)
-        color, sub = VERDE_TEXTO, VERDE_TEXTO
+        draw.rounded_rectangle((x0 - 1, y0 - 1, x1 + 1, y1 + 1), radius=21, fill=SUAVE_BORDE)
+        draw.rounded_rectangle(caja, radius=20, fill=SUAVE_FONDO)
+        color, sub = (27, 36, 48), (85, 96, 112)
     else:
         capa = Image.new("RGBA", lienzo.size, (0, 0, 0, 0))
         cd = ImageDraw.Draw(capa)

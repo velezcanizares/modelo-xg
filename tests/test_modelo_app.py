@@ -42,7 +42,7 @@ SLUGS = [
 ]
 # Mercados con veredicto «mejora significativa» frente a ambas referencias (confiables).
 CONFIABLES = {"goles_mas_2.5", "ambos_marcan", "tarjetas_mas_4.5"}
-VEREDICTO_CONFIABLE = "✓ confiable"
+VEREDICTO_CONFIABLE = "↑ mejor que el promedio"
 VEREDICTO_NO = "sin mejora probada"
 LAMBDAS = {"goles": (1.8, 1.1), "tarjetas": (2.4, 2.9), "corners": (4.7, 4.2)}
 

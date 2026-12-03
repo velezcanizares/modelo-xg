@@ -48,19 +48,20 @@
     <div class="k2">
       {% set t45 = F['tarjetas_mas_4.5'] %}
       <article class="k {{ 'ok' if t45.confiable else 'or' }}" aria-labelledby="k-t">
-        <div class="k-h"><h3 id="k-t">Tarjetas</h3>{{ m.b('✓ Confiable' if t45.confiable else '≈ Orientativo', 'ok' if t45.confiable else 'or') }}</div>
+        <div class="k-h"><h3 id="k-t">Tarjetas</h3>{{ m.b('↑ Mejor que el promedio' if t45.confiable else '≈ Orientativo', 'ok' if t45.confiable else 'or') }}</div>
         <p class="big"><span class="num">{{ t45.prob_txt0 }}</span><span class="txt">más de 4,5</span></p>
         <p class="k-pie">En la liga, {{ c.liga_tarjetas_txt }} de los partidos de {{ c.temporada }} lo superó. {% if c.arbitro_confirmado %}Árbitro: {{ c.arbitro }}.{% else %}Árbitro por confirmar.{% endif %}</p>
       </article>
       {% set g25 = F['goles_mas_2.5'] %}
       <article class="k {{ 'ok' if g25.confiable else 'or' }}" aria-labelledby="k-g">
-        <div class="k-h"><h3 id="k-g">Goles</h3>{{ m.b('✓ Confiable' if g25.confiable else '≈ Orientativo', 'ok' if g25.confiable else 'or') }}</div>
+        <div class="k-h"><h3 id="k-g">Goles</h3>{{ m.b('↑ Mejor que el promedio' if g25.confiable else '≈ Orientativo', 'ok' if g25.confiable else 'or') }}</div>
         <p class="big"><span class="num">{{ g25.prob_txt0 }}</span><span class="txt">más de 2,5</span></p>
         <p class="k-pie">En la liga, {{ c.liga_goles_txt }} de los partidos de {{ c.temporada }} lo superó. Ambos marcan: {{ F['ambos_marcan'].prob_txt0 }}.</p>
       </article>
     </div>
   </div>
-  <p class="leyenda">{{ m.b('✓ Confiable', 'ok') }} el mercado superó a las dos referencias en la validación. {{ m.b('≈ Orientativo', 'or') }} no las superó: úsalo como contexto, no como señal por sí solo. El número grande es siempre la probabilidad del modelo; las frecuencias de la temporada son solo apoyo.</p>
+  {{ m.leyenda_mb() }}
+  <p class="leyenda">El número grande es siempre la probabilidad del modelo; las frecuencias de la temporada son solo apoyo.</p>
   {% if not c.jugado %}{{ m.cta_lab('Ver la previa interactiva', '/previa') }}{% endif %}
   {% else %}
   <p class="nota">Todavía no hay pronóstico del modelo para este partido: abajo solo aparecen datos reales de la temporada (forma, córners, árbitro y cara a cara).</p>
@@ -73,19 +74,19 @@
   <h2 id="h-c">Córners de {{ c.local }} vs {{ c.visita }} {% if c.titular %}{{ m.b(c.titular.insignia, c.titular.clase) }}{% endif %}</h2>
   {% if c.con_pronostico %}
   {% set cl, cv = F['corners_local_mas_4.5'], F['corners_visita_mas_4.5'] %}
-  <p class="lead">El modelo da {{ cl.prob_txt0 }} a {{ c.local }} y {{ cv.prob_txt0 }} a {{ c.visita }} de superar 4,5 córners propios. {% if cl.confiable and cv.confiable %}Señal confiable en los dos: superó a las referencias en la validación.{% elif cl.confiable or cv.confiable %}Confiable solo para {{ c.local if cl.confiable else c.visita }}.{% else %}Solo orientativo: no superó a las referencias en la validación.{% endif %}</p>
+  <p class="lead">El modelo da {{ cl.prob_txt0 }} a {{ c.local }} y {{ cv.prob_txt0 }} a {{ c.visita }} de superar 4,5 córners propios. {% if cl.confiable and cv.confiable %}Mejor que el promedio en los dos: superó a las referencias en la validación.{% elif cl.confiable or cv.confiable %}Mejor que el promedio solo para {{ c.local if cl.confiable else c.visita }}.{% else %}Solo orientativo: no superó a las referencias en la validación.{% endif %}</p>
   {% endif %}
   <figure class="fig"><p class="fig-t">Córners en los últimos 10 partidos</p>{{ c.svg.corners }}</figure>
   {% if c.con_pronostico %}
-  <details class="g" open><summary>Córners <span class="cuenta">{{ c.grupos.corners.n }} mercados · {{ c.grupos.corners.n_confiables }} confiables</span></summary>
+  <details class="g" open><summary>Córners <span class="cuenta">{{ c.grupos.corners.n }} mercados · {{ c.grupos.corners.n_confiables }} mejores que el promedio</span></summary>
     {{ m.tabla_mercados(c.grupos.corners, c.jugado, c.hay_cuota_mercado) }}
   </details>
-  <p class="leyenda">{{ m.ic(true) }} superó a las dos referencias en la validación · {{ m.ic(false) }} no las superó. Cuota justa = 1 / prob.{% if c.hay_cuota_mercado %} Cuota mercado: la más alta entre las casas de referencia.{% endif %}</p>
+  <p class="leyenda">{{ m.ic(true) }} mejor que el promedio · {{ m.ic(false) }} orientativo. Cuota justa = 1 / prob.{% if c.hay_cuota_mercado %} Cuota mercado: la más alta entre las casas de referencia.{% endif %}</p>
   {% endif %}
 </section>
 
 <section class="sec" id="tarjetas" aria-labelledby="h-t">
-  <h2 id="h-t">Tarjetas {% if c.con_pronostico %}{{ m.b('✓ Confiable' if F['tarjetas_mas_4.5'].confiable else '≈ Orientativo', 'ok' if F['tarjetas_mas_4.5'].confiable else 'or') }}{% endif %}</h2>
+  <h2 id="h-t">Tarjetas {% if c.con_pronostico %}{{ m.b('↑ Mejor que el promedio' if F['tarjetas_mas_4.5'].confiable else '≈ Orientativo', 'ok' if F['tarjetas_mas_4.5'].confiable else 'or') }}{% endif %}</h2>
   {% if c.con_pronostico %}<p class="lead">El modelo da {{ F['tarjetas_mas_4.5'].prob_txt0 }} a más de 4,5 tarjetas en el partido.{% if not F['tarjetas_mas_4.5'].confiable %} Solo orientativo: este mercado no superó a las referencias en la validación.{% endif %}</p>{% endif %}
   {% if c.svg.tarjetas %}<figure class="fig"><p class="fig-t">Tarjetas por equipo (por partido){% if c.con_pronostico %}: esperadas por el modelo y promedio de la temporada{% endif %}</p>{{ c.svg.tarjetas }}</figure>{% endif %}
   <div class="caja" id="arbitro">
@@ -101,18 +102,18 @@
     {% endif %}
   </div>
   {% if c.con_pronostico %}
-  <details class="g"><summary>Tarjetas <span class="cuenta">{{ c.grupos.tarjetas.n }} mercados · {{ c.grupos.tarjetas.n_confiables }} confiables</span></summary>
+  <details class="g"><summary>Tarjetas <span class="cuenta">{{ c.grupos.tarjetas.n }} mercados · {{ c.grupos.tarjetas.n_confiables }} mejores que el promedio</span></summary>
     {{ m.tabla_mercados(c.grupos.tarjetas, c.jugado, c.hay_cuota_mercado) }}
   </details>
   {% endif %}
 </section>
 
 <section class="sec" id="goles" aria-labelledby="h-g">
-  <h2 id="h-g">Goles {% if c.con_pronostico %}{{ m.b('✓ Confiable' if F['goles_mas_2.5'].confiable else '≈ Orientativo', 'ok' if F['goles_mas_2.5'].confiable else 'or') }}{% endif %}</h2>
+  <h2 id="h-g">Goles {% if c.con_pronostico %}{{ m.b('↑ Mejor que el promedio' if F['goles_mas_2.5'].confiable else '≈ Orientativo', 'ok' if F['goles_mas_2.5'].confiable else 'or') }}{% endif %}</h2>
   {% if c.con_pronostico %}<p class="lead">El modelo da {{ F['goles_mas_2.5'].prob_txt0 }} a más de 2,5 goles y {{ F['ambos_marcan'].prob_txt0 }} a que ambos marquen.{% if not F['goles_mas_2.5'].confiable %} Solo orientativo: estos mercados no superaron a las referencias en la validación.{% endif %}</p>{% endif %}
   {% if c.svg.goles %}<figure class="fig"><p class="fig-t">Goles por equipo (por partido){% if c.con_pronostico %}: esperados por el modelo y promedio de la temporada{% endif %}</p>{{ c.svg.goles }}</figure>{% endif %}
   {% if c.con_pronostico %}
-  <details class="g"><summary>Goles <span class="cuenta">{{ c.grupos.goles.n }} mercados · {{ c.grupos.goles.n_confiables }} confiables</span></summary>
+  <details class="g"><summary>Goles <span class="cuenta">{{ c.grupos.goles.n }} mercados · {{ c.grupos.goles.n_confiables }} mejores que el promedio</span></summary>
     {{ m.tabla_mercados(c.grupos.goles, c.jugado, c.hay_cuota_mercado) }}
   </details>
   {% endif %}

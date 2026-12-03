@@ -193,8 +193,8 @@ def test_indice_resumen_y_las_8_preguntas(fake_db):
 def test_conclusion_q1_con_modelo_y_marca_orientativo_y_confiable(fake_db):
     at = _app()
     assert _contiene(at, Q1_MODELO)
-    assert _contiene(at, "≈ Orientativo") and _contiene(at, "✓ Confiable")
-    assert _contiene(at, "Señal confiable: estos mercados superaron a las referencias en la validación.")
+    assert _contiene(at, "≈ Orientativo") and _contiene(at, "↑ Mejor que el promedio")
+    assert _contiene(at, "Mejor que el promedio: estos mercados superaron a las referencias en la validación.")
 
 
 def test_todos_los_mercados_con_menos_de_como_1_menos_prob(fake_db):
@@ -204,7 +204,7 @@ def test_todos_los_mercados_con_menos_de_como_1_menos_prob(fake_db):
     m = tablas_24[0].set_index("Mercado")
     assert m.loc["Más de 2,5 goles", "Modelo: más / sí"] == "52,0 %"
     assert m.loc["Más de 2,5 goles", "Menos / no"] == "48,0 %"
-    assert m.loc["Beta: más de 4,5 córners", "Validación"] == "✓ Confiable"
+    assert m.loc["Beta: más de 4,5 córners", "Validación"] == "↑ Mejor que el promedio"
     assert m.loc["Más de 2,5 goles", "Validación"] == "≈ Orientativo"
 
 

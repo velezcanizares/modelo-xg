@@ -24,16 +24,16 @@ Con `--datos-falsos` las páginas llevan `noindex` y un aviso visible: no se deb
 
 | URL | Contenido |
 |---|---|
-| `/` | Próxima fecha (tarjetas por día en hora de Chile), fechas recién jugadas, qué es el modelo y qué tan confiable es (mercados confiables según `validacion_ml`), links a equipos y árbitros |
+| `/` | Próxima fecha (tarjetas por día en hora de Chile), fechas recién jugadas, qué es el modelo y qué tan bueno es (mercados «mejor que el promedio» según `validacion_ml`), links a equipos y árbitros |
 | `/previa/<local>-vs-<visita>-<aaaa-mm-dd>/` | «La previa en 30 segundos», córners por equipo y total, tarjetas y árbitro, goles, ambos marcan, minutos de gol, forma, cara a cara, los 24 mercados con cuota justa (1/p) y el botón «Ver la previa interactiva». Cada mercado va como «Confiable» u «Orientativo» |
 | `/equipo/<slug>/` | Resumen del equipo en la temporada: forma, goles, córners/tarjetas/tiros frente a la liga, próximo partido con lo que dice el modelo |
 | `/equipo/<slug>/corners/` y `/tarjetas/` | A favor y en contra por partido, de local y de visita, % sobre las líneas típicas, últimos partidos |
 | `/arbitro/<slug>/` | Tarjetas por partido, % sobre 4,5, comparación con la liga, últimos partidos, aviso de muestra baja (menos de `MUESTRA_MINIMA_ARBITRO` = 8) |
-| `/fecha/<n>/` | Los partidos de la fecha por día: córners 4,5 (confiable), tarjetas +4,5 y goles +2,5 (orientativos); links a la fecha anterior y siguiente solo si tienen página |
+| `/fecha/<n>/` | Los partidos de la fecha por día: córners 4,5 («mejor que el promedio»), tarjetas +4,5 y goles +2,5 (orientativos); links a la fecha anterior y siguiente solo si tienen página |
 | `/rankings/`, `/rankings/corners/`, `/rankings/tarjetas/`, `/rankings/arbitros/` | Rankings con respuesta directa en la primera línea. Árbitros con menos de 8 partidos van como muestra baja; las tablas se pueden ordenar con `tabla.js` (opcional) |
 | `/posiciones/` | Tabla de la temporada con partidos adjudicados (ADJ) vía `app/posiciones.py` y últimos 5 partidos con texto accesible |
 | `/equipos/`, `/arbitros/` | Índices de equipos y árbitros |
-| `/historial/` | «¿Qué tan bueno es el modelo?»: mercados confiables, veredicto por mercado, calibración (diagonal + referencia de la liga) y «Dijimos / pasó» desde `pronosticos_archivo`; sin partidos archivados jugados muestra un estado vacío |
+| `/historial/` | «¿Qué tan bueno es el modelo?»: mercados «mejor que el promedio», veredicto por mercado, calibración (diagonal + referencia de la liga) y «Dijimos / pasó» desde `pronosticos_archivo`; sin partidos archivados jugados muestra un estado vacío |
 | `/previa/<slug>/compartir.png` | Imagen 1200×630 para compartir (Open Graph y Twitter `summary_large_image`) |
 | `/404.html`, `/sitemap.xml`, `/robots.txt`, `/estilo.css`, `/escudos/` | Soporte. Solo se copian los escudos usados, reducidos a 64×64 |
 
@@ -57,8 +57,8 @@ Liberation Sans reducida (`sitio/fuentes/`, licencia OFL en `LICENCIA.txt`). Si 
 
 ### Regla del número grande de córners
 
-`sitio/reglas.py::corners_titular`: línea 4,5 confiable del equipo (local o visita) de mayor probabilidad del modelo; si ninguno la tiene,
-el mercado de córners confiable de mayor probabilidad; si no hay ninguno, el 4,5 de mayor probabilidad como «Orientativo». Siempre es la
+`sitio/reglas.py::corners_titular`: línea 4,5 «mejor que el promedio» del equipo (local o visita) de mayor probabilidad del modelo; si ninguno la tiene,
+el mercado de córners «mejor que el promedio» de mayor probabilidad; si no hay ninguno, el 4,5 de mayor probabilidad como «Orientativo». Siempre es la
 probabilidad del modelo; la frecuencia de la temporada solo aparece como texto de apoyo rotulado («En 2026, X superó 4,5 córners en 69 % de sus partidos»).
 
 ## SEO y livianeza

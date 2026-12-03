@@ -48,6 +48,7 @@
   <h2 id="h-prox">Lo que dice el modelo para su próximo partido</h2>
   <p><a href="{{ ir(c.ruta_prox) }}">{{ c.prox.local }} vs {{ c.prox.visita }}</a></p>
   {% if c.pronostico %}
+  {{ m.leyenda_mb() }}
   <ul class="mercs">{% for f in c.pronostico %}{{ m.mercado(f, c.prox.local, c.prox.visita) }}{% endfor %}</ul>
   {% else %}<p class="mut">Todavía no hay pronóstico del modelo para ese partido.</p>{% endif %}
   <p><a class="btn" href="{{ url_app }}/equipos" rel="noopener">Ver el equipo en el laboratorio</a></p>

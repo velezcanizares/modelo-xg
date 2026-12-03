@@ -328,7 +328,7 @@ def test_q3_minutos_al_reves(informe):
 def test_q4_corners_confiables(informe):
     assert informe["conclusiones"]["q-corners"] == (
         "Córners propios sobre 4,5: el modelo da 40,0 % a Alfa y 70,0 % a Beta; lo lograron en 60,0 % y "
-        "80,0 % de sus partidos 2026 (liga: 50,0 % por equipo). Señal confiable: estos mercados superaron a "
+        "80,0 % de sus partidos 2026 (liga: 50,0 % por equipo). Mejor que el promedio: estos mercados superaron a "
         "las referencias en la validación.")
 
 
@@ -343,7 +343,7 @@ def test_q4_corners_confiable_solo_uno(t, fila):
     val.loc[val["mercado"] == "corners_local_mas_4.5", "veredicto_liga"] = "peor"
     inf = ps.informe(fila, _partidos(t), _equipos(t), t["eventos_partido"], _pron(t), val)
     assert inf["conclusiones"]["q-corners"].endswith(
-        "Confiable solo para Beta: el otro mercado no superó a las referencias en la validación.")
+        "Mejor que el promedio solo para Beta: el otro mercado no superó a las referencias en la validación.")
 
 
 def test_q5_tarjetas_con_arbitro_por_confirmar(informe):
@@ -403,7 +403,7 @@ def test_en_30_segundos(informe, informe_sin_pron):
     r = {x["id"]: x for x in informe["resumen"]}
     assert r["q-goles"]["insignia"] == "≈ Orientativo"
     assert r["q-goles"]["texto"] == "Modelo 52,0 % · Alfa 40,0 % · Beta 40,0 % · liga 50,0 %"
-    assert r["q-corners"]["insignia"] == "✓ Confiable"
+    assert r["q-corners"]["insignia"] == "↑ Mejor que el promedio"
     assert r["q-forma"]["insignia"] == "● Datos reales"
     assert r["q-forma"]["texto"] == "Alfa 3G 2E 0P · Beta 3G 1E 1P en sus últimos 5"
     assert r["q-h2h"]["texto"] == "2 triunfos de Alfa, 1 empate y 0 de Beta · 1,33 goles por partido"

@@ -269,7 +269,7 @@ def _titular(filas: dict[str, dict], L: str, V: str, temp: int, lam: dict | None
     return {**t, "texto": _texto_titular(t), "texto_corto": texto_corto, "prob_txt": fm.pct_prob(t["prob"]), "barras": barras,
             "liga_valor": None if liga is None else liga / 100, "liga_txt": fm.pct(liga, 0), "apoyo": apoyo,
             "esperados": esperados, "linea_barras": linea_barras.replace(".", ","),
-            "insignia": "✓ Confiable" if t["confiable"] else "≈ Orientativo", "clase": "ok" if t["confiable"] else "or"}
+            "insignia": "↑ Mejor que el promedio" if t["confiable"] else "≈ Orientativo", "clase": "ok" if t["confiable"] else "or"}
 
 
 def _graficos_previa(L: str, V: str, temp: int, equipos: pd.DataFrame, lam: dict | None, ct: dict, gt: dict) -> dict:
@@ -352,7 +352,7 @@ def contexto_previa(d: Datos, ix: Indice, fila, jugado: bool) -> Pagina:
         cuando = f"{fm.fecha_larga(dia)}{'' if hora is None else ', ' + hora + ' h de Chile'}"
         if titular:
             desc = (f"Previa de {L} vs {V} ({cuando}): {titular['texto']} con {titular['prob_txt']} según el modelo "
-                    f"({'señal confiable' if titular['confiable'] else 'orientativo'}); tarjetas, goles, forma y cuotas justas.")
+                    f"({'mejor que el promedio' if titular['confiable'] else 'orientativo'}); tarjetas, goles, forma y cuotas justas.")
         else:
             desc = (f"Previa de {L} vs {V} ({cuando}): árbitro, forma reciente, cara a cara, córners, tarjetas y goles "
                     "de la temporada.")
@@ -559,9 +559,9 @@ def _estado_corners(fl: dict | None, fv: dict | None) -> tuple[str, str]:
     """Insignia de la barra «más de 4,5 córners» de las dos filas del partido."""
     marcas = [bool(f["confiable"]) for f in (fl, fv) if f is not None and f["prob"] is not None]
     if marcas and all(marcas):
-        return "ok", "✓ Confiable"
+        return "ok", "↑ Mejor que el promedio"
     if any(marcas):
-        return "ok parte", "◐ Confiable en parte"
+        return "ok parte", "◐ En parte mejor que el promedio"
     return "or", "≈ Orientativo"
 
 
@@ -620,7 +620,7 @@ def texto_mercado(f: dict, local: str, visita: str) -> str:
 
 
 def _destacados(d: Datos, ix: Indice, prox: list[dict]) -> list[dict]:
-    """«Lo más destacado de la fecha»: más córners esperados, señal confiable más alta y árbitro más estricto."""
+    """«Lo más destacado de la fecha»: más córners esperados, mayor probabilidad entre los mercados mejores que el promedio y árbitro más estricto."""
     out = []
     con_lam = [(p, p["contexto"]["lam"]["corners"]) for p in prox if p["contexto"]["lam"] is not None
                and p["contexto"]["lam"]["corners"]["local"] == p["contexto"]["lam"]["corners"]["local"]]
@@ -634,8 +634,8 @@ def _destacados(d: Datos, ix: Indice, prox: list[dict]) -> list[dict]:
     mejores = [(p, f) for p in prox for f in p["contexto"]["filas"].values() if f["confiable"] and f["prob"] is not None]
     if mejores:
         p, f = max(mejores, key=lambda x: x[1]["prob"])
-        out.append({"etiqueta": "Señal confiable más alta", "valor": f["prob_txt0"], "clase": "ok", "ruta": p["ruta"],
-                    "enlace": f"{p['local']} vs {p['visita']}", "insignia": "✓ Confiable",
+        out.append({"etiqueta": "Mayor probabilidad entre los mercados mejores que el promedio", "valor": f["prob_txt0"], "clase": "ok", "ruta": p["ruta"],
+                    "enlace": f"{p['local']} vs {p['visita']}", "insignia": "↑ Mejor que el promedio",
                     "texto": texto_mercado(f, p["local"], p["visita"])})
     t = ix.tabla_arbitros
     if len(t):

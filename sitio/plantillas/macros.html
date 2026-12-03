@@ -78,14 +78,15 @@
 
 {# Insignia redonda: siempre con texto (visible desde 600 px, y para lectores de pantalla en todos los anchos). #}
 {% macro b(texto, clase) %}<span class="b {{ clase }}">{{ texto }}</span>{% endmacro %}
-{% macro ic(confiable) %}<span class="ic {{ 'ok' if confiable else 'or' }}" aria-hidden="true">{{ '✓' if confiable else '≈' }}</span><span class="ic-t">{{ 'Confiable' if confiable else 'Orientativo' }}</span>{% endmacro %}
+{% macro leyenda_mb() %}<p class="leyenda ley-mb">{{ b('↑ Mejor que el promedio', 'ok') }} en pruebas con partidos pasados, el modelo predijo este mercado algo mejor que el promedio de la liga. No significa que vaya a acertar ni es una recomendación de apuesta. {{ b('≈ Orientativo', 'or') }} no lo superó: úsalo como contexto, no como señal por sí solo.</p>{% endmacro %}
+{% macro ic(confiable) %}<span class="ic {{ 'ok' if confiable else 'or' }}" aria-hidden="true">{{ '↑' if confiable else '≈' }}</span><span class="ic-t">{{ 'Mejor que el promedio' if confiable else 'Orientativo' }}</span>{% endmacro %}
 
 {# Barra de una probabilidad (0–1) con su etiqueta y número. #}
 {% macro mbar(nombre, valor, color, txt) %}
 {% if valor is not none %}<div class="mb"><span>{{ nombre }}</span><span class="t"><i style="width:{{ [valor * 100, 100] | min | round(1) }}%;background:{{ color }}"></i></span><b>{{ txt }}</b></div>{% endif %}
 {% endmacro %}
 
-{# Tabla compacta de mercados: confiables primero, separador «Orientativos», cuota justa y (si hay) cuota de mercado. #}
+{# Tabla compacta de mercados: mejores que el promedio primero, separador «Orientativos», cuota justa y (si hay) cuota de mercado. #}
 {% macro tabla_mercados(g, jugado=False, con_cuota=False) %}
 {% set cols = 4 + (1 if con_cuota else 0) + (1 if jugado else 0) %}
 <table class="tm">
@@ -111,8 +112,8 @@
     {% for br in t.corners.barras %}{{ mbar(br.nombre, br.valor, br.color, br.txt) }}{% endfor %}
     {% if completo %}
     <div class="chips-f">
-      {% if t.tarjetas %}<span class="chip">Tarjetas +4,5 <b>{{ t.tarjetas.prob_txt0 }}</b> <small>{{ 'Confiable' if t.tarjetas.confiable else 'Orientativo' }}</small></span>{% endif %}
-      {% if t.goles %}<span class="chip">Goles +2,5 <b>{{ t.goles.prob_txt0 }}</b> <small>{{ 'Confiable' if t.goles.confiable else 'Orientativo' }}</small></span>{% endif %}
+      {% if t.tarjetas %}<span class="chip">Tarjetas +4,5 <b>{{ t.tarjetas.prob_txt0 }}</b> <small>{{ 'Mejor que el promedio' if t.tarjetas.confiable else 'Orientativo' }}</small></span>{% endif %}
+      {% if t.goles %}<span class="chip">Goles +2,5 <b>{{ t.goles.prob_txt0 }}</b> <small>{{ 'Mejor que el promedio' if t.goles.confiable else 'Orientativo' }}</small></span>{% endif %}
     </div>
     {% endif %}
   </div>

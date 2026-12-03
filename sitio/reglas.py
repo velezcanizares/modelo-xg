@@ -115,5 +115,5 @@ def nota_calibracion(bins: list[dict], confiable: bool) -> str:
         partes.append(f"Dijo casi siempre lo mismo (entre {_pct0(p_min)} y {_pct0(p_max)}) y lo que pasó varió entre "
                       f"{_pct0(f_min)} y {_pct0(f_max)}: sin variación en lo que dice, el mercado no distingue partidos.")
     elif confiable:
-        partes.append("Confiable no es infalible: la tendencia sube con la probabilidad, pero no cada punto.")
+        partes.append("Mejor que el promedio no significa que vaya a acertar: la tendencia sube con la probabilidad, pero no cada punto.")
     return " ".join(partes)

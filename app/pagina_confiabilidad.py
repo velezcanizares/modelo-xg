@@ -17,13 +17,13 @@ COMO_LEERLA = ("**Cómo leer la calibración:** los partidos se ordenan por la p
                "agrupan en bins. Cada punto compara la probabilidad media predicha (eje horizontal) con la "
                "frecuencia con que el evento ocurrió (eje vertical). Sobre la diagonal punteada el modelo está "
                "bien calibrado; por encima, subestima; por debajo, sobreestima. `liga` es la referencia: el "
-               "promedio de la liga. Un mercado es confiable solo si el modelo mejora a `liga` y a "
+               "promedio de la liga. Un mercado es «mejor que el promedio» solo si el modelo mejora a `liga` y a "
                "`liga_condicion` (promedio separado por local y visita) con intervalo de confianza 95 % que "
                "excluye el cero.")
 
 
 def main():
-    st.title("Confiabilidad del modelo")
+    st.title("¿Qué tan bueno es el modelo?")
     if datos.liga_actual() != datos.LIGA_POR_DEFECTO:
         st.info(ma.AVISO_LIGA)
         st.stop()
@@ -46,11 +46,11 @@ def main():
 
     tabla = ma.tabla_validacion(validacion)
     sty = tabla.style.apply(
-        lambda f: ["background-color: #e6eef8; font-weight: 700" if f["Confiable"] == ma.VEREDICTO_CONFIABLE
+        lambda f: ["background-color: #e6eef8; font-weight: 700" if f["Mejor que el promedio"] == ma.VEREDICTO_CONFIABLE
                    else ""] * len(f), axis=1)
     st.dataframe(sty, hide_index=True, width="stretch", height=35 * (len(tabla) + 1) + 3)
     st.caption("Δ = log loss de la referencia − log loss del modelo elegido: positivo = el modelo es mejor. "
-               "En azul, los mercados confiables. Si gana una referencia, no hay mejora.")
+               "En azul, los mercados mejores que el promedio. Si gana una referencia, no hay mejora.")
 
     st.subheader("Calibración por mercado")
     slugs = [m for m in ma.MERCADOS if m in set(validacion["mercado"])] + \

@@ -47,7 +47,7 @@ def paginas_fecha(d: Datos, ix: Indice, previas: list[dict]) -> list[Pagina]:
         else:
             titulo = f"Fecha {j} · {NOMBRE_LIGA} {ix.temporada}: pronósticos de córners, tarjetas y goles"
             desc = (f"Los {n} partidos de la fecha {j} de la {NOMBRE_LIGA} {ix.temporada} ({cuando}): probabilidad de "
-                    "más de 4,5 córners por equipo, tarjetas y goles, con la señal confiable a la vista.")
+                    "más de 4,5 córners por equipo, tarjetas y goles, con la señal «mejor que el promedio» a la vista.")
         ctx = {"jornada": j, "temporada": ix.temporada, "n": n, "jugada": jugada, "cuando": cuando,
                "grupos": _grupos_por_dia(de_la_fecha), "antes": antes, "despues": despues,
                "ruta_antes": None if antes is None else ruta_fecha(antes),
@@ -398,7 +398,7 @@ def dijimos_y_paso(d: Datos, ix: Indice, rutas_previas: set[str]) -> dict:
                  "resumen": None}
         if conf:
             aciertos = sum(1 for _, c in conf if c)
-            fecha["resumen"] = (f"En los {len(conf)} pronósticos confiables de esta fecha, se cumplieron {aciertos} "
+            fecha["resumen"] = (f"En los {len(conf)} pronósticos «mejor que el promedio» de esta fecha, se cumplieron {aciertos} "
                                 f"({fm.pct(aciertos / len(conf) * 100, 0)}); dijimos en promedio "
                                 f"{fm.pct(sum(p for p, _ in conf) / len(conf) * 100, 0)}.")
         fechas.append(fecha)
@@ -423,7 +423,7 @@ def pagina_historial(d: Datos, ix: Indice, previas: list[dict]) -> Pagina:
     return Pagina(
         ruta=ruta, plantilla="historial.html", tipo="historial", seccion="historial",
         titulo=f"¿Qué tan bueno es el modelo? Historial y validación · {NOMBRE_SITIO}",
-        descripcion=fm.recortar(f"Validación walk-forward del modelo: {n_txt} mercados son confiables, cuánto mejoran a "
+        descripcion=fm.recortar(f"Validación walk-forward del modelo: {n_txt} mercados son mejores que el promedio de la liga, cuánto mejoran a "
                                 "las referencias y qué tan calibradas están sus probabilidades, con los fallos a la vista."),
         contexto=ctx, migas=[("Historial", ruta)])
 

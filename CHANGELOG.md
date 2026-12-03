@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Cambiado
+- La etiqueta «Confiable» pasa a «Mejor que el promedio» en el sitio, la imagen para compartir y la app, con leyenda obligatoria («no significa que vaya a acertar ni es una recomendación de apuesta») e insignia más suave (sin ✓, verde tenue, con salto de línea en celular).
+
 ### Agregado
 - Juego responsable reforzado: `TEXTO` ahora dice que es solo un modelo estadístico que no refleja con certeza la realidad ni predice el futuro, y nuevo `TEXTO_CORTO` (`app/juego_responsable.py`). Sitio: franja discreta con «+18» bajo la cabecera de todas las páginas y la línea corta bajo «Lo más destacado de la fecha» (inicio) y «La previa en 30 segundos» (previa); la imagen para compartir dice «+18 · Modelo estadístico, no predice el futuro». App: `st.caption(TEXTO_CORTO)` bajo el título de Pronósticos y Previa.
 - Sitio: el acceso al laboratorio de Streamlit ahora se ve siempre en la cabecera (botón azul «Laboratorio ↗», «Lab ↗» bajo 360 px, antes oculto en celular) y el inicio suma un botón «Abrir el laboratorio interactivo ↗» antes de la lista de partidos. Pruebas en `tests/test_sitio.py`.

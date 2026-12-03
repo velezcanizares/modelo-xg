@@ -25,7 +25,7 @@ for ruta in (RAIZ / "app", RAIZ):
         sys.path.insert(0, str(ruta))
 
 DISCLAIMER = ("Probabilidades estimadas por un modelo estadístico; no son una garantía. "
-              "Solo los mercados marcados como confiables mejoraron a las referencias en la validación.")
+              "Solo los mercados marcados como «mejor que el promedio» superaron a las referencias en pruebas con partidos pasados.")
 AVISO_LIGA = "El modelo por ahora solo cubre la Primera División de Chile"
 SIN_PRON = "Todavía no hay pronósticos cargados"
 ERROR_SUPABASE = "No se pudieron leer los datos de Supabase"
@@ -209,7 +209,7 @@ def test_pronosticos_tabla_tiene_probabilidad_cuota_y_veredicto(fake_db):
     texto = " ".join(str(c).lower() for c in df.columns)
     assert "prob" in texto
     assert "cuota" in texto
-    assert "confiab" in texto or "veredicto" in texto
+    assert "promedio" in texto or "veredicto" in texto
     assert ETIQ_2_5 in set(df.iloc[:, 0].astype(str))
 
 
@@ -220,7 +220,7 @@ def test_pronosticos_muestra_el_disclaimer_literal(fake_db):
 
 def test_pronosticos_interruptor_solo_confiables(fake_db):
     at = _app(PAG_PRON)
-    _toggle(at, "Solo mercados confiables").set_value(True).run()
+    _toggle(at, "Solo mercados mejores que el promedio").set_value(True).run()
     assert not at.exception
     df = _df_de(at, len(CONFIABLES))
     assert len(df) == len(CONFIABLES)
@@ -229,8 +229,8 @@ def test_pronosticos_interruptor_solo_confiables(fake_db):
 
 def test_pronosticos_interruptor_apagado_vuelve_a_24(fake_db):
     at = _app(PAG_PRON)
-    _toggle(at, "Solo mercados confiables").set_value(True).run()
-    _toggle(at, "Solo mercados confiables").set_value(False).run()
+    _toggle(at, "Solo mercados mejores que el promedio").set_value(True).run()
+    _toggle(at, "Solo mercados mejores que el promedio").set_value(False).run()
     assert len(_df_de(at, 24)) == 24
 
 
