@@ -1059,221 +1059,221 @@ temporada,fecha,local,visita,fecha_local,hora,estadio,fuente_estadio,ciudad,lat,
 2023,2023-12-09,U. de Chile,Ñublense,2023-12-09,,Estadio Nacional Julio Martínez Prádanos,habitual,Santiago (Ñuñoa),-33.4645,-70.6107,570,28.7,26.8,21,0.0,0.0,11.8,36.4,0,563.0
 2023,2023-12-09,Unión La Calera,U. Católica,2023-12-09,,Estadio Municipal Nicolás Chahuán Nazar,habitual,La Calera,-32.787,-71.205,200,30.1,28.8,23,0.0,0.0,11.9,42.5,0,205.0
 2024,2024-02-17,Unión Española,Colo-Colo,2024-02-17,18:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,32.2,29.2,18,0.0,0.0,12.3,36.0,0,526.0
-2024,2024-02-17,Ñublense,Coquimbo Unido,2024-02-16,21:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,19.6,18.7,69,0.0,0.0,14.2,38.5,0,122.0
-2024,2024-02-18,Deportes Copiapó,O'Higgins,2024-02-17,20:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,22.1,22.6,65,0.0,0.0,8.2,27.7,1,393.0
-2024,2024-02-19,Cobreloa,Huachipato,2024-02-18,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,21.1,17.1,34,0.0,0.0,18.3,49.0,67,2290.0
-2024,2024-02-20,Audax Italiano,Deportes Iquique,2024-02-19,20:00,Estadio Municipal de La Pintana,fbref,Santiago (La Pintana),-33.588,-70.628,620,20.1,20.0,65,0.0,0.0,7.2,27.4,99,632.0
+2024,2024-02-16,Ñublense,Coquimbo Unido,2024-02-16,21:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,19.6,18.7,69,0.0,0.0,14.2,38.5,0,122.0
+2024,2024-02-17,Deportes Copiapó,O'Higgins,2024-02-17,20:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,22.1,22.6,65,0.0,0.0,8.2,27.7,1,393.0
+2024,2024-02-18,Cobreloa,Huachipato,2024-02-18,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,21.1,17.1,34,0.0,0.0,18.3,49.0,67,2290.0
+2024,2024-02-19,Audax Italiano,Deportes Iquique,2024-02-19,20:00,Estadio Municipal de La Pintana,fbref,Santiago (La Pintana),-33.588,-70.628,620,20.1,20.0,65,0.0,0.0,7.2,27.4,99,632.0
 2024,2024-02-23,U. Católica,Ñublense,2024-02-23,19:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,24.2,24.5,51,0.0,0.3,4.8,17.3,100,526.0
-2024,2024-02-24,Coquimbo Unido,Deportes Copiapó,2024-02-23,21:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,18.4,20.0,89,0.0,0.0,5.2,14.4,0,26.0
+2024,2024-02-23,Coquimbo Unido,Deportes Copiapó,2024-02-23,21:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,18.4,20.0,89,0.0,0.0,5.2,14.4,0,26.0
 2024,2024-02-24,Palestino,Cobreloa,2024-02-24,18:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,26.8,24.8,34,0.0,0.0,12.2,35.3,5,571.0
 2024,2024-02-24,U. de Chile,Audax Italiano,2024-02-24,18:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,27.6,25.5,33,0.0,0.0,13.3,35.3,5,563.0
 2024,2024-02-25,Deportes Iquique,Everton,2024-02-25,12:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,25.8,28.6,60,0.0,0.2,11.9,32.4,73,10.0
 2024,2024-02-25,Huachipato,Unión La Calera,2024-02-25,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,19.7,18.8,59,0.0,0.0,14.4,36.0,100,3.0
 2024,2024-02-25,O'Higgins,Colo-Colo,2024-02-25,18:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,27.7,26.2,34,0.0,0.0,11.2,32.4,7,508.0
-2024,2024-02-26,Cobresal,Unión Española,2024-02-25,20:30,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,18.7,16.1,33,0.0,0.0,6.1,21.2,72,2222.0
-2024,2024-03-02,Cobreloa,Cobresal,2024-03-01,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,19.7,14.3,28,0.0,0.0,23.1,57.2,96,2290.0
+2024,2024-02-25,Cobresal,Unión Española,2024-02-25,20:30,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,18.7,16.1,33,0.0,0.0,6.1,21.2,72,2222.0
+2024,2024-03-01,Cobreloa,Cobresal,2024-03-01,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,19.7,14.3,28,0.0,0.0,23.1,57.2,96,2290.0
 2024,2024-03-02,O'Higgins,Everton,2024-03-02,18:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,25.6,22.6,27,0.0,0.0,12.4,36.0,0,508.0
 2024,2024-03-02,Palestino,U. Católica,2024-03-02,18:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,27.8,24.7,21,0.0,0.0,10.4,30.6,29,571.0
 2024,2024-03-03,Colo-Colo,Huachipato,2024-03-03,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,26.8,23.7,25,0.0,0.0,12.4,33.1,0,579.0
-2024,2024-03-03,Unión Española,Coquimbo Unido,2024-03-02,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,24.2,22.0,30,0.0,0.0,6.4,24.5,0,526.0
-2024,2024-03-03,Ñublense,Audax Italiano,2024-03-02,20:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,21.4,15.8,32,0.0,0.0,28.9,56.5,0,122.0
+2024,2024-03-02,Unión Española,Coquimbo Unido,2024-03-02,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,24.2,22.0,30,0.0,0.0,6.4,24.5,0,526.0
+2024,2024-03-02,Ñublense,Audax Italiano,2024-03-02,20:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,21.4,15.8,32,0.0,0.0,28.9,56.5,0,122.0
 2024,2024-03-04,Deportes Copiapó,U. de Chile,2024-03-04,19:00,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,23.1,22.8,58,0.0,0.0,11.5,35.3,0,393.0
-2024,2024-03-04,Unión La Calera,Deportes Iquique,2024-03-03,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,20.8,21.1,61,0.0,0.0,3.6,16.9,0,205.0
+2024,2024-03-03,Unión La Calera,Deportes Iquique,2024-03-03,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,20.8,21.1,61,0.0,0.0,3.6,16.9,0,205.0
 2024,2024-03-09,Cobresal,Huachipato,2024-03-09,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,20.1,17.1,35,0.0,0.0,11.1,32.4,11,2222.0
 2024,2024-03-10,Colo-Colo,U. de Chile,2024-03-10,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,22.8,20.7,44,0.0,0.0,14.6,38.5,2,579.0
 2024,2024-03-10,Deportes Iquique,Coquimbo Unido,2024-03-10,12:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,24.2,27.1,63,0.0,0.0,9.9,27.4,1,10.0
-2024,2024-03-10,O'Higgins,Palestino,2024-03-09,20:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,19.7,18.5,48,0.0,0.0,5.2,19.4,0,508.0
-2024,2024-03-10,Unión Española,Audax Italiano,2024-03-09,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,22.5,20.9,39,0.0,0.0,6.5,24.8,0,526.0
+2024,2024-03-09,O'Higgins,Palestino,2024-03-09,20:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,19.7,18.5,48,0.0,0.0,5.2,19.4,0,508.0
+2024,2024-03-09,Unión Española,Audax Italiano,2024-03-09,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,22.5,20.9,39,0.0,0.0,6.5,24.8,0,526.0
 2024,2024-03-11,U. Católica,Everton,2024-03-11,19:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,19.9,17.3,47,0.0,0.0,14.3,33.8,0,526.0
-2024,2024-03-11,Ñublense,Deportes Copiapó,2024-03-10,21:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,17.1,15.5,60,0.0,0.0,8.7,23.0,32,122.0
-2024,2024-03-12,Unión La Calera,Cobreloa,2024-03-11,21:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,15.7,16.0,82,0.0,0.0,3.4,9.7,0,205.0
-2024,2024-03-16,Deportes Iquique,Cobresal,2024-03-15,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,21.5,23.1,76,0.0,0.0,6.2,23.4,100,10.0
+2024,2024-03-10,Ñublense,Deportes Copiapó,2024-03-10,21:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,17.1,15.5,60,0.0,0.0,8.7,23.0,32,122.0
+2024,2024-03-11,Unión La Calera,Cobreloa,2024-03-11,21:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,15.7,16.0,82,0.0,0.0,3.4,9.7,0,205.0
+2024,2024-03-15,Deportes Iquique,Cobresal,2024-03-15,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,21.5,23.1,76,0.0,0.0,6.2,23.4,100,10.0
 2024,2024-03-16,Everton,Ñublense,2024-03-16,12:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,23.7,23.5,42,0.0,0.0,11.6,30.2,0,23.0
 2024,2024-03-16,U. de Chile,O'Higgins,2024-03-16,18:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,25.4,21.9,21,0.0,0.0,10.6,33.1,0,563.0
-2024,2024-03-17,Cobreloa,Unión Española,2024-03-16,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,19.8,16.3,37,0.0,0.0,14.3,43.2,5,2290.0
+2024,2024-03-16,Cobreloa,Unión Española,2024-03-16,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,19.8,16.3,37,0.0,0.0,14.3,43.2,5,2290.0
 2024,2024-03-17,Coquimbo Unido,Colo-Colo,2024-03-17,12:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,19.3,19.6,63,0.0,0.0,12.0,32.4,1,26.0
 2024,2024-03-17,Huachipato,Deportes Copiapó,2024-03-17,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,17.3,14.9,49,0.0,0.0,17.6,41.8,11,3.0
 2024,2024-03-17,Palestino,Unión La Calera,2024-03-17,18:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,25.0,21.6,25,0.0,0.0,12.4,36.0,28,571.0
-2024,2024-03-18,U. Católica,Audax Italiano,2024-03-17,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,21.2,19.0,34,0.0,0.0,6.1,25.2,1,526.0
+2024,2024-03-17,U. Católica,Audax Italiano,2024-03-17,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,21.2,19.0,34,0.0,0.0,6.1,25.2,1,526.0
 2024,2024-03-22,Unión La Calera,U. Católica,2024-03-22,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,23.1,23.6,55,0.0,0.0,4.3,17.6,33,205.0
 2024,2024-03-23,Everton,Palestino,2024-03-23,18:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,23.2,22.7,53,0.0,0.0,9.8,34.9,0,23.0
 2024,2024-03-25,U. de Chile,Cobresal,2024-03-25,19:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,20.3,16.7,37,0.0,0.0,16.2,42.8,0,2290.0
 2024,2024-03-28,Audax Italiano,Coquimbo Unido,2024-03-28,18:00,Estadio Municipal de La Pintana,fbref,Santiago (La Pintana),-33.588,-70.628,620,23.9,23.2,46,0.0,0.0,8.1,30.6,0,632.0
-2024,2024-03-29,O'Higgins,Deportes Iquique,2024-03-28,20:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,20.6,20.4,56,0.0,0.0,5.0,18.4,0,508.0
-2024,2024-03-30,Cobresal,Palestino,2024-03-29,20:30,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.5,14.4,46,0.0,0.0,6.0,21.2,1,2222.0
+2024,2024-03-28,O'Higgins,Deportes Iquique,2024-03-28,20:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,20.6,20.4,56,0.0,0.0,5.0,18.4,0,508.0
+2024,2024-03-29,Cobresal,Palestino,2024-03-29,20:30,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.5,14.4,46,0.0,0.0,6.0,21.2,1,2222.0
 2024,2024-03-30,Colo-Colo,Everton,2024-03-30,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,26.8,24.7,30,0.0,0.0,10.9,28.8,0,579.0
 2024,2024-03-30,Huachipato,U. Católica,2024-03-30,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,18.4,15.8,50,0.0,0.0,18.1,38.2,99,3.0
 2024,2024-03-31,Cobreloa,U. de Chile,2024-03-31,18:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,22.3,16.7,20,0.0,0.0,22.1,43.2,0,2290.0
-2024,2024-03-31,Deportes Copiapó,Unión La Calera,2024-03-30,20:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,21.5,22.2,66,0.0,0.0,6.8,22.7,1,393.0
-2024,2024-04-01,Unión Española,Ñublense,2024-03-31,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,21.5,18.8,26,0.0,0.0,5.0,22.3,100,526.0
+2024,2024-03-30,Deportes Copiapó,Unión La Calera,2024-03-30,20:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,21.5,22.2,66,0.0,0.0,6.8,22.7,1,393.0
+2024,2024-03-31,Unión Española,Ñublense,2024-03-31,20:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,21.5,18.8,26,0.0,0.0,5.0,22.3,100,526.0
 2024,2024-04-06,Deportes Copiapó,Deportes Iquique,2024-04-06,12:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,24.7,25.7,49,0.0,0.0,9.4,31.0,1,393.0
 2024,2024-04-06,U. Católica,Cobresal,2024-04-06,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,23.7,21.5,37,0.0,0.0,11.9,33.5,0,526.0
 2024,2024-04-06,Ñublense,Colo-Colo,2024-04-06,15:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,20.1,18.5,49,0.0,0.0,12.3,27.7,0,122.0
 2024,2024-04-07,Coquimbo Unido,Cobreloa,2024-04-07,17:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,19.0,18.1,66,0.0,0.0,12.2,26.6,6,26.0
-2024,2024-04-07,Everton,Audax Italiano,2024-04-06,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,18.0,17.3,62,0.0,0.0,5.3,15.1,0,23.0
+2024,2024-04-06,Everton,Audax Italiano,2024-04-06,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,18.0,17.3,62,0.0,0.0,5.3,15.1,0,23.0
 2024,2024-04-07,Unión La Calera,O'Higgins,2024-04-07,15:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,25.2,25.3,44,0.0,0.0,8.4,29.2,0,205.0
-2024,2024-04-08,Unión Española,U. de Chile,2024-04-07,20:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,18.6,16.9,48,0.0,0.0,6.5,16.6,0,526.0
+2024,2024-04-07,Unión Española,U. de Chile,2024-04-07,20:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,18.6,16.9,48,0.0,0.0,6.5,16.6,0,526.0
 2024,2024-04-13,Unión Española,Everton,2024-04-13,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,18.4,16.4,50,0.1,0.4,9.8,23.8,53,526.0
-2024,2024-04-14,Deportes Iquique,U. Católica,2024-04-13,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,20.7,22.3,78,0.0,0.0,5.5,25.2,1,10.0
+2024,2024-04-13,Deportes Iquique,U. Católica,2024-04-13,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,20.7,22.3,78,0.0,0.0,5.5,25.2,1,10.0
 2024,2024-04-14,O'Higgins,Huachipato,2024-04-14,12:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,18.8,17.5,55,0.0,0.1,9.9,30.6,35,508.0
 2024,2024-04-14,U. de Chile,Coquimbo Unido,2024-04-14,12:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,18.6,17.5,51,0.0,0.2,7.6,23.8,42,563.0
 2024,2024-04-14,Ñublense,Palestino,2024-04-14,15:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,21.7,19.7,47,0.0,0.0,13.9,29.2,100,122.0
-2024,2024-04-15,Audax Italiano,Unión La Calera,2024-04-14,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,13.7,12.3,75,0.0,0.3,9.0,22.7,99,628.0
-2024,2024-04-16,Cobresal,Deportes Copiapó,2024-04-15,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,7.7,4.8,59,0.0,5.3,4.9,14.8,21,2222.0
-2024,2024-04-16,Colo-Colo,Cobreloa,2024-04-15,20:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,12.3,11.6,84,1.2,3.8,3.9,10.1,52,579.0
+2024,2024-04-14,Audax Italiano,Unión La Calera,2024-04-14,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,13.7,12.3,75,0.0,0.3,9.0,22.7,99,628.0
+2024,2024-04-15,Cobresal,Deportes Copiapó,2024-04-15,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,7.7,4.8,59,0.0,5.3,4.9,14.8,21,2222.0
+2024,2024-04-15,Colo-Colo,Cobreloa,2024-04-15,20:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,12.3,11.6,84,1.2,3.8,3.9,10.1,52,579.0
 2024,2024-04-17,Palestino,Huachipato,2024-04-17,15:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,26.5,24.8,21,0.0,0.0,3.5,15.1,0,571.0
 2024,2024-04-20,Cobresal,Ñublense,2024-04-20,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,18.0,16.0,45,0.0,0.0,12.8,27.0,0,2222.0
 2024,2024-04-20,U. Católica,Colo-Colo,2024-04-20,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,20.0,18.6,51,0.0,0.0,8.8,25.2,97,526.0
-2024,2024-04-20,Unión La Calera,Everton,2024-04-19,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,17.2,18.2,83,0.0,0.0,2.8,6.5,68,205.0
-2024,2024-04-21,Coquimbo Unido,O'Higgins,2024-04-20,20:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,14.8,15.2,87,0.0,0.0,2.9,12.6,100,26.0
+2024,2024-04-19,Unión La Calera,Everton,2024-04-19,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,17.2,18.2,83,0.0,0.0,2.8,6.5,68,205.0
+2024,2024-04-20,Coquimbo Unido,O'Higgins,2024-04-20,20:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,14.8,15.2,87,0.0,0.0,2.9,12.6,100,26.0
 2024,2024-04-21,Huachipato,Deportes Iquique,2024-04-21,12:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,15.4,12.8,61,0.0,0.0,15.1,43.6,46,3.0
 2024,2024-04-21,Palestino,U. de Chile,2024-04-21,15:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,18.0,15.8,58,0.0,0.0,14.0,31.3,67,571.0
 2024,2024-04-21,Unión Española,Deportes Copiapó,2024-04-21,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,17.1,14.9,63,0.0,0.0,15.1,31.7,73,526.0
-2024,2024-04-22,Cobreloa,Audax Italiano,2024-04-21,20:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,15.0,13.5,59,0.0,0.0,5.3,8.6,0,2222.0
+2024,2024-04-21,Cobreloa,Audax Italiano,2024-04-21,20:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,15.0,13.5,59,0.0,0.0,5.3,8.6,0,2222.0
 2024,2024-04-27,Deportes Copiapó,U. Católica,2024-04-27,15:00,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,24.2,25.2,58,0.0,0.0,8.8,21.2,16,393.0
-2024,2024-04-27,O'Higgins,Unión Española,2024-04-26,19:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,13.7,12.0,64,0.0,0.0,6.0,22.7,100,508.0
+2024,2024-04-26,O'Higgins,Unión Española,2024-04-26,19:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,13.7,12.0,64,0.0,0.0,6.0,22.7,100,508.0
 2024,2024-04-27,Ñublense,Cobreloa,2024-04-27,17:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,13.4,10.3,57,0.0,0.0,12.1,28.4,0,122.0
 2024,2024-04-28,Everton,Coquimbo Unido,2024-04-28,12:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,17.0,14.5,43,0.0,0.0,7.5,25.2,98,23.0
 2024,2024-04-28,Huachipato,U. de Chile,2024-04-28,15:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,13.5,11.5,74,0.0,0.0,11.6,25.2,97,3.0
-2024,2024-04-29,Colo-Colo,Unión La Calera,2024-04-28,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,12.1,9.2,47,0.0,0.0,6.5,26.6,40,579.0
-2024,2024-04-29,Deportes Iquique,Palestino,2024-04-28,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,19.6,21.1,78,0.0,0.0,2.4,15.1,0,10.0
-2024,2024-04-30,Audax Italiano,Cobresal,2024-04-29,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.8,9.7,42,0.0,0.0,7.0,21.2,79,628.0
+2024,2024-04-28,Colo-Colo,Unión La Calera,2024-04-28,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,12.1,9.2,47,0.0,0.0,6.5,26.6,40,579.0
+2024,2024-04-28,Deportes Iquique,Palestino,2024-04-28,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,19.6,21.1,78,0.0,0.0,2.4,15.1,0,10.0
+2024,2024-04-29,Audax Italiano,Cobresal,2024-04-29,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.8,9.7,42,0.0,0.0,7.0,21.2,79,628.0
 2024,2024-05-03,Palestino,Deportes Copiapó,2024-05-03,15:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,15.3,12.5,51,0.0,0.0,11.1,27.4,11,571.0
 2024,2024-05-04,Cobresal,Colo-Colo,2024-05-04,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,19.4,14.2,10,0.0,0.0,15.9,32.8,0,2222.0
-2024,2024-05-04,Coquimbo Unido,Huachipato,2024-05-03,19:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,12.7,11.4,67,0.0,0.0,3.0,15.8,0,26.0
+2024,2024-05-03,Coquimbo Unido,Huachipato,2024-05-03,19:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,12.7,11.4,67,0.0,0.0,3.0,15.8,0,26.0
 2024,2024-05-05,Cobreloa,Everton,2024-05-05,17:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,21.2,15.4,19,0.0,0.0,21.9,47.2,0,2290.0
 2024,2024-05-05,U. de Chile,Deportes Iquique,2024-05-05,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,16.1,13.9,50,0.0,0.0,7.6,19.1,98,526.0
-2024,2024-05-05,Unión Española,U. Católica,2024-05-04,20:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,11.2,9.1,69,0.0,0.0,5.9,10.1,100,526.0
+2024,2024-05-04,Unión Española,U. Católica,2024-05-04,20:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,11.2,9.1,69,0.0,0.0,5.9,10.1,100,526.0
 2024,2024-05-05,Unión La Calera,Ñublense,2024-05-05,12:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,17.1,15.7,52,0.0,0.0,4.1,19.4,100,205.0
-2024,2024-05-06,O'Higgins,Audax Italiano,2024-05-05,20:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,10.0,8.8,90,0.0,0.0,5.0,10.1,99,508.0
+2024,2024-05-05,O'Higgins,Audax Italiano,2024-05-05,20:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,10.0,8.8,90,0.0,0.0,5.0,10.1,99,508.0
 2024,2024-05-11,Huachipato,Unión Española,2024-05-11,12:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,11.9,10.3,82,0.1,4.5,8.3,22.0,29,3.0
 2024,2024-05-11,U. Católica,O'Higgins,2024-05-11,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,11.8,9.3,65,0.0,0.0,8.8,22.0,41,526.0
 2024,2024-05-12,Audax Italiano,Colo-Colo,2024-05-12,15:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.5,9.7,55,0.1,0.1,9.1,23.0,34,628.0
 2024,2024-05-12,Deportes Copiapó,Cobreloa,2024-05-12,12:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,18.6,17.1,42,0.0,0.0,6.4,20.2,0,393.0
-2024,2024-05-12,Everton,Cobresal,2024-05-11,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,9.8,7.6,79,0.0,0.0,8.8,20.5,0,23.0
-2024,2024-05-13,Deportes Iquique,Ñublense,2024-05-12,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.6,16.7,81,0.0,0.0,6.4,21.6,96,10.0
-2024,2024-05-14,Unión La Calera,U. de Chile,2024-05-13,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.1,10.6,67,0.0,0.0,3.6,11.2,4,205.0
+2024,2024-05-11,Everton,Cobresal,2024-05-11,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,9.8,7.6,79,0.0,0.0,8.8,20.5,0,23.0
+2024,2024-05-12,Deportes Iquique,Ñublense,2024-05-12,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.6,16.7,81,0.0,0.0,6.4,21.6,96,10.0
+2024,2024-05-13,Unión La Calera,U. de Chile,2024-05-13,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.1,10.6,67,0.0,0.0,3.6,11.2,4,205.0
 2024,2024-05-18,Cobreloa,Deportes Iquique,2024-05-18,15:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,20.6,14.4,16,0.0,0.0,25.8,49.0,0,2290.0
 2024,2024-05-18,Everton,Deportes Copiapó,2024-05-18,12:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,14.9,13.4,57,0.0,0.0,4.6,19.1,0,23.0
 2024,2024-05-18,U. de Chile,U. Católica,2024-05-18,17:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,12.3,9.5,59,0.0,0.0,9.3,22.3,0,563.0
 2024,2024-05-19,Colo-Colo,Palestino,2024-05-19,17:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,14.9,13.0,46,0.0,0.0,2.6,12.2,100,579.0
 2024,2024-05-19,Ñublense,O'Higgins,2024-05-19,12:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,10.0,7.7,72,0.0,0.0,7.0,20.5,100,122.0
-2024,2024-05-21,Cobresal,Coquimbo Unido,2024-05-20,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.4,12.3,12,0.0,0.0,4.0,24.8,87,2222.0
-2024,2024-05-21,Huachipato,Audax Italiano,2024-05-20,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,9.4,8.3,90,5.8,22.4,3.9,15.5,100,628.0
+2024,2024-05-20,Cobresal,Coquimbo Unido,2024-05-20,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.4,12.3,12,0.0,0.0,4.0,24.8,87,2222.0
+2024,2024-05-20,Huachipato,Audax Italiano,2024-05-20,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,9.4,8.3,90,5.8,22.4,3.9,15.5,100,628.0
 2024,2024-05-24,Palestino,Unión Española,2024-05-24,15:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,15.8,14.2,49,0.0,0.0,2.2,7.9,100,571.0
 2024,2024-05-25,Deportes Iquique,Colo-Colo,2024-05-25,15:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,19.0,18.6,73,0.0,0.0,14.2,34.2,10,10.0
 2024,2024-05-25,Huachipato,Everton,2024-05-25,12:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,11.6,9.5,80,0.0,0.0,11.3,33.5,100,3.0
 2024,2024-05-25,U. Católica,Cobreloa,2024-05-25,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,11.9,9.9,78,0.0,0.0,10.2,23.0,66,526.0
-2024,2024-05-25,Unión La Calera,Coquimbo Unido,2024-05-24,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,16.7,15.8,57,0.0,0.0,2.7,7.9,100,205.0
+2024,2024-05-24,Unión La Calera,Coquimbo Unido,2024-05-24,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,16.7,15.8,57,0.0,0.0,2.7,7.9,100,205.0
 2024,2024-05-26,Deportes Copiapó,Audax Italiano,2024-05-26,15:00,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,19.6,18.1,52,0.0,0.0,9.2,22.7,3,393.0
-2024,2024-05-26,O'Higgins,Cobresal,2024-05-25,20:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,8.9,7.5,91,0.0,0.0,4.6,10.8,97,508.0
+2024,2024-05-25,O'Higgins,Cobresal,2024-05-25,20:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,8.9,7.5,91,0.0,0.0,4.6,10.8,97,508.0
 2024,2024-05-26,U. de Chile,Ñublense,2024-05-26,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,11.9,10.3,73,0.0,4.1,5.6,13.0,6,526.0
-2024,2024-06-01,Cobreloa,O'Higgins,2024-05-31,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,14.9,10.0,7,0.0,0.0,6.7,20.9,12,2290.0
+2024,2024-05-31,Cobreloa,O'Higgins,2024-05-31,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,14.9,10.0,7,0.0,0.0,6.7,20.9,12,2290.0
 2024,2024-06-01,Unión Española,Deportes Iquique,2024-06-01,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,15.2,14.4,69,0.0,0.0,4.8,18.4,0,526.0
-2024,2024-06-02,Audax Italiano,Palestino,2024-06-01,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,13.1,12.3,72,0.0,0.0,2.3,8.6,74,628.0
+2024,2024-06-01,Audax Italiano,Palestino,2024-06-01,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,13.1,12.3,72,0.0,0.0,2.3,8.6,74,628.0
 2024,2024-06-02,Cobresal,Unión La Calera,2024-06-02,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,21.8,16.4,6,0.0,0.0,13.7,29.5,1,2222.0
 2024,2024-06-02,Colo-Colo,Deportes Copiapó,2024-06-02,17:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,17.7,17.7,68,0.0,0.0,3.2,8.6,96,579.0
 2024,2024-06-02,Everton,U. de Chile,2024-06-02,12:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,13.1,12.4,80,0.0,0.0,3.7,15.8,100,23.0
-2024,2024-06-03,Coquimbo Unido,U. Católica,2024-06-02,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,11.0,9.9,96,0.0,0.0,8.4,15.5,100,26.0
+2024,2024-06-02,Coquimbo Unido,U. Católica,2024-06-02,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,11.0,9.9,96,0.0,0.0,8.4,15.5,100,26.0
 2024,2024-06-06,Coquimbo Unido,Palestino,2024-06-06,17:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,14.2,14.3,90,0.0,0.0,5.1,16.2,17,26.0
-2024,2024-06-08,Unión Española,Unión La Calera,2024-06-07,19:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,18.4,18.1,60,0.0,0.0,2.9,6.1,100,526.0
+2024,2024-06-07,Unión Española,Unión La Calera,2024-06-07,19:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,18.4,18.1,60,0.0,0.0,2.9,6.1,100,526.0
 2024,2024-06-20,Ñublense,Huachipato,2024-06-20,15:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,10.9,5.9,87,5.2,31.3,32.2,59.8,100,122.0
 2024,2024-07-20,Coquimbo Unido,Ñublense,2024-07-20,12:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,12.7,10.9,75,0.0,0.0,9.5,23.0,51,26.0
-2024,2024-07-20,Huachipato,Cobreloa,2024-07-19,19:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,8.9,6.1,76,0.0,0.0,10.8,23.0,0,3.0
+2024,2024-07-19,Huachipato,Cobreloa,2024-07-19,19:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,8.9,6.1,76,0.0,0.0,10.8,23.0,0,3.0
 2024,2024-07-20,O'Higgins,Deportes Copiapó,2024-07-20,15:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,11.7,9.5,59,0.0,0.0,4.7,16.9,7,508.0
 2024,2024-07-20,U. Católica,Unión La Calera,2024-07-20,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,12.2,11.1,84,0.0,0.0,5.9,14.8,10,526.0
 2024,2024-07-21,Cobresal,U. de Chile,2024-07-21,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,10.0,5.6,43,0.0,0.0,16.3,32.8,0,2222.0
 2024,2024-07-21,Colo-Colo,Unión Española,2024-07-21,17:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,12.2,9.7,63,0.0,0.0,9.0,28.4,48,579.0
-2024,2024-07-21,Deportes Iquique,Audax Italiano,2024-07-20,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.8,16.4,86,0.0,0.0,3.5,14.8,49,10.0
+2024,2024-07-20,Deportes Iquique,Audax Italiano,2024-07-20,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.8,16.4,86,0.0,0.0,3.5,14.8,49,10.0
 2024,2024-07-21,Palestino,Everton,2024-07-21,12:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,11.7,9.9,80,0.0,0.0,9.1,24.8,26,571.0
 2024,2024-07-27,Colo-Colo,O'Higgins,2024-07-27,17:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,13.4,11.6,64,0.0,0.0,5.7,18.4,84,579.0
 2024,2024-07-27,Deportes Copiapó,Coquimbo Unido,2024-07-27,12:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,22.8,18.9,7,0.0,0.0,6.5,20.9,28,393.0
-2024,2024-07-27,Everton,Deportes Iquique,2024-07-26,19:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,11.4,9.7,82,0.0,0.0,8.4,18.7,62,23.0
+2024,2024-07-26,Everton,Deportes Iquique,2024-07-26,19:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,11.4,9.7,82,0.0,0.0,8.4,18.7,62,23.0
 2024,2024-07-27,Unión Española,Cobresal,2024-07-27,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,16.2,14.4,56,0.0,0.0,7.3,19.8,48,526.0
 2024,2024-07-28,Audax Italiano,U. de Chile,2024-07-28,17:30,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,15.2,14.3,72,0.0,0.0,6.3,15.8,100,32.0
 2024,2024-07-28,Ñublense,U. Católica,2024-07-28,15:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,11.7,6.9,53,0.0,0.0,21.6,41.0,0,122.0
-2024,2024-07-29,Unión La Calera,Huachipato,2024-07-28,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.8,11.0,66,0.0,0.0,6.1,13.7,0,205.0
-2024,2024-07-30,Cobreloa,Palestino,2024-07-29,20:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,16.7,12.2,17,0.0,0.0,9.1,26.3,0,2290.0
-2024,2024-08-03,Coquimbo Unido,Unión Española,2024-08-02,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,12.7,11.2,92,1.3,30.8,13.1,37.4,68,26.0
+2024,2024-07-28,Unión La Calera,Huachipato,2024-07-28,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.8,11.0,66,0.0,0.0,6.1,13.7,0,205.0
+2024,2024-07-29,Cobreloa,Palestino,2024-07-29,20:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,16.7,12.2,17,0.0,0.0,9.1,26.3,0,2290.0
+2024,2024-08-02,Coquimbo Unido,Unión Española,2024-08-02,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,12.7,11.2,92,1.3,30.8,13.1,37.4,68,26.0
 2024,2024-08-03,Everton,O'Higgins,2024-08-03,12:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,15.7,14.5,64,0.0,5.5,7.8,19.4,15,23.0
 2024,2024-08-03,U. Católica,Palestino,2024-08-03,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,14.2,12.3,57,0.0,0.0,5.2,20.5,99,526.0
 2024,2024-08-04,Audax Italiano,Ñublense,2024-08-04,12:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,13.3,10.7,51,0.0,0.0,7.7,18.7,99,508.0
 2024,2024-08-04,Cobresal,Cobreloa,2024-08-04,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,13.1,9.2,32,0.0,0.0,12.7,29.5,0,2222.0
-2024,2024-08-04,Deportes Iquique,Unión La Calera,2024-08-03,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.2,16.3,83,0.0,0.0,6.4,17.3,12,10.0
+2024,2024-08-03,Deportes Iquique,Unión La Calera,2024-08-03,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.2,16.3,83,0.0,0.0,6.4,17.3,12,10.0
 2024,2024-08-04,U. de Chile,Deportes Copiapó,2024-08-04,17:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,13.4,11.4,65,0.0,0.0,8.6,19.8,100,563.0
 2024,2024-08-09,Palestino,O'Higgins,2024-08-09,15:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,18.0,15.6,34,0.0,0.0,5.8,16.6,95,571.0
-2024,2024-08-10,Cobreloa,Unión La Calera,2024-08-09,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,13.5,8.2,3,0.0,0.0,8.4,27.4,0,2290.0
+2024,2024-08-09,Cobreloa,Unión La Calera,2024-08-09,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,13.5,8.2,3,0.0,0.0,8.4,27.4,0,2290.0
 2024,2024-08-10,Deportes Copiapó,Ñublense,2024-08-10,12:00,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,20.4,17.1,21,0.0,0.0,11.8,29.2,0,393.0
-2024,2024-08-10,Huachipato,Cobresal,2024-08-09,18:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,10.5,7.7,88,0.0,0.0,16.4,41.0,3,3.0
+2024,2024-08-09,Huachipato,Cobresal,2024-08-09,18:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,10.5,7.7,88,0.0,0.0,16.4,41.0,3,3.0
 2024,2024-08-10,U. de Chile,Colo-Colo,2024-08-10,15:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,18.6,16.2,38,0.0,0.0,8.4,22.0,60,563.0
 2024,2024-08-11,Audax Italiano,Unión Española,2024-08-11,12:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,15.3,13.8,56,0.0,0.0,6.6,19.1,9,508.0
-2024,2024-08-11,Coquimbo Unido,Deportes Iquique,2024-08-10,19:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,14.5,14.0,73,0.0,0.0,2.7,7.6,0,26.0
+2024,2024-08-10,Coquimbo Unido,Deportes Iquique,2024-08-10,19:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,14.5,14.0,73,0.0,0.0,2.7,7.6,0,26.0
 2024,2024-08-11,Everton,U. Católica,2024-08-11,15:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,22.4,22.7,63,0.0,0.0,10.6,22.3,0,23.0
-2024,2024-08-17,Colo-Colo,Coquimbo Unido,2024-08-16,19:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,10.1,9.2,88,0.0,0.0,2.4,13.0,100,579.0
+2024,2024-08-16,Colo-Colo,Coquimbo Unido,2024-08-16,19:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,10.1,9.2,88,0.0,0.0,2.4,13.0,100,579.0
 2024,2024-08-17,Deportes Copiapó,Huachipato,2024-08-17,15:00,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,20.8,18.5,41,0.0,0.0,13.0,32.4,94,393.0
 2024,2024-08-17,O'Higgins,U. de Chile,2024-08-17,17:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,10.7,9.0,82,0.0,0.0,7.5,22.7,100,508.0
 2024,2024-08-17,Unión Española,Cobreloa,2024-08-17,12:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,12.9,11.8,75,0.0,0.0,5.2,19.8,99,526.0
 2024,2024-08-18,Audax Italiano,U. Católica,2024-08-18,15:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,9.7,7.5,63,0.0,0.0,4.1,12.6,100,508.0
 2024,2024-08-18,Cobresal,Deportes Iquique,2024-08-18,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.4,13.3,24,1.1,0.5,5.7,29.5,47,2222.0
 2024,2024-08-18,Unión La Calera,Palestino,2024-08-18,12:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.2,11.4,81,0.0,0.0,3.9,15.5,100,205.0
-2024,2024-08-18,Ñublense,Everton,2024-08-17,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,7.7,3.4,65,0.0,0.0,16.8,29.5,100,122.0
-2024,2024-08-23,Ñublense,Unión Española,2024-08-22,19:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,5.8,2.6,89,2.7,16.2,12.7,27.0,100,122.0
+2024,2024-08-17,Ñublense,Everton,2024-08-17,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,7.7,3.4,65,0.0,0.0,16.8,29.5,100,122.0
+2024,2024-08-22,Ñublense,Unión Española,2024-08-22,19:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,5.8,2.6,89,2.7,16.2,12.7,27.0,100,122.0
 2024,2024-08-24,Coquimbo Unido,Audax Italiano,2024-08-24,15:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,17.9,17.3,53,0.0,0.0,5.7,19.8,0,26.0
 2024,2024-08-24,Deportes Iquique,O'Higgins,2024-08-24,17:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.7,15.9,74,0.0,0.0,11.0,29.9,0,10.0
-2024,2024-08-24,U. de Chile,Cobreloa,2024-08-23,19:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,5.9,3.3,75,0.0,2.8,5.6,19.8,3,563.0
-2024,2024-08-24,Unión La Calera,Deportes Copiapó,2024-08-23,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,10.1,8.6,75,0.0,3.6,3.6,21.2,22,205.0
+2024,2024-08-23,U. de Chile,Cobreloa,2024-08-23,19:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,5.9,3.3,75,0.0,2.8,5.6,19.8,3,563.0
+2024,2024-08-23,Unión La Calera,Deportes Copiapó,2024-08-23,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,10.1,8.6,75,0.0,3.6,3.6,21.2,22,205.0
 2024,2024-08-25,Everton,Colo-Colo,2024-08-25,15:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,14.6,13.1,74,0.0,0.0,13.3,29.2,50,23.0
 2024,2024-08-25,Palestino,Cobresal,2024-08-25,12:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,18.5,16.8,39,0.0,0.0,6.6,22.0,0,571.0
 2024,2024-08-25,U. Católica,Huachipato,2024-08-25,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,16.1,13.9,60,0.0,0.0,12.1,27.7,79,526.0
-2024,2024-08-28,Cobreloa,Coquimbo Unido,2024-08-27,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,14.2,9.1,13,0.0,0.0,10.5,34.9,2,2290.0
+2024,2024-08-27,Cobreloa,Coquimbo Unido,2024-08-27,20:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,14.2,9.1,13,0.0,0.0,10.5,34.9,2,2290.0
 2024,2024-08-28,Cobresal,U. Católica,2024-08-28,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.3,11.7,13,0.0,0.0,15.6,33.5,0,2222.0
-2024,2024-08-28,Deportes Iquique,Deportes Copiapó,2024-08-27,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.3,15.6,89,0.0,0.0,5.4,15.8,62,10.0
-2024,2024-08-28,U. de Chile,Unión Española,2024-08-27,18:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,13.7,12.5,75,0.0,0.0,6.4,24.1,100,563.0
-2024,2024-08-29,Audax Italiano,Everton,2024-08-28,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,9.8,9.0,92,0.0,0.0,3.0,8.6,25,628.0
-2024,2024-08-29,O'Higgins,Unión La Calera,2024-08-28,18:00,Estadio Fiscal de Talca,fbref,Talca,-35.428,-71.647,100,12.1,11.1,80,0.0,0.0,4.7,11.2,8,102.0
-2024,2024-08-30,Colo-Colo,Ñublense,2024-08-29,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,10.3,8.1,77,0.0,0.3,8.4,23.8,78,579.0
-2024,2024-08-30,Huachipato,Palestino,2024-08-29,20:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,9.6,8.3,92,0.0,0.0,6.2,11.9,12,3.0
+2024,2024-08-27,Deportes Iquique,Deportes Copiapó,2024-08-27,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.3,15.6,89,0.0,0.0,5.4,15.8,62,10.0
+2024,2024-08-27,U. de Chile,Unión Española,2024-08-27,18:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,13.7,12.5,75,0.0,0.0,6.4,24.1,100,563.0
+2024,2024-08-28,Audax Italiano,Everton,2024-08-28,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,9.8,9.0,92,0.0,0.0,3.0,8.6,25,628.0
+2024,2024-08-28,O'Higgins,Unión La Calera,2024-08-28,18:00,Estadio Fiscal de Talca,fbref,Talca,-35.428,-71.647,100,12.1,11.1,80,0.0,0.0,4.7,11.2,8,102.0
+2024,2024-08-29,Colo-Colo,Ñublense,2024-08-29,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,10.3,8.1,77,0.0,0.3,8.4,23.8,78,579.0
+2024,2024-08-29,Huachipato,Palestino,2024-08-29,20:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,9.6,8.3,92,0.0,0.0,6.2,11.9,12,3.0
 2024,2024-08-31,Coquimbo Unido,U. de Chile,2024-08-31,15:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,18.6,18.7,59,0.0,0.0,6.0,20.5,0,26.0
 2024,2024-08-31,U. Católica,Deportes Iquique,2024-08-31,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,17.3,15.6,52,0.0,0.0,6.1,12.6,4,526.0
 2024,2024-09-01,Cobreloa,Colo-Colo,2024-09-01,15:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,23.7,17.8,3,0.0,0.0,21.9,44.3,0,2290.0
 2024,2024-09-01,Deportes Copiapó,Cobresal,2024-09-01,17:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,22.8,20.3,34,0.0,0.0,11.4,31.3,0,393.0
-2024,2024-09-01,Everton,Unión Española,2024-08-31,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,12.7,11.5,82,0.0,0.0,8.6,16.6,0,23.0
+2024,2024-08-31,Everton,Unión Española,2024-08-31,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,12.7,11.5,82,0.0,0.0,8.6,16.6,0,23.0
 2024,2024-09-01,Palestino,Ñublense,2024-09-01,12:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,21.2,20.5,37,0.0,0.0,3.3,14.0,10,571.0
-2024,2024-09-02,Unión La Calera,Audax Italiano,2024-09-01,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,13.6,14.5,100,0.0,0.0,1.5,9.4,100,205.0
+2024,2024-09-01,Unión La Calera,Audax Italiano,2024-09-01,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,13.6,14.5,100,0.0,0.0,1.5,9.4,100,205.0
 2024,2024-09-08,Huachipato,O'Higgins,2024-09-08,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,12.0,9.3,70,0.0,0.0,16.7,37.8,55,3.0
 2024,2024-09-14,O'Higgins,Coquimbo Unido,2024-09-14,17:30,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,17.4,15.4,51,0.0,0.0,8.6,22.7,0,508.0
 2024,2024-09-14,Ñublense,Cobresal,2024-09-14,15:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,18.7,15.8,52,0.0,0.0,21.9,40.7,0,122.0
-2024,2024-09-15,Audax Italiano,Cobreloa,2024-09-14,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,14.6,13.7,70,0.0,0.0,4.9,10.8,6,628.0
+2024,2024-09-14,Audax Italiano,Cobreloa,2024-09-14,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,14.6,13.7,70,0.0,0.0,4.9,10.8,6,628.0
 2024,2024-09-15,Deportes Copiapó,Unión Española,2024-09-15,12:30,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,27.6,25.4,14,0.0,0.0,11.2,33.5,0,393.0
 2024,2024-09-15,Deportes Iquique,Huachipato,2024-09-15,15:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,17.9,18.4,73,0.0,0.0,11.6,30.6,10,10.0
 2024,2024-09-15,U. de Chile,Palestino,2024-09-15,17:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,20.9,18.9,44,0.0,0.0,9.6,24.1,0,563.0
 2024,2024-09-24,Cobreloa,Ñublense,2024-09-24,17:30,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,22.4,15.7,8,0.0,0.0,23.2,50.4,0,2290.0
 2024,2024-09-24,Palestino,Deportes Iquique,2024-09-24,15:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,16.6,15.6,64,0.0,0.0,12.1,29.2,22,571.0
 2024,2024-09-25,Cobresal,Audax Italiano,2024-09-25,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.1,11.6,16,0.0,0.0,19.1,38.9,0,2222.0
-2024,2024-09-25,Coquimbo Unido,Everton,2024-09-24,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,13.3,11.2,78,0.0,0.0,13.8,33.1,0,26.0
-2024,2024-09-25,U. de Chile,Huachipato,2024-09-24,20:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,10.6,9.1,81,0.0,0.0,5.6,22.0,4,563.0
+2024,2024-09-24,Coquimbo Unido,Everton,2024-09-24,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,13.3,11.2,78,0.0,0.0,13.8,33.1,0,26.0
+2024,2024-09-24,U. de Chile,Huachipato,2024-09-24,20:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,10.6,9.1,81,0.0,0.0,5.6,22.0,4,563.0
 2024,2024-09-25,Unión Española,O'Higgins,2024-09-25,18:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,14.8,12.9,60,0.0,0.0,7.5,23.0,5,526.0
-2024,2024-09-26,U. Católica,Deportes Copiapó,2024-09-25,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.2,10.7,71,0.0,0.0,5.4,10.1,0,628.0
+2024,2024-09-25,U. Católica,Deportes Copiapó,2024-09-25,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.2,10.7,71,0.0,0.0,5.4,10.1,0,628.0
 2024,2024-09-28,Everton,Cobreloa,2024-09-28,17:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,18.1,16.6,67,0.0,0.0,15.4,31.3,3,23.0
-2024,2024-09-29,Colo-Colo,Cobresal,2024-09-28,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,16.3,15.2,63,0.0,0.0,5.8,11.9,0,579.0
+2024,2024-09-28,Colo-Colo,Cobresal,2024-09-28,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,16.3,15.2,63,0.0,0.0,5.8,11.9,0,579.0
 2024,2024-09-29,Deportes Copiapó,Palestino,2024-09-29,15:00,Estadio Luis Valenzuela Hermosilla,fbref,Copiapó,-27.372,-70.32,390,21.4,20.3,41,0.0,0.0,13.3,46.8,2,393.0
 2024,2024-09-29,Deportes Iquique,U. de Chile,2024-09-29,17:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,18.1,17.9,76,0.0,0.0,11.4,32.8,80,10.0
 2024,2024-09-29,Ñublense,Unión La Calera,2024-09-29,12:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,17.4,16.6,68,0.0,0.8,10.7,33.1,100,122.0
 2024,2024-09-30,Huachipato,Coquimbo Unido,2024-09-30,18:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,12.0,9.7,84,0.2,19.5,14.8,35.3,62,3.0
-2024,2024-09-30,U. Católica,Unión Española,2024-09-29,20:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,12.1,10.2,80,0.0,0.0,10.4,28.1,100,563.0
-2024,2024-10-01,Audax Italiano,O'Higgins,2024-09-30,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.0,10.1,69,0.0,0.1,7.4,23.4,47,628.0
-2024,2024-10-04,Colo-Colo,U. Católica,2024-10-03,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,15.2,14.4,75,0.0,0.0,7.0,14.4,88,579.0
+2024,2024-09-29,U. Católica,Unión Española,2024-09-29,20:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,12.1,10.2,80,0.0,0.0,10.4,28.1,100,563.0
+2024,2024-09-30,Audax Italiano,O'Higgins,2024-09-30,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.0,10.1,69,0.0,0.1,7.4,23.4,47,628.0
+2024,2024-10-03,Colo-Colo,U. Católica,2024-10-03,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,15.2,14.4,75,0.0,0.0,7.0,14.4,88,579.0
 2024,2024-10-05,Cobresal,Everton,2024-10-05,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,22.6,18.9,17,0.0,0.0,17.3,34.9,98,2222.0
 2024,2024-10-06,O'Higgins,U. Católica,2024-10-06,15:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,19.4,18.9,62,0.0,0.0,6.7,20.9,100,508.0
 2024,2024-10-06,Palestino,Coquimbo Unido,2024-10-06,12:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,19.5,17.8,58,0.0,0.4,13.2,33.5,100,571.0
-2024,2024-10-06,U. de Chile,Unión La Calera,2024-10-05,21:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,17.6,17.6,70,0.0,0.0,4.1,9.0,95,563.0
+2024,2024-10-05,U. de Chile,Unión La Calera,2024-10-05,21:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,17.6,17.6,70,0.0,0.0,4.1,9.0,95,563.0
 2024,2024-10-06,Unión Española,Huachipato,2024-10-06,17:30,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,19.3,17.5,56,0.0,0.3,12.4,29.2,100,526.0
-2024,2024-10-06,Ñublense,Deportes Iquique,2024-10-05,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,14.8,14.1,82,0.0,0.0,8.3,15.1,5,122.0
-2024,2024-10-07,Colo-Colo,Audax Italiano,2024-10-06,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,14.9,14.0,76,0.0,0.4,7.0,28.1,100,579.0
-2024,2024-10-08,Cobreloa,Deportes Copiapó,2024-10-07,20:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,17.1,12.0,32,0.5,0.0,20.7,43.6,95,2290.0
-2024,2024-10-13,Everton,Unión La Calera,2024-10-12,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,15.3,14.9,75,0.0,0.0,4.4,14.8,99,23.0
+2024,2024-10-05,Ñublense,Deportes Iquique,2024-10-05,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,14.8,14.1,82,0.0,0.0,8.3,15.1,5,122.0
+2024,2024-10-06,Colo-Colo,Audax Italiano,2024-10-06,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,14.9,14.0,76,0.0,0.4,7.0,28.1,100,579.0
+2024,2024-10-07,Cobreloa,Deportes Copiapó,2024-10-07,20:00,Estadio Zorros del Desierto,fbref,Calama,-22.46,-68.91,2260,17.1,12.0,32,0.5,0.0,20.7,43.6,95,2290.0
+2024,2024-10-12,Everton,Unión La Calera,2024-10-12,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,15.3,14.9,75,0.0,0.0,4.4,14.8,99,23.0
 2024,2024-10-13,Huachipato,Colo-Colo,2024-10-13,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,14.6,14.3,76,0.0,0.0,15.1,37.4,43,3.0
-2024,2024-10-17,Unión La Calera,Colo-Colo,2024-10-16,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,13.5,12.6,79,0.0,0.5,5.5,17.6,3,205.0
+2024,2024-10-16,Unión La Calera,Colo-Colo,2024-10-16,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,13.5,12.6,79,0.0,0.5,5.5,17.6,3,205.0
 2024,2024-10-19,O'Higgins,Ñublense,2024-10-19,15:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,21.0,20.6,60,0.0,0.0,16.0,37.1,46,508.0
 2024,2024-10-19,U. Católica,U. de Chile,2024-10-19,18:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,15.2,12.1,68,0.0,0.0,19.5,42.1,60,526.0
 2024,2024-10-20,Audax Italiano,Huachipato,2024-10-20,17:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,16.9,14.3,52,0.0,0.5,13.8,34.2,26,628.0
@@ -1298,115 +1298,115 @@ temporada,fecha,local,visita,fecha_local,hora,estadio,fuente_estadio,ciudad,lat,
 2024,2024-11-10,Palestino,Audax Italiano,2024-11-10,12:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,20.3,19.2,46,0.0,0.0,13.4,32.4,33,571.0
 2024,2024-11-10,U. de Chile,Everton,2024-11-10,16:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,21.9,19.5,41,0.0,0.0,15.4,36.7,26,563.0
 2024,2024-11-10,Unión La Calera,Cobresal,2024-11-10,12:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,23.1,23.8,47,0.0,0.0,12.1,35.6,5,205.0
-2025,2025-02-15,Deportes Iquique,Coquimbo Unido,2025-02-14,21:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,23.6,26.3,77,0.0,0.3,4.9,24.1,100,10.0
+2025,2025-02-14,Deportes Iquique,Coquimbo Unido,2025-02-14,21:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,23.6,26.3,77,0.0,0.3,4.9,24.1,100,10.0
 2025,2025-02-15,O'Higgins,Huachipato,2025-02-15,18:00,Estadio Municipal Jorge Silva Valenzuela,fbref,San Fernando,-34.586,-70.99,340,25.1,22.7,30,0.0,0.0,9.6,24.1,0,335.0
 2025,2025-02-15,Palestino,Cobresal,2025-02-15,18:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,22.9,20.2,31,0.0,0.0,10.8,37.8,0,571.0
 2025,2025-02-16,Deportes La Serena,Colo-Colo,2025-02-16,12:00,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,21.7,22.7,56,0.0,0.0,12.3,34.9,32,32.0
-2025,2025-02-16,U. de Chile,Ñublense,2025-02-15,20:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,19.3,17.1,42,0.0,0.0,8.5,34.9,0,563.0
-2025,2025-02-17,Deportes Limache,Everton,2025-02-16,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,18.6,18.6,65,0.0,0.0,3.4,18.4,0,205.0
+2025,2025-02-15,U. de Chile,Ñublense,2025-02-15,20:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,19.3,17.1,42,0.0,0.0,8.5,34.9,0,563.0
+2025,2025-02-16,Deportes Limache,Everton,2025-02-16,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,18.6,18.6,65,0.0,0.0,3.4,18.4,0,205.0
 2025,2025-02-17,U. Católica,Audax Italiano,2025-02-17,18:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,28.1,24.9,19,0.0,0.0,10.2,32.8,0,526.0
-2025,2025-02-18,Unión La Calera,Unión Española,2025-02-17,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,21.4,21.1,51,0.0,0.0,3.1,16.2,0,205.0
+2025,2025-02-17,Unión La Calera,Unión Española,2025-02-17,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,21.4,21.1,51,0.0,0.0,3.1,16.2,0,205.0
 2025,2025-02-21,Audax Italiano,Deportes Iquique,2025-02-21,18:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,27.8,26.3,30,0.0,0.0,8.8,33.5,29,628.0
 2025,2025-02-21,Unión Española,Palestino,2025-02-21,18:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,28.6,26.7,30,0.0,0.0,10.9,36.7,42,526.0
 2025,2025-02-22,Coquimbo Unido,U. Católica,2025-02-22,18:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,19.5,19.4,70,0.0,0.6,8.6,29.5,1,26.0
 2025,2025-02-23,Cobresal,Deportes La Serena,2025-02-23,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,19.5,17.0,45,0.0,0.0,12.2,36.0,96,2222.0
 2025,2025-02-23,Huachipato,Everton,2025-02-23,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,20.3,21.0,76,0.0,0.0,16.6,43.6,30,3.0
-2025,2025-02-23,Ñublense,Deportes Limache,2025-02-22,20:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,23.9,22.5,50,0.0,0.0,14.5,33.1,0,122.0
-2025,2025-02-24,U. de Chile,Unión La Calera,2025-02-23,20:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,25.9,24.7,36,0.0,0.0,7.1,32.4,6,563.0
-2025,2025-02-25,Colo-Colo,O'Higgins,2025-02-24,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,26.4,25.6,37,0.0,0.0,6.4,31.7,0,579.0
+2025,2025-02-22,Ñublense,Deportes Limache,2025-02-22,20:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,23.9,22.5,50,0.0,0.0,14.5,33.1,0,122.0
+2025,2025-02-23,U. de Chile,Unión La Calera,2025-02-23,20:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,25.9,24.7,36,0.0,0.0,7.1,32.4,6,563.0
+2025,2025-02-24,Colo-Colo,O'Higgins,2025-02-24,20:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,26.4,25.6,37,0.0,0.0,6.4,31.7,0,579.0
 2025,2025-03-01,Deportes La Serena,Unión Española,2025-03-01,12:00,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,22.8,24.7,61,0.0,0.0,9.8,30.6,9,32.0
-2025,2025-03-01,Deportes Limache,Coquimbo Unido,2025-02-28,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,20.9,21.8,67,0.0,0.0,3.7,20.5,0,205.0
+2025,2025-02-28,Deportes Limache,Coquimbo Unido,2025-02-28,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,20.9,21.8,67,0.0,0.0,3.7,20.5,0,205.0
 2025,2025-03-01,Palestino,Audax Italiano,2025-03-01,18:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,24.5,23.3,44,0.0,0.0,10.9,36.4,0,571.0
 2025,2025-03-01,U. Católica,Deportes Iquique,2025-03-01,18:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,24.4,23.5,46,0.0,0.0,10.2,34.6,0,628.0
 2025,2025-03-02,Cobresal,U. de Chile,2025-03-02,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,18.5,15.5,44,0.0,0.0,13.9,38.9,0,2222.0
-2025,2025-03-02,Everton,Ñublense,2025-03-01,20:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,19.1,19.6,76,0.0,0.0,6.9,32.0,0,23.0
+2025,2025-03-01,Everton,Ñublense,2025-03-01,20:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,19.1,19.6,76,0.0,0.0,6.9,32.0,0,23.0
 2025,2025-03-02,Huachipato,Colo-Colo,2025-03-02,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,18.1,18.3,66,0.0,0.0,12.4,36.7,1,3.0
-2025,2025-03-03,Unión La Calera,O'Higgins,2025-03-02,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,18.5,18.6,68,0.0,0.0,3.8,19.8,0,205.0
-2025,2025-03-08,Unión La Calera,Huachipato,2025-03-07,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,21.1,22.2,69,0.0,0.0,4.5,32.8,0,205.0
+2025,2025-03-02,Unión La Calera,O'Higgins,2025-03-02,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,18.5,18.6,68,0.0,0.0,3.8,19.8,0,205.0
+2025,2025-03-07,Unión La Calera,Huachipato,2025-03-07,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,21.1,22.2,69,0.0,0.0,4.5,32.8,0,205.0
 2025,2025-03-08,Ñublense,U. Católica,2025-03-08,18:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,22.0,18.3,41,0.0,0.0,21.8,47.2,0,122.0
-2025,2025-03-09,Audax Italiano,Deportes Limache,2025-03-08,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,25.1,23.1,26,0.0,0.0,4.0,27.7,0,628.0
+2025,2025-03-08,Audax Italiano,Deportes Limache,2025-03-08,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,25.1,23.1,26,0.0,0.0,4.0,27.7,0,628.0
 2025,2025-03-09,Coquimbo Unido,Cobresal,2025-03-09,12:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,19.5,19.5,71,0.0,0.2,16.2,39.6,73,26.0
-2025,2025-03-09,Deportes Iquique,Palestino,2025-03-08,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,21.8,23.5,72,0.0,0.0,4.1,20.5,98,10.0
+2025,2025-03-08,Deportes Iquique,Palestino,2025-03-08,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,21.8,23.5,72,0.0,0.0,4.1,20.5,98,10.0
 2025,2025-03-09,O'Higgins,Deportes La Serena,2025-03-09,18:00,Estadio Municipal Jorge Silva Valenzuela,fbref,San Fernando,-34.586,-70.99,340,27.6,25.3,24,0.0,0.0,7.9,25.2,0,335.0
-2025,2025-03-10,Colo-Colo,Everton,2025-03-09,20:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,22.4,20.6,37,0.0,0.0,7.1,29.2,0,579.0
+2025,2025-03-09,Colo-Colo,Everton,2025-03-09,20:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,22.4,20.6,37,0.0,0.0,7.1,29.2,0,579.0
 2025,2025-03-14,Audax Italiano,U. de Chile,2025-03-14,18:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,22.6,22.0,53,0.0,0.0,8.8,32.4,54,628.0
-2025,2025-03-15,Deportes Limache,Huachipato,2025-03-14,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,17.5,17.9,79,0.0,0.3,5.4,21.6,100,205.0
+2025,2025-03-14,Deportes Limache,Huachipato,2025-03-14,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,17.5,17.9,79,0.0,0.3,5.4,21.6,100,205.0
 2025,2025-03-16,Cobresal,O'Higgins,2025-03-16,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,18.5,14.5,27,0.0,0.0,12.0,36.7,0,2222.0
 2025,2025-03-16,Deportes La Serena,Unión La Calera,2025-03-16,12:00,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,21.4,22.3,59,0.0,0.0,11.2,31.3,7,32.0
-2025,2025-03-16,Everton,Coquimbo Unido,2025-03-15,20:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,16.9,16.4,74,0.0,0.0,7.5,30.2,0,23.0
+2025,2025-03-15,Everton,Coquimbo Unido,2025-03-15,20:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,16.9,16.4,74,0.0,0.0,7.5,30.2,0,23.0
 2025,2025-03-16,Palestino,Ñublense,2025-03-16,18:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,26.1,24.5,35,0.0,0.0,9.6,33.8,1,571.0
-2025,2025-03-17,Deportes Iquique,Unión Española,2025-03-16,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,20.9,22.6,79,0.0,0.0,5.6,32.4,0,10.0
+2025,2025-03-16,Deportes Iquique,Unión Española,2025-03-16,20:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,20.9,22.6,79,0.0,0.0,5.6,32.4,0,10.0
 2025,2025-03-27,Colo-Colo,Palestino,2025-03-27,18:15,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,19.6,17.6,47,0.0,0.0,9.1,31.7,19,579.0
-2025,2025-03-28,Everton,U. de Chile,2025-03-27,20:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,16.2,16.0,77,0.0,0.0,6.1,25.6,1,23.0
+2025,2025-03-27,Everton,U. de Chile,2025-03-27,20:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,16.2,16.0,77,0.0,0.0,6.1,25.6,1,23.0
 2025,2025-03-28,Unión Española,U. Católica,2025-03-28,18:15,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,22.8,21.8,40,0.0,0.0,4.2,25.2,94,563.0
 2025,2025-03-29,O'Higgins,Deportes Limache,2025-03-29,18:00,Estadio Municipal Jorge Silva Valenzuela,fbref,San Fernando,-34.586,-70.99,340,20.0,18.3,49,0.0,0.0,9.2,23.4,100,335.0
-2025,2025-03-29,Ñublense,Deportes Iquique,2025-03-28,20:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,16.7,15.4,67,0.0,0.0,8.9,23.0,5,122.0
+2025,2025-03-28,Ñublense,Deportes Iquique,2025-03-28,20:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,16.7,15.4,67,0.0,0.0,8.9,23.0,5,122.0
 2025,2025-03-30,Coquimbo Unido,Audax Italiano,2025-03-30,18:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,20.1,18.0,62,0.0,0.0,19.6,51.1,14,26.0
 2025,2025-03-30,Huachipato,Deportes La Serena,2025-03-30,12:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,14.3,12.3,68,0.0,0.2,14.9,37.8,9,3.0
-2025,2025-03-31,Unión La Calera,Cobresal,2025-03-30,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,15.0,14.4,74,0.0,9.1,4.8,23.8,1,205.0
+2025,2025-03-30,Unión La Calera,Cobresal,2025-03-30,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,15.0,14.4,74,0.0,9.1,4.8,23.8,1,205.0
 2025,2025-04-12,Cobresal,U. Católica,2025-04-12,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,19.4,15.6,25,0.0,0.0,16.9,39.2,1,2222.0
 2025,2025-04-12,Coquimbo Unido,Huachipato,2025-04-12,12:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,18.6,18.2,59,0.0,0.0,9.5,29.9,0,26.0
-2025,2025-04-13,Audax Italiano,O'Higgins,2025-04-12,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,17.7,16.9,52,0.0,0.0,1.3,16.6,0,628.0
+2025,2025-04-12,Audax Italiano,O'Higgins,2025-04-12,20:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,17.7,16.9,52,0.0,0.0,1.3,16.6,0,628.0
 2025,2025-04-13,Deportes La Serena,Everton,2025-04-13,12:30,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,19.4,19.2,58,0.0,0.0,9.1,28.1,8,32.0
 2025,2025-04-14,Palestino,Unión La Calera,2025-04-14,15:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,21.2,19.1,35,0.0,0.0,9.7,37.8,62,571.0
-2025,2025-04-15,Deportes Limache,Deportes Iquique,2025-04-14,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,15.0,14.5,69,0.0,0.0,2.0,8.3,33,205.0
-2025,2025-04-15,Unión Española,Ñublense,2025-04-14,18:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,17.3,15.0,45,0.0,0.0,7.8,31.7,51,628.0
-2025,2025-04-18,U. de Chile,Deportes La Serena,2025-04-17,18:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,19.6,17.8,36,0.0,0.0,3.0,25.2,80,563.0
-2025,2025-04-19,Audax Italiano,Unión Española,2025-04-18,18:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,22.4,20.7,32,0.0,0.0,4.0,24.1,0,628.0
+2025,2025-04-14,Deportes Limache,Deportes Iquique,2025-04-14,20:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,15.0,14.5,69,0.0,0.0,2.0,8.3,33,205.0
+2025,2025-04-14,Unión Española,Ñublense,2025-04-14,18:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,17.3,15.0,45,0.0,0.0,7.8,31.7,51,628.0
+2025,2025-04-17,U. de Chile,Deportes La Serena,2025-04-17,18:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,19.6,17.8,36,0.0,0.0,3.0,25.2,80,563.0
+2025,2025-04-18,Audax Italiano,Unión Española,2025-04-18,18:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,22.4,20.7,32,0.0,0.0,4.0,24.1,0,628.0
 2025,2025-04-19,Huachipato,Cobresal,2025-04-19,15:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,15.0,13.8,73,0.0,0.0,9.3,27.0,99,3.0
 2025,2025-04-19,U. Católica,Deportes Limache,2025-04-19,17:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,15.6,14.9,77,0.0,0.0,8.4,30.2,98,23.0
 2025,2025-04-20,Everton,Unión La Calera,2025-04-20,12:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,15.7,14.7,70,0.0,0.0,7.8,24.5,57,23.0
 2025,2025-04-20,O'Higgins,Palestino,2025-04-20,15:00,Estadio Municipal Jorge Silva Valenzuela,fbref,San Fernando,-34.586,-70.99,340,21.2,19.5,44,0.0,0.0,9.8,27.7,0,335.0
-2025,2025-04-21,Ñublense,Coquimbo Unido,2025-04-20,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,11.9,10.6,82,0.0,0.0,6.8,22.7,100,122.0
+2025,2025-04-20,Ñublense,Coquimbo Unido,2025-04-20,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,11.9,10.6,82,0.0,0.0,6.8,22.7,100,122.0
 2025,2025-04-26,Cobresal,Deportes Limache,2025-04-26,14:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,17.5,14.4,26,0.0,0.0,13.4,30.6,0,2222.0
 2025,2025-04-26,Colo-Colo,Coquimbo Unido,2025-04-26,16:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,18.9,18.0,59,0.0,0.0,7.2,25.9,79,579.0
-2025,2025-04-26,U. Católica,Everton,2025-04-25,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,13.7,13.9,87,0.0,1.0,2.0,14.4,41,628.0
-2025,2025-04-26,Unión La Calera,Audax Italiano,2025-04-25,18:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,18.6,18.3,69,0.0,0.0,7.6,25.6,20,205.0
-2025,2025-04-26,Ñublense,Deportes La Serena,2025-04-25,18:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,12.5,12.1,84,0.1,3.2,2.7,26.3,28,122.0
+2025,2025-04-25,U. Católica,Everton,2025-04-25,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,13.7,13.9,87,0.0,1.0,2.0,14.4,41,628.0
+2025,2025-04-25,Unión La Calera,Audax Italiano,2025-04-25,18:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,18.6,18.3,69,0.0,0.0,7.6,25.6,20,205.0
+2025,2025-04-25,Ñublense,Deportes La Serena,2025-04-25,18:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,12.5,12.1,84,0.1,3.2,2.7,26.3,28,122.0
 2025,2025-04-27,Huachipato,Unión Española,2025-04-27,17:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,16.0,14.1,76,0.0,0.0,16.9,37.1,38,3.0
 2025,2025-04-27,O'Higgins,Deportes Iquique,2025-04-27,12:30,Estadio Municipal Jorge Silva Valenzuela,fbref,San Fernando,-34.586,-70.99,340,14.7,13.0,57,0.0,0.0,6.6,20.5,15,335.0
 2025,2025-04-27,Palestino,U. de Chile,2025-04-27,15:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,22.9,21.7,32,0.0,0.0,2.3,15.8,0,571.0
 2025,2025-05-02,Deportes Limache,Colo-Colo,2025-05-02,16:00,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,23.8,23.0,42,0.0,0.0,5.4,23.0,0,121.0
 2025,2025-05-03,Everton,Palestino,2025-05-03,12:30,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,17.5,16.2,59,0.0,0.0,8.2,24.8,17,23.0
 2025,2025-05-03,U. de Chile,U. Católica,2025-05-03,16:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,22.3,20.4,36,0.0,0.0,6.9,28.8,1,563.0
-2025,2025-05-03,Unión Española,Cobresal,2025-05-02,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,15.6,15.8,74,0.0,0.0,1.1,7.2,0,628.0
+2025,2025-05-02,Unión Española,Cobresal,2025-05-02,20:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,15.6,15.8,74,0.0,0.0,1.1,7.2,0,628.0
 2025,2025-05-04,Audax Italiano,Deportes La Serena,2025-05-04,17:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,19.6,18.1,44,0.0,0.0,4.3,19.8,98,628.0
 2025,2025-05-04,Coquimbo Unido,O'Higgins,2025-05-04,00:30 (18:30),Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,11.6,11.1,94,0.0,0.0,4.7,11.5,6,26.0
 2025,2025-05-04,Deportes Iquique,Huachipato,2025-05-04,15:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,20.4,21.5,72,0.0,0.0,9.2,30.2,99,10.0
-2025,2025-05-05,Ñublense,Unión La Calera,2025-05-04,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,10.3,7.9,76,0.0,0.0,9.7,19.4,100,122.0
+2025,2025-05-04,Ñublense,Unión La Calera,2025-05-04,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,10.3,7.9,76,0.0,0.0,9.7,19.4,100,122.0
 2025,2025-05-17,Cobresal,Audax Italiano,2025-05-17,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,16.0,12.3,30,0.0,0.0,12.6,28.8,0,2222.0
 2025,2025-05-17,O'Higgins,U. Católica,2025-05-17,17:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.3,11.1,80,0.7,0.0,6.0,19.4,100,628.0
-2025,2025-05-17,Unión La Calera,Coquimbo Unido,2025-05-16,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,11.2,11.3,96,0.0,0.0,0.9,10.1,7,205.0
+2025,2025-05-16,Unión La Calera,Coquimbo Unido,2025-05-16,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,11.2,11.3,96,0.0,0.0,0.9,10.1,7,205.0
 2025,2025-05-18,Deportes Limache,Palestino,2025-05-18,15:00,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,18.4,18.1,61,0.0,0.0,3.9,13.7,100,121.0
-2025,2025-05-19,U. de Chile,Huachipato,2025-05-18,18:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,12.6,12.5,87,1.6,0.0,1.8,9.7,100,563.0
+2025,2025-05-18,U. de Chile,Huachipato,2025-05-18,18:30,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,12.6,12.5,87,1.6,0.0,1.8,9.7,100,563.0
 2025,2025-05-19,Unión Española,Everton,2025-05-19,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,19.6,19.7,63,0.0,4.5,4.6,18.4,93,526.0
-2025,2025-05-20,Colo-Colo,Ñublense,2025-05-19,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,16.6,17.2,80,0.0,1.0,2.6,16.6,100,579.0
-2025,2025-05-20,Deportes La Serena,Deportes Iquique,2025-05-19,20:30,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,14.3,14.9,89,0.0,0.0,0.9,5.4,12,32.0
+2025,2025-05-19,Colo-Colo,Ñublense,2025-05-19,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,16.6,17.2,80,0.0,1.0,2.6,16.6,100,579.0
+2025,2025-05-19,Deportes La Serena,Deportes Iquique,2025-05-19,20:30,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,14.3,14.9,89,0.0,0.0,0.9,5.4,12,32.0
 2025,2025-05-24,Colo-Colo,Unión Española,2025-05-24,17:30,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,16.8,16.8,67,0.0,0.0,1.1,12.6,0,579.0
-2025,2025-05-24,Deportes Limache,U. de Chile,2025-05-23,18:00,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,14.1,14.4,91,0.0,0.0,2.7,14.4,8,121.0
+2025,2025-05-23,Deportes Limache,U. de Chile,2025-05-23,18:00,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,14.1,14.4,91,0.0,0.0,2.7,14.4,8,121.0
 2025,2025-05-24,Everton,Cobresal,2025-05-24,15:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,18.9,18.9,71,0.0,0.0,7.6,21.2,0,23.0
-2025,2025-05-25,Coquimbo Unido,Palestino,2025-05-24,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,11.9,11.7,91,0.0,0.0,1.9,10.4,5,26.0
+2025,2025-05-24,Coquimbo Unido,Palestino,2025-05-24,20:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,11.9,11.7,91,0.0,0.0,1.9,10.4,5,26.0
 2025,2025-05-25,U. Católica,Deportes La Serena,2025-05-25,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,18.6,16.8,41,0.0,0.0,4.0,20.9,87,526.0
 2025,2025-05-25,Ñublense,O'Higgins,2025-05-25,12:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,11.5,7.5,89,4.7,2.5,26.3,53.3,100,122.0
-2025,2025-05-26,Deportes Iquique,Unión La Calera,2025-05-25,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.9,17.9,85,0.0,0.0,3.5,20.2,22,10.0
-2025,2025-05-27,Audax Italiano,Huachipato,2025-05-26,19:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,10.8,10.3,95,3.5,14.1,3.2,10.4,95,628.0
+2025,2025-05-25,Deportes Iquique,Unión La Calera,2025-05-25,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.9,17.9,85,0.0,0.0,3.5,20.2,22,10.0
+2025,2025-05-26,Audax Italiano,Huachipato,2025-05-26,19:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,10.8,10.3,95,3.5,14.1,3.2,10.4,95,628.0
 2025,2025-05-31,Deportes La Serena,Coquimbo Unido,2025-05-31,12:30,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,15.9,15.5,74,0.0,0.0,5.5,19.1,100,32.0
 2025,2025-05-31,Huachipato,Ñublense,2025-05-31,12:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,11.7,9.2,61,0.0,0.0,8.2,22.7,0,3.0
 2025,2025-05-31,U. de Chile,O'Higgins,2025-05-31,15:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,17.4,16.4,51,0.0,0.0,2.0,13.3,1,563.0
-2025,2025-06-01,Everton,Audax Italiano,2025-05-31,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,13.5,12.4,68,0.0,0.0,3.4,9.4,36,23.0
+2025,2025-05-31,Everton,Audax Italiano,2025-05-31,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,13.5,12.4,68,0.0,0.0,3.4,9.4,36,23.0
 2025,2025-06-01,Palestino,U. Católica,2025-06-01,15:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,18.7,17.8,49,0.0,0.0,2.5,14.0,0,571.0
 2025,2025-06-01,Unión La Calera,Colo-Colo,2025-06-01,17:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,15.1,15.3,84,0.0,0.0,2.8,14.0,0,205.0
 2025,2025-06-02,Cobresal,Deportes Iquique,2025-06-02,18:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,14.4,10.4,18,0.0,0.0,4.5,23.0,96,2222.0
 2025,2025-06-03,Unión Española,Deportes Limache,2025-06-03,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,14.2,13.6,69,0.0,0.0,1.4,9.0,99,526.0
-2025,2025-06-13,Deportes Iquique,Colo-Colo,2025-06-12,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,17.6,18.5,85,0.0,0.0,5.2,21.2,88,10.0
-2025,2025-06-14,Deportes Limache,Unión La Calera,2025-06-13,20:00,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,9.1,8.3,87,0.0,0.0,1.0,6.1,0,121.0
+2025,2025-06-12,Deportes Iquique,Colo-Colo,2025-06-12,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,17.6,18.5,85,0.0,0.0,5.2,21.2,88,10.0
+2025,2025-06-13,Deportes Limache,Unión La Calera,2025-06-13,20:00,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,9.1,8.3,87,0.0,0.0,1.0,6.1,0,121.0
 2025,2025-06-14,Palestino,Deportes La Serena,2025-06-14,12:30,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,12.5,9.9,39,0.0,0.0,2.4,12.2,100,571.0
 2025,2025-06-14,U. Católica,Huachipato,2025-06-14,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,15.6,12.5,22,0.0,0.0,1.7,13.7,100,526.0
 2025,2025-06-15,Coquimbo Unido,U. de Chile,2025-06-15,15:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,14.1,13.6,88,0.0,0.0,7.4,20.2,92,26.0
 2025,2025-06-15,O'Higgins,Unión Española,2025-06-15,12:30,Estadio Municipal Jorge Silva Valenzuela,fbref,San Fernando,-34.586,-70.99,340,9.9,8.5,94,4.4,1.5,7.7,22.0,100,335.0
-2025,2025-06-16,Ñublense,Audax Italiano,2025-06-15,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,8.7,6.9,95,2.2,46.5,8.6,25.2,100,122.0
+2025,2025-06-15,Ñublense,Audax Italiano,2025-06-15,20:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,8.7,6.9,95,2.2,46.5,8.6,25.2,100,122.0
 2025,2025-06-17,Colo-Colo,Cobresal,2025-06-17,18:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,7.7,5.8,74,0.0,0.7,1.9,9.4,20,579.0
-2025,2025-06-17,Deportes Iquique,Everton,2025-06-16,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.9,16.4,89,0.0,0.0,5.6,20.5,3,10.0
+2025,2025-06-16,Deportes Iquique,Everton,2025-06-16,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.9,16.4,89,0.0,0.0,5.6,20.5,3,10.0
 2025,2025-06-20,Unión La Calera,U. Católica,2025-06-20,17:30,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.5,11.8,73,0.0,0.0,0.6,14.0,11,205.0
 2025,2025-06-21,Huachipato,Palestino,2025-06-21,17:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,11.5,8.3,88,8.6,0.0,21.6,46.1,100,3.0
 2025,2025-06-21,U. de Chile,Deportes Iquique,2025-06-21,15:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,12.5,9.8,39,0.0,0.0,3.1,20.2,87,563.0
@@ -1414,7 +1414,7 @@ temporada,fecha,local,visita,fecha_local,hora,estadio,fuente_estadio,ciudad,lat,
 2025,2025-06-22,Audax Italiano,Colo-Colo,2025-06-22,15:00,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,12.9,11.5,71,0.1,9.9,6.1,24.1,32,628.0
 2025,2025-06-22,Cobresal,Ñublense,2025-06-22,17:30,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,12.5,8.1,17,0.0,0.0,6.8,26.6,0,2222.0
 2025,2025-06-22,Deportes La Serena,Deportes Limache,2025-06-22,12:30,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,15.3,14.9,79,0.0,0.0,6.5,19.4,1,32.0
-2025,2025-06-23,Everton,O'Higgins,2025-06-22,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,11.9,9.2,79,0.0,0.1,16.0,32.4,1,23.0
+2025,2025-06-22,Everton,O'Higgins,2025-06-22,20:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,11.9,9.2,79,0.0,0.1,16.0,32.4,1,23.0
 2025,2025-07-05,Unión Española,U. de Chile,2025-07-05,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,14.0,13.1,77,0.0,0.0,5.7,24.8,60,526.0
 2025,2025-07-06,U. Católica,Colo-Colo,2025-07-06,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,15.8,15.0,66,0.0,0.0,4.2,18.7,2,526.0
 2025,2025-07-12,U. de Chile,Colo-Colo,2025-07-12,15:00,Estadio Nacional Julio Martínez Prádanos,fbref,Santiago (Ñuñoa),-33.4645,-70.6107,570,13.7,12.4,64,0.0,0.0,3.7,16.2,2,563.0
@@ -1451,7 +1451,7 @@ temporada,fecha,local,visita,fecha_local,hora,estadio,fuente_estadio,ciudad,lat,
 2025,2025-08-15,Unión Española,Deportes Iquique,2025-08-15,15:00,Estadio Santa Laura-Universidad SEK,fbref,Santiago (Independencia),-33.404,-70.656,520,13.2,12.2,70,0.1,5.4,2.9,18.7,100,526.0
 2025,2025-08-16,Colo-Colo,U. Católica,2025-08-16,15:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,17.1,15.9,53,0.0,0.0,4.6,23.8,96,579.0
 2025,2025-08-16,O'Higgins,Cobresal,2025-08-16,18:30,Estadio Municipal Jorge Silva Valenzuela,fbref,San Fernando,-34.586,-70.99,340,13.9,13.1,73,0.0,0.0,4.0,18.4,100,335.0
-2025,2025-08-16,Unión La Calera,Deportes La Serena,2025-08-15,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.0,11.8,91,0.3,2.0,2.5,19.4,90,205.0
+2025,2025-08-15,Unión La Calera,Deportes La Serena,2025-08-15,20:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.0,11.8,91,0.3,2.0,2.5,19.4,90,205.0
 2025,2025-08-16,Ñublense,Palestino,2025-08-16,12:00,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,16.3,13.8,60,0.0,0.1,14.0,32.0,59,122.0
 2025,2025-08-17,Coquimbo Unido,Everton,2025-08-17,17:30,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,15.1,14.5,77,0.0,0.1,6.3,41.0,80,26.0
 2025,2025-08-17,Huachipato,Deportes Limache,2025-08-17,15:00,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,13.1,11.4,83,0.0,0.1,12.3,31.0,100,3.0
@@ -1459,17 +1459,17 @@ temporada,fecha,local,visita,fecha_local,hora,estadio,fuente_estadio,ciudad,lat,
 2025,2025-08-22,Palestino,Colo-Colo,2025-08-22,15:00,Estadio Municipal de La Cisterna,fbref,Santiago (La Cisterna),-33.531,-70.658,590,4.8,2.2,83,3.4,5.6,5.9,24.5,89,571.0
 2025,2025-08-23,Audax Italiano,Coquimbo Unido,2025-08-23,17:30,Estadio Bicentenario Municipal de La Florida,fbref,Santiago (La Florida),-33.542,-70.58,640,7.6,6.1,82,0.0,0.0,1.0,12.2,5,628.0
 2025,2025-08-23,Cobresal,Unión La Calera,2025-08-23,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,10.4,5.9,15,0.0,0.0,13.4,30.6,0,2222.0
-2025,2025-08-23,Deportes Limache,O'Higgins,2025-08-22,20:30,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,7.3,5.8,90,0.1,4.0,2.8,7.9,22,121.0
+2025,2025-08-22,Deportes Limache,O'Higgins,2025-08-22,20:30,Estadio Bicentenario Lucio Fariña Fernández,fbref,Quillota,-32.882,-71.256,130,7.3,5.8,90,0.1,4.0,2.8,7.9,22,121.0
 2025,2025-08-24,Deportes Iquique,Ñublense,2025-08-24,17:30,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,16.1,14.9,65,0.0,0.0,7.4,31.7,0,10.0
 2025,2025-08-24,Deportes La Serena,Huachipato,2025-08-24,12:30,Estadio La Portada,fbref,La Serena,-29.91,-71.249,30,15.2,14.8,63,0.0,0.0,6.5,19.4,0,32.0
-2025,2025-08-24,U. Católica,Unión Española,2025-08-23,20:00,Estadio San Carlos de Apoquindo,fbref,Santiago (Las Condes),-33.396,-70.5,950,-0.4,-4.3,35,0.0,0.0,2.6,15.1,0,966.0
+2025,2025-08-23,U. Católica,Unión Española,2025-08-23,20:00,Estadio San Carlos de Apoquindo,fbref,Santiago (Las Condes),-33.396,-70.5,950,-0.4,-4.3,35,0.0,0.0,2.6,15.1,0,966.0
 2025,2025-08-28,Everton,Deportes La Serena,2025-08-28,19:00,Estadio Sausalito,fbref,Viña del Mar,-33.017,-71.542,20,12.3,11.6,90,0.0,0.1,6.4,19.1,100,23.0
 2025,2025-08-29,Unión La Calera,Palestino,2025-08-29,19:00,Estadio Municipal Nicolás Chahuán Nazar,fbref,La Calera,-32.787,-71.205,200,12.2,11.9,87,0.4,2.4,2.8,14.8,100,205.0
 2025,2025-08-30,Huachipato,Coquimbo Unido,2025-08-30,12:30,Estadio CAP,fbref,Talcahuano,-36.736,-73.108,10,13.4,12.1,76,0.0,0.1,8.7,24.5,77,3.0
 2025,2025-08-30,O'Higgins,Audax Italiano,2025-08-30,15:00,Estadio CODELCO-El Teniente,fbref,Rancagua,-34.176,-70.737,500,12.1,10.4,68,0.0,0.6,5.3,20.9,100,508.0
 2025,2025-08-30,U. Católica,Cobresal,2025-08-30,17:30,Estadio San Carlos de Apoquindo,fbref,Santiago (Las Condes),-33.396,-70.5,950,7.3,5.6,91,3.2,1.0,4.8,15.1,100,966.0
 2025,2025-08-31,Colo-Colo,U. de Chile,2025-08-31,15:00,Estadio Monumental David Arellano,fbref,Santiago (Macul),-33.5065,-70.606,590,11.1,10.2,81,0.0,2.3,2.4,19.4,100,579.0
-2025,2025-08-31,Deportes Iquique,Deportes Limache,2025-08-30,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.2,14.3,71,0.0,0.0,6.2,27.7,0,10.0
+2025,2025-08-30,Deportes Iquique,Deportes Limache,2025-08-30,20:00,Estadio Tierra de Campeones,fbref,Iquique,-20.237,-70.143,20,15.2,14.3,71,0.0,0.0,6.2,27.7,0,10.0
 2025,2025-08-31,Ñublense,Unión Española,2025-08-31,18:30,Estadio Bicentenario Municipal Nelson Oyarzún,fbref,Chillán,-36.611,-72.098,120,11.7,11.0,93,0.8,0.3,5.9,11.9,100,122.0
 2025,2025-09-07,Cobresal,Palestino,2025-09-07,15:00,Estadio El Cobre,fbref,El Salvador,-26.248,-69.629,2300,11.7,9.3,58,1.1,6.0,12.7,49.3,17,2222.0
 2025,2025-09-12,Coquimbo Unido,Ñublense,2025-09-12,18:00,Estadio Bicentenario Francisco Sánchez Rumoroso,fbref,Coquimbo,-29.9617,-71.3369,20,13.5,12.5,83,0.0,0.4,7.4,24.5,100,26.0
