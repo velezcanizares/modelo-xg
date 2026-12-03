@@ -147,3 +147,9 @@ python3 actualizar.py --origen rutina  # como lo registran las corridas programa
 3. si no, inserta la fila `en_curso` y devuelve su `id`.
 
 Con la reserva rechazada, `actualizar.py` no actualiza nada, muestra el motivo y sale con código 0. La función es `security definer` y solo la ejecuta `service_role` (la clave secreta); `anon` y `authenticated` no la pueden llamar. Sin la migración 005 (la función no existe), `actualizar.py` sigue como antes: inserta su fila y la app mira la espera con `puede_correr`. Para deshacer: `drop function if exists reservar_actualizacion(text, int, int); drop index if exists actualizaciones_un_en_curso_idx;`.
+
+## Archivo de pronósticos (migración 006, A1)
+
+`migraciones/006_archivo_pronosticos.sql` crea `pronosticos_archivo`, el historial de lo que el modelo dijo antes de cada partido de la próxima fecha (`pronosticos_ml` se reescribe cada día). Se corre una vez en el editor SQL. Una fila por partido y foto distinta: `mercados` (24 mercados) y `variables` (entradas del modelo por equipo) en `jsonb`, y `huella` (sha256) para no repetir fotos sin cambios. `python -m modelo.pronosticar --guardar` la llena después de escribir `pronosticos_ml`; sin la migración avisa «falta aplicar la migración 006; no se archivó» y sigue, y cualquier otro error termina con código 1.
+
+Protección en la base: un trigger pone `generado` y rechaza partidos con fecha anterior a hoy (Chile); otros impiden UPDATE, DELETE y TRUNCATE; `anon` y `authenticated` solo leen y `service_role` solo lee e inserta. Ocupa unos 40 KB por corrida como máximo. Para deshacer: `drop table pronosticos_archivo; drop function pronosticos_archivo_antes_insert(), pronosticos_archivo_inmutable();`.
