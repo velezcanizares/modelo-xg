@@ -4,5 +4,5 @@ pandas
 numpy
 supabase>=2.30
 jinja2
-pillow      # reduce los escudos (160 px -> 64 px); sin Pillow se copian tal cual
+pillow      # reduce los escudos (160 px -> 64 px) y dibuja la imagen para compartir; sin Pillow se copian los escudos y no hay imagen
 tzdata      # zonas horarias (hora de Chile) sin depender del sistema

@@ -29,6 +29,12 @@ Con `--datos-falsos` las páginas llevan `noindex` y un aviso visible: no se deb
 | `/equipo/<slug>/` | Resumen del equipo en la temporada: forma, goles, córners/tarjetas/tiros frente a la liga, próximo partido con lo que dice el modelo |
 | `/equipo/<slug>/corners/` y `/tarjetas/` | A favor y en contra por partido, de local y de visita, % sobre las líneas típicas, últimos partidos |
 | `/arbitro/<slug>/` | Tarjetas por partido, % sobre 4,5, comparación con la liga, últimos partidos, aviso de muestra baja (menos de `MUESTRA_MINIMA_ARBITRO` = 8) |
+| `/fecha/<n>/` | Los partidos de la fecha por día: córners 4,5 (confiable), tarjetas +4,5 y goles +2,5 (orientativos); links a la fecha anterior y siguiente solo si tienen página |
+| `/rankings/`, `/rankings/corners/`, `/rankings/tarjetas/`, `/rankings/arbitros/` | Rankings con respuesta directa en la primera línea. Árbitros con menos de 8 partidos van como muestra baja; las tablas se pueden ordenar con `tabla.js` (opcional) |
+| `/posiciones/` | Tabla de la temporada con partidos adjudicados (ADJ) vía `app/posiciones.py` y últimos 5 partidos con texto accesible |
+| `/equipos/`, `/arbitros/` | Índices de equipos y árbitros |
+| `/historial/` | «¿Qué tan bueno es el modelo?»: mercados confiables, veredicto por mercado, calibración (diagonal + referencia de la liga) y «Dijimos / pasó» desde `pronosticos_archivo`; sin partidos archivados jugados muestra un estado vacío |
+| `/previa/<slug>/compartir.png` | Imagen 1200×630 para compartir (Open Graph y Twitter `summary_large_image`) |
 | `/404.html`, `/sitemap.xml`, `/robots.txt`, `/estilo.css`, `/escudos/` | Soporte. Solo se copian los escudos usados, reducidos a 64×64 |
 
 Ejemplos: `/previa/cobresal-vs-colo-colo-2026-12-06/`, `/equipo/union-la-calera/corners/`, `/arbitro/jose-cabero/`.
@@ -43,11 +49,23 @@ jugadas** para que los links no mueran el día del partido. Muestran el resultad
 `pronosticos_archivo` (si la tabla no existe o no tiene filas, la página sale solo con el resultado y las estadísticas previas al
 partido). Un historial público completo de todas las previas es una función futura.
 
+### Imagen para compartir
+
+`sitio/compartir.py` dibuja con Pillow (sin navegador) un PNG por previa: escudos, fecha y los tres números clave con su insignia. Usa
+Liberation Sans reducida (`sitio/fuentes/`, licencia OFL en `LICENCIA.txt`). Si Pillow o la fuente fallan, el build **no** cae: avisa por
+`stderr`, omite el PNG y las metas `og:image`/`twitter:image` de esa previa.
+
+### Regla del número grande de córners
+
+`sitio/reglas.py::corners_titular`: línea 4,5 confiable del equipo (local o visita) de mayor probabilidad del modelo; si ninguno la tiene,
+el mercado de córners confiable de mayor probabilidad; si no hay ninguno, el 4,5 de mayor probabilidad como «Orientativo». Siempre es la
+probabilidad del modelo; la frecuencia de la temporada solo aparece como texto de apoyo rotulado («En 2026, X superó 4,5 córners en 69 % de sus partidos»).
+
 ## SEO y livianeza
 
 Cada página: `<html lang="es-CL">`, `<title>` único, meta description, canonical (con `--base-url`), Open Graph y Twitter card, JSON-LD
 (`SportsEvent`, `SportsTeam`, `Person`, `WebSite` y `BreadcrumbList`), migas e links internos entre previas, equipos y árbitro.
-Sin JavaScript propio, un solo CSS, barras en CSS, escudos PNG con `width`/`height`/`alt`. Todos los datos se escapan (Jinja2 con autoescape).
+Un solo CSS y un JavaScript mínimo opcional (`tabla.js`, solo en rankings, para ordenar; sin él las tablas se leen igual), barras en CSS, escudos PNG con `width`/`height`/`alt`. Todos los datos se escapan (Jinja2 con autoescape).
 Cada página lleva el aviso de juego responsable (`app/juego_responsable.TEXTO`), «Datos: FBref y ESPN», la hora de actualización en
 Chile y los links a X, LinkedIn y GitHub (`app/redes.py`).
 
@@ -59,7 +77,7 @@ a `sitio/` en `main`. Configuración, una sola vez:
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
 2. Los secretos `SUPABASE_URL` y `SUPABASE_KEY` (clave publishable) ya existen por el workflow de pronósticos.
 3. Variables opcionales (**Settings → Secrets and variables → Actions → Variables**): `SITIO_BASE_URL` (si la URL pública no es la de
-   github.io), `URL_APP` (app de Streamlit; por defecto `https://modelo-xg-chile.streamlit.app`) y `GOATCOUNTER_CODIGO`.
+   github.io), `URL_APP` (app de Streamlit; por defecto `https://modelo-xg-chile.streamlit.app`) y `GOATCOUNTER_CODIGO` y `GOOGLE_SITE_VERIFICATION`.
 
 ## Analítica (GoatCounter, sin cookies)
 
@@ -67,7 +85,12 @@ a `sitio/` en `main`. Configuración, una sola vez:
 2. Crea la variable `GOATCOUNTER_CODIGO` con ese código.
 
 Solo si la variable existe se agrega `<script data-goatcounter="https://<codigo>.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>`.
-Sin ella no hay ningún script. No hay otros rastreadores ni cookies.
+Sin ella no hay ningún script. No hay otros rastreadores ni cookies. El único otro script es `tabla.js` en los rankings.
+
+## Verificación de Google Search Console
+
+Crea la variable `GOOGLE_SITE_VERIFICATION` con el código de la meta HTML que entrega Search Console. Solo si existe se agrega
+`<meta name="google-site-verification" content="…">`.
 
 ## Pruebas
 
