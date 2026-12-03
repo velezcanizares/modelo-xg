@@ -23,12 +23,13 @@ create table if not exists pronosticos_archivo (
   variables      jsonb,
   -- sha256 hex del JSON canónico de version_modelo + mercados + variables (flotantes a 4 decimales)
   huella         text not null,
-  unique (liga, fecha, local, visita, huella),
   check (jsonb_typeof(mercados) = 'object'),
   check (local <> visita),
   check (char_length(huella) = 64)
 );
 create index if not exists pronosticos_archivo_fecha_idx on pronosticos_archivo (liga, fecha);
+-- Para leer la última foto de cada partido (la deduplicación de «sin cambios» la hace el código).
+create index if not exists pronosticos_archivo_ultima_idx on pronosticos_archivo (liga, fecha, local, visita, generado);
 
 -- Al insertar: la hora la pone la base (se ignora la del cliente) y no se acepta un partido de un
 -- día ya pasado en Chile (el mismo día sí: la corrida es a las 08:00 y los partidos son después).

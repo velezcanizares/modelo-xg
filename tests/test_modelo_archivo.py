@@ -155,9 +155,9 @@ class _Consulta:
     def __getattr__(self, m):
         def f(*a, **k):
             self.cli.log.append((m, self.nombre, a, k))
-            if m in ("select", "upsert"):
+            if m in ("select", "insert"):
                 self.op = m
-                self.filas = a[0] if m == "upsert" else None
+                self.filas = a[0] if m == "insert" else None
             return self
         return f
 
@@ -180,7 +180,7 @@ class _Cli:
         return _Consulta(self, nombre)
 
     def upserts(self):
-        return [e for e in self.log if e[0] == "upsert"]
+        return [e for e in self.log if e[0] == "insert"]
 
 
 def _db(cli):
@@ -191,13 +191,13 @@ def _filas():
     return ar.filas_archivo(ar.proxima_fecha(_pron(P)), _x_fut(P), V)
 
 
-def test_archivar_inserta_todo_con_on_conflict_do_nothing():
+def test_archivar_inserta_todo_con_insert_simple():
     cli = _Cli()
     n, aviso = ar.archivar(_db(cli), _filas())
     assert (n, aviso) == (3, None)
     (_, tabla, args, kw), = cli.upserts()
     assert tabla == "pronosticos_archivo" and len(args[0]) == 3
-    assert kw == {"on_conflict": "liga,fecha,local,visita,huella", "ignore_duplicates": True}
+    assert kw == {}
 
 
 def test_archivar_salta_los_sin_cambios():
@@ -227,15 +227,32 @@ def test_archivar_compara_con_la_ultima_foto_no_con_una_vieja():
     assert len(cli.upserts()) == 1
 
 
+def test_archivar_a_b_a_archiva_tres_fotos_y_la_ultima_es_a():
+    sel = ar.proxima_fecha(_pron(P))
+    X = _x_fut(P)
+    b = sel.copy()
+    b.loc[b["mercado"] == "ambos_marcan", "prob"] += 0.05
+    fotos = [ar.filas_archivo(x, X, V).iloc[:1] for x in (sel, b, sel)]
+    assert fotos[0].iloc[0]["huella"] == fotos[2].iloc[0]["huella"] != fotos[1].iloc[0]["huella"]
+    guardadas = []
+    for i, f in enumerate(fotos):
+        cli = _Cli(existentes=[dict(r, generado=f"2026-12-0{j + 1}") for j, r in enumerate(guardadas)])
+        n, _ = ar.archivar(_db(cli), f)
+        assert n == 1
+        guardadas += [dict(liga=r["liga"], fecha=r["fecha"], local=r["local"], visita=r["visita"],
+                           huella=r["huella"]) for r in cli.upserts()[0][2][0]]
+    assert len(guardadas) == 3 and guardadas[-1]["huella"] == fotos[0].iloc[0]["huella"]
+
+
 def test_archivar_tabla_inexistente_es_aviso(capsys):
-    for op in ("select", "upsert"):
+    for op in ("select", "insert"):
         cli = _Cli(errores={op: _ErrAPI("no existe", "PGRST205")})
         n, aviso = ar.archivar(_db(cli), _filas())
         assert n == 0 and "migración 006" in aviso and "no se archivó" in aviso
 
 
 def test_archivar_otro_error_se_propaga():
-    cli = _Cli(errores={"upsert": _ErrAPI("column missing", "PGRST204")})
+    cli = _Cli(errores={"insert": _ErrAPI("column missing", "PGRST204")})
     with pytest.raises(_ErrAPI):
         ar.archivar(_db(cli), _filas())
 
@@ -282,7 +299,7 @@ def _ops_archivo(reg):
 def test_main_guardar_archiva_la_proxima_fecha_despues_de_pronosticos_ml(monkeypatch, capsys):
     reg, _ = _main_con(monkeypatch)
     assert _ejecutar(pr, ["--guardar"]) == 0
-    ups = [e for e in reg.log if e[0] == "upsert" and e[1] == "pronosticos_archivo"]
+    ups = [e for e in reg.log if e[0] == "insert" and e[1] == "pronosticos_archivo"]
     assert len(ups) == 1 and len(ups[0][2][0]) == 1  # solo el partido de la próxima jornada (40)
     i_ml = max(i for i, e in enumerate(reg.log) if e[0] == "subir" and e[1] == "pronosticos_ml")
     assert reg.log.index(ups[0]) > i_ml
@@ -303,7 +320,7 @@ def test_main_tabla_inexistente_se_tolera_con_aviso(monkeypatch, capsys):
 
 
 def test_main_columna_faltante_devuelve_1(monkeypatch, capsys):
-    reg, _ = _main_con(monkeypatch, {"upsert": _ErrAPI("Could not find the 'huella' column", "PGRST204")})
+    reg, _ = _main_con(monkeypatch, {"insert": _ErrAPI("Could not find the 'huella' column", "PGRST204")})
     assert _ejecutar(pr, ["--guardar"]) == 1
     out = capsys.readouterr().out
     assert "PGRST204" in out or "huella" in out

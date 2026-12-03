@@ -34,7 +34,6 @@ import pandas as pd
 from modelo.variables import IDENTIFICADORES, OBJETIVOS
 
 TABLA = "pronosticos_archivo"
-CONFLICTO = "liga,fecha,local,visita,huella"
 DECIMALES = 4
 DIAS_SIN_JORNADA = 6
 # Columnas de X_fut que no son variables del modelo (identificadores, objetivos, marcas).
@@ -197,12 +196,11 @@ def _ultimas_huellas(db_supabase, filas: pd.DataFrame) -> dict:
 def archivar(db_supabase, filas: pd.DataFrame) -> tuple[int, str | None]:
     """Guarda las fotos nuevas y devuelve ``(n_insertados, aviso)``.
 
-    Salta los partidos cuya última huella archivada es igual a la actual. Inserta el resto con
-    ``upsert(..., on_conflict=liga,fecha,local,visita,huella, ignore_duplicates=True)``, es decir
-    ``ON CONFLICT DO NOTHING``: ``service_role`` solo tiene INSERT (no UPDATE), y un upsert normal
-    haría UPDATE en el conflicto y fallaría. Así, repetir una foto ya guardada (p. ej. si el modelo
-    vuelve a un estado anterior) tampoco falla. Si la tabla no existe devuelve ``(0, aviso)``; todo
-    otro error se propaga.
+    Salta los partidos cuya última huella archivada (por ``generado``) es igual a la actual e inserta
+    el resto con un ``insert`` simple (``service_role`` solo tiene INSERT). No hay restricción única:
+    si el modelo vuelve a un estado anterior (A, B, A) se archiva otra foto y la última queda en A,
+    que es la que importa para el historial. Si la tabla no existe devuelve ``(0, aviso)``; todo otro
+    error se propaga.
     """
     if len(filas) == 0:
         return 0, None
@@ -213,7 +211,7 @@ def archivar(db_supabase, filas: pd.DataFrame) -> tuple[int, str | None]:
         if not nuevas:
             return 0, None
         res = (db_supabase.cliente_escritura().schema(_esquema()).table(TABLA)
-               .upsert(nuevas, on_conflict=CONFLICTO, ignore_duplicates=True).execute())
+               .insert(nuevas).execute())
         return len(res.data or []), None
     except Exception as e:
         if es_tabla_inexistente(e):
