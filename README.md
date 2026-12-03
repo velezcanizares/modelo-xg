@@ -74,6 +74,7 @@ pip install -r requirements-modelo.txt   # Solo modelo (GitHub Actions)
 export SUPABASE_URL="https://<ref>.supabase.co"
 export SUPABASE_KEY="sb_publishable_..."      # Solo lectura
 export SUPABASE_SECRET_KEY="sb_secret_..."    # Lectura y escritura
+export ODDSPAPI_API_KEY="..."                 # Opcional: cuotas de referencia (también vale ODDSPAPI_KEY)
 ```
 
 En Streamlit Cloud, agréguelas en **Settings → Secrets** (formato TOML).
@@ -105,6 +106,18 @@ Requiere tres secretos en **GitHub → Settings → Secrets and variables → Ac
 | `SUPABASE_URL` | URL del proyecto Supabase |
 | `SUPABASE_KEY` | Clave publicable (lectura) |
 | `SUPABASE_SECRET_KEY` | Clave secreta (escritura) |
+
+Opcional, para las cuotas de referencia: `ODDSPAPI_API_KEY` (secreto) y `ODDSPAPI_TORNEO_CHILE` (variable).
+
+## Cuotas de referencia (OddsPapi)
+
+Opcional. `python -m cuotas.bajar` baja de [OddsPapi](https://oddspapi.io) (plan gratuito, 250 solicitudes al mes) las cuotas de la casa Pinnacle de los partidos por jugar de los próximos 7 días y, con `--guardar`, las deja en la tabla `cuotas_ml` (migración `supabase/migraciones/007_cuotas.sql`, que se aplica a mano). La página Pronósticos las muestra junto a la probabilidad del modelo: cuota de mercado, probabilidad del mercado sin margen y la diferencia en puntos porcentuales. Es solo una referencia, no una recomendación.
+
+- Clave: variable `ODDSPAPI_API_KEY` (o `ODDSPAPI_KEY`) o, en la app, la misma entrada en `.streamlit/secrets.toml`. Sin clave el script avisa y termina sin error. La clave nunca se imprime.
+- `ODDSPAPI_TORNEO_CHILE` (opcional): id del torneo de la Primera División de Chile; si no está, se busca una vez y se imprime para fijarlo.
+- Gasto: 2 solicitudes por corrida (partidos y cuotas); el torneo y el catálogo de mercados se guardan 30 días en `.cache_cuotas/` (3 o 4 solicitudes la primera vez). Con cupo agotado avisa y sale sin error.
+- En GitHub Actions: secreto `ODDSPAPI_API_KEY` (y, opcional, la variable `ODDSPAPI_TORNEO_CHILE`); el paso corre después de los pronósticos con `continue-on-error`, así que nunca los bloquea.
+- Los mercados que OddsPapi no ofrece (o cuyo id no está en su catálogo) quedan sin cuota.
 
 ## Tests
 

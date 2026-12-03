@@ -317,6 +317,29 @@ def _cargar_pronosticos(liga: str) -> pd.DataFrame:
     return df.dropna(subset=["fecha", "prob"]).reset_index(drop=True)
 
 
+def cargar_cuotas() -> pd.DataFrame:
+    """Tabla ``cuotas_ml`` (cuotas de referencia de OddsPapi) de la liga elegida. Una tabla inexistente
+    (migración 007 sin aplicar) cuenta como vacía; cualquier otro error se propaga para avisarlo."""
+    return _cargar_cuotas(liga_actual())
+
+
+@st.cache_data(ttl=1800)
+def _cargar_cuotas(liga: str) -> pd.DataFrame:
+    df = _leer_modelo("cuotas_ml", liga)
+    if len(df) == 0:
+        return pd.DataFrame(columns=["liga", "temporada", "fecha", "local", "visita", "mercado", "casa",
+                                     "cuota", "linea", "prob_implicita", "prob_sin_margen", "obtenido",
+                                     "actualizado"])
+    for c in ("temporada", "cuota", "linea", "prob_implicita", "prob_sin_margen"):
+        if c in df:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
+    for c in ("obtenido", "actualizado"):
+        if c in df:
+            df[c] = pd.to_datetime(df[c], utc=True, errors="coerce")
+    return df.dropna(subset=["fecha", "cuota"]).reset_index(drop=True)
+
+
 @st.cache_data(ttl=3600)
 def cargar_validacion() -> pd.DataFrame:
     """Tabla ``validacion_ml``: resumen por mercado de la última validación (solo Chile por ahora)."""
