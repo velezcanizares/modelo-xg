@@ -17,6 +17,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from sitio import datos as sd  # noqa: E402  (importar sitio antes: agrega app/ y supabase/ al path)
+from sitio import config  # noqa: E402
 from sitio import formato as fm  # noqa: E402
 from sitio import generar as gen  # noqa: E402
 from sitio import paginas as pg  # noqa: E402
@@ -149,8 +150,27 @@ def test_nota_de_app_dormida_junto_a_los_botones_al_laboratorio(sitio):
     html_previa, _ = leer(salida, futura.ruta)
     assert html_previa.count(NOTA_DORMIDO) == 2  # botón del bloque de previa + el del CTA final
     html_inicio, _ = leer(salida, "")
-    assert NOTA_DORMIDO in html_inicio
+    assert html_inicio.count(NOTA_DORMIDO) == 2  # botón de arriba y el del final
     assert html_inicio.index(NOTA_DORMIDO) < html_inicio.index("</main>")
+
+
+def test_cabecera_siempre_trae_el_boton_al_laboratorio(sitio):
+    salida, paginas = sitio
+    patron = re.compile(r'<a class="lab" href="([^"]+)" rel="noopener"')
+    for p in paginas:
+        html, _ = leer(salida, p.ruta)
+        m = patron.search(html)
+        assert m and m.group(1) == config.url_app(), p.ruta
+        assert html.index('class="lab"') < html.index("</header>")
+        assert html.index('class="lab"') > html.index('</nav>')  # fuera de la fila deslizable
+
+
+def test_inicio_tiene_el_boton_antes_de_la_lista_de_partidos(sitio):
+    salida, _ = sitio
+    html, _ = leer(salida, "")
+    boton = html.index("Abrir el laboratorio interactivo ↗")
+    assert boton < html.index('id="fecha"')
+    assert html.index(NOTA_DORMIDO) < html.index('id="fecha"')
 
 
 def test_seo_de_cada_pagina(sitio):

@@ -46,7 +46,7 @@
     <nav class="nav" aria-label="Principal">
       {% for clave, texto, ruta in nav %}<a href="{{ ir(ruta) }}"{% if p.seccion == clave %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
     </nav>
-    <a class="lab" href="{{ url_app }}" rel="noopener">Laboratorio ↗</a>
+    <a class="lab" href="{{ url_app }}" rel="noopener" aria-label="Abrir el laboratorio interactivo"><span class="largo">Laboratorio ↗</span><span class="corto" aria-hidden="true">Lab ↗</span></a>
   </div>
 </header>
 {% if ficticios %}
@@ -72,7 +72,7 @@
     <p><strong>+18.</strong> Estimaciones, no recomendaciones. Cuota justa = 1 / probabilidad, sin margen de la casa.</p>
     <p>Datos: FBref y ESPN. Modelo propio de Poisson validado walk-forward; las probabilidades son estimaciones, no certezas.</p>
     <p>Actualizado {{ actualizado }}.</p>
-    <p class="pie-enlaces"><a href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva ↗</a> <a href="{{ url_app }}" rel="noopener">Laboratorio ↗</a>{% if 'historial/' in ix.rutas %} <a href="{{ ir('historial/') }}">Qué tan bueno es el modelo</a>{% endif %}</p>
+    <p class="pie-enlaces"><a href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva ↗</a> <a href="{{ url_app }}" rel="noopener" aria-label="Abrir el laboratorio interactivo"><span class="largo">Laboratorio ↗</span><span class="corto" aria-hidden="true">Lab ↗</span></a>{% if 'historial/' in ix.rutas %} <a href="{{ ir('historial/') }}">Qué tan bueno es el modelo</a>{% endif %}</p>
     <ul class="redes" aria-label="Redes del autor">
       {% for nombre, url, con_texto, icono in redes %}
       <li><a href="{{ url }}" rel="noopener" aria-label="{{ nombre }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ icono | safe }}</svg>{% if con_texto %}<span>{{ nombre }}</span>{% endif %}</a></li>

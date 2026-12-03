@@ -31,8 +31,11 @@ main.angosto{max-width:860px}
 .nav a{color:var(--mu);text-decoration:none;font-size:.875rem;font-weight:600;padding:12px 9px;white-space:nowrap;border-bottom:3px solid transparent}
 .nav a[aria-current]{color:var(--ac);border-bottom-color:var(--ac)}
 .nav a:hover{color:var(--tx)}
-.lab{font-size:.8125rem;font-weight:700;text-decoration:none;white-space:nowrap;display:none}
-@media (min-width:720px){.lab{display:inline}.nav a{padding:14px 12px}}
+.lab{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;margin-left:4px;border-radius:8px;background:var(--ac);color:var(--sobre-ac);font-size:.8125rem;font-weight:700;text-decoration:none;white-space:nowrap}
+.lab:hover{filter:brightness(1.1)}
+.lab .corto{display:none}
+@media (max-width:360px){.lab{padding:0 10px}.lab .largo{display:none}.lab .corto{display:inline}}
+@media (min-width:720px){.nav a{padding:14px 12px}}
 .btn{display:inline-block;background:var(--ac);color:var(--sobre-ac);font-weight:700;text-decoration:none;border-radius:8px;padding:10px 16px;border:1px solid var(--ac);text-align:center}
 main{padding-bottom:24px}
 h1{font-size:1.5rem;line-height:1.25;margin:16px 0 8px}
