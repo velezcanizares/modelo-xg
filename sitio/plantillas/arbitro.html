@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block contenido %}
+{% set t = c.info.temporada %}
+<h1>{{ c.nombre }}: tarjetas por partido {{ c.temporada }}</h1>
+<p class="lead">Árbitro de la {{ liga }}. Tarjetas = amarillas, segundas amarillas y rojas de los dos equipos.</p>
+
+{% if t.muestra_baja %}
+<p class="nota">Muestra baja: {{ c.nombre }} dirigió {{ t.partidos }} {{ 'partido' if t.partidos == 1 else 'partidos' }} en {{ c.temporada }} (el mínimo para tomarlo como señal es {{ c.minimo }}). Los promedios pueden cambiar mucho con un partido más.</p>
+{% endif %}
+
+<section aria-labelledby="h-num">
+  <h2 id="h-num">Números de la temporada</h2>
+  <ul class="kpis">
+    <li><span class="k-n">Partidos dirigidos</span><b>{{ t.partidos }}</b></li>
+    <li><span class="k-n">Tarjetas por partido</span><b>{{ num(t.tarjetas_pp) }}</b><span class="mut">liga {{ num(c.ref.temporada.tarjetas_pp) }}{% if c.dif is not none %} ({{ '+' if c.dif >= 0 else '−' }}{{ num(c.dif | abs) }}){% endif %}</span></li>
+    <li><span class="k-n">Partidos con más de {{ '4,5' }} tarjetas</span><b>{{ pct(t.pct_mas_4_5) }}</b><span class="mut">liga {{ pct(c.ref.temporada.pct_mas_4_5) }}</span></li>
+  </ul>
+  {% set h = c.info.todas %}
+  {% if h.partidos > t.partidos %}<p class="mut">En todas las temporadas con datos: {{ h.partidos }} partidos, {{ num(h.tarjetas_pp) }} tarjetas por partido y {{ pct(h.pct_mas_4_5) }} sobre 4,5.</p>{% endif %}
+</section>
+
+{% if c.designados %}
+<section class="caja" aria-labelledby="h-des">
+  <h2 id="h-des">Próximos partidos que dirige</h2>
+  <ul class="enlaces">
+    {% for p in c.designados %}<li><a href="{{ ir(p.ruta) }}">{{ p.local }} vs {{ p.visita }}</a> · {{ p.contexto.fecha_txt }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section aria-labelledby="h-ult">
+  <h2 id="h-ult">Últimos partidos dirigidos</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Partido</th><th scope="col">Marcador</th><th scope="col">Tarjetas</th></tr></thead>
+    <tbody>
+    {% for r in c.ultimos %}<tr><td>{{ r.fecha }}</td><td>{{ r.local }} – {{ r.visita }}</td><td>{{ r.marcador }}</td><td>{{ r.tarjetas }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<p><a class="btn" href="{{ url_app }}/equipos" rel="noopener">Ver tarjetas y árbitros en el laboratorio</a></p>
+{% endblock %}

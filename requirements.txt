@@ -17,3 +17,5 @@ pytest
 # Modelo de pronósticos (modelo/)
 scikit-learn
 scipy
+jinja2   # sitio/ (generador del sitio estático)
+pillow   # sitio/ (reduce escudos)

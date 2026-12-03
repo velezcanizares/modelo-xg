@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% macro tarjetas(grupos, con_marcador=False) %}
+{% for g in grupos %}
+<h3 class="dia">{{ g.titulo }}</h3>
+<ul class="pcs">
+  {% for t in g.partidos %}
+  <li><a class="pc" href="{{ ir(t.ruta) }}">
+    <span class="pc-hora">{% if t.marcador %}<b>{{ t.marcador }}</b>{% else %}<b>{{ t.hora or '—' }}</b> <small>hora de Chile</small>{% endif %}</span>
+    <span class="pc-eq">{{ m.esc(t.local, 28) }}<span>{{ t.local }}</span></span>
+    <span class="pc-eq">{{ m.esc(t.visita, 28) }}<span>{{ t.visita }}</span></span>
+    <span class="pc-dt">{{ t.estadio }} · Árbitro: {{ t.arbitro }}</span>
+  </a></li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{% endmacro %}
+{% block contenido %}
+<h1>Pronósticos de la Primera División de Chile: córners, tarjetas y goles</h1>
+<p class="lead">Previas de cada partido de la próxima fecha, con un modelo estadístico que dice cuándo su señal es confiable y cuándo solo orientativa.</p>
+<p><a class="btn" href="{{ url_app }}" rel="noopener">Abrir el laboratorio interactivo</a></p>
+
+<section aria-labelledby="h-prox">
+  <h2 id="h-prox">Próxima fecha{% if c.jornada %}: jornada {{ c.jornada }}{% endif %}</h2>
+  {% if c.proximos %}
+  <p class="mut">Horas en hora de Chile. Toca un partido para ver su previa.</p>
+  {{ tarjetas(c.proximos) }}
+  {% else %}
+  <p>No hay partidos por jugar cargados todavía. Vuelve pronto: las previas se publican cada día.</p>
+  {% endif %}
+</section>
+
+{% if c.jugados %}
+<section aria-labelledby="h-jug">
+  <h2 id="h-jug">Fechas recién jugadas</h2>
+  <p class="mut">Qué pasó y qué había pronosticado el modelo.</p>
+  {{ tarjetas(c.jugados, True) }}
+</section>
+{% endif %}
+
+<section aria-labelledby="h-que">
+  <h2 id="h-que">¿Qué es esto?</h2>
+  <p>Cada día un modelo de Poisson entrenado con los partidos de la liga calcula la probabilidad de 24 mercados por partido: goles, ambos marcan, córners y tarjetas, para el partido y para cada equipo. Aquí publicamos una previa liviana de cada partido; los gráficos, filtros y el resto de las ligas están en el <a href="{{ url_app }}" rel="noopener">laboratorio</a>.</p>
+</section>
+
+<section aria-labelledby="h-conf">
+  <h2 id="h-conf">¿Qué tan confiable es?</h2>
+  {% if c.confiables.n %}
+  <p>En la última validación{% if c.confiables.periodo %} ({{ c.confiables.periodo }}){% endif %}, {{ c.confiables.n }} mercados superaron a las dos referencias (promedio de la liga y promedio por localía), con mejora estadísticamente significativa:</p>
+  <ul>
+    {% for obj, lista in c.confiables.por_objetivo.items() %}<li><b>{{ obj | capitalize }}</b>: {{ lista | join('; ') }}.</li>{% endfor %}
+  </ul>
+  <p>Los demás mercados, incluidos goles y ambos marcan, son <b>orientativos</b>: no superaron a las referencias, así que sirven como contexto y no como señal por sí solos.</p>
+  {% else %}
+  <p>Por ahora ningún mercado figura como confiable en la validación; todo lo que ves es orientativo y sirve como contexto.</p>
+  {% endif %}
+  <p class="mut">La validación es walk-forward: cada jornada se predice solo con datos anteriores. Un mercado confiable no es una garantía.</p>
+</section>
+
+<section id="equipos" aria-labelledby="h-eqs">
+  <h2 id="h-eqs">Equipos {{ c.temporada }}</h2>
+  <ul class="grilla">
+    {% for e in c.equipos %}<li>{{ m.esc(e.nombre, 28) }}<a href="{{ ir('equipo/' ~ e.slug ~ '/') }}">{{ e.nombre }}</a></li>{% endfor %}
+  </ul>
+</section>
+
+<section id="arbitros" aria-labelledby="h-arbs">
+  <h2 id="h-arbs">Árbitros {{ c.temporada }}</h2>
+  <ul class="grilla">
+    {% for a in c.arbitros %}<li><a href="{{ ir('arbitro/' ~ a.slug ~ '/') }}">{{ a.nombre }}</a> <span class="mut">({{ a.partidos }})</span></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

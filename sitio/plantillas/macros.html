@@ -1,0 +1,66 @@
+{# Piezas reutilizables. Se importan con contexto para poder usar ir(), escudo() y los slugs. #}
+{% macro esc(nombre, px=28) %}
+{% set f = escudo(nombre) %}
+{% if f %}<img class="esc" src="{{ ir('escudos/' ~ f) }}" width="{{ px }}" height="{{ px }}" alt="Escudo de {{ nombre }}" loading="lazy" decoding="async">{% endif %}
+{% endmacro %}
+
+{% macro equipo(nombre, px=22, enlace=True) %}
+{% set s = slug_equipo(nombre) %}
+<span class="eq">{{ esc(nombre, px) }}{% if s and enlace %}<a href="{{ ir('equipo/' ~ s ~ '/') }}">{{ nombre }}</a>{% else %}{{ nombre }}{% endif %}</span>
+{% endmacro %}
+
+{% macro insignia(txt, clase) %}<span class="ins {{ clase }}">{{ txt }}</span>{% endmacro %}
+
+{% macro barra(valor, clase="") %}
+{% if valor is not none %}<span class="barra {{ clase }}"><i style="width:{{ [valor, 100] | min | round(1) }}%"></i></span>{% endif %}
+{% endmacro %}
+
+{# Un mercado: nombre, señal, barra de probabilidad y datos clave. #}
+{% macro mercado(f, local, visita, jugado=False) %}
+<li class="merc">
+  <div class="merc-t"><span class="merc-n">{{ f.etiqueta }}</span>{{ insignia(f.insignia, f.clase) }}</div>
+  {% if f.prob is not none %}
+  <div class="prob"><span class="barra mod"><i style="width:{{ (f.prob * 100) | round(1) }}%"></i></span><b>{{ f.prob_txt }}</b></div>
+  <p class="merc-d">Cuota justa <b>{{ f.cuota_txt }}</b> · Menos de: {{ f.menos_txt }}</p>
+  {% else %}
+  <p class="merc-d">Sin pronóstico del modelo para este mercado.</p>
+  {% endif %}
+  <p class="merc-d">
+    {% if f.lado in ('partido', 'local') %}{{ local }}: {{ pct(f.frec_local) }} de sus partidos{% endif %}
+    {% if f.lado == 'partido' %} · {% endif %}
+    {% if f.lado in ('partido', 'visita') %}{{ visita }}: {{ pct(f.frec_visita) }}{% if f.lado == 'visita' %} de sus partidos{% endif %}{% endif %}
+    · Liga: {{ pct(f.liga) }}
+  </p>
+  {% if jugado and f.cumplido is not none %}
+  <p class="paso {{ 'si' if f.cumplido else 'no' }}">{{ 'Se cumplió' if f.cumplido else 'No se cumplió' }}{% if f.prob is not none %} (el modelo daba {{ f.prob_txt }}){% endif %}</p>
+  {% endif %}
+</li>
+{% endmacro %}
+
+{% macro forma(filas) %}
+{% if filas %}
+<table class="tabla">
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Rival</th><th scope="col">Marcador</th><th scope="col">Res.</th></tr></thead>
+  <tbody>
+  {% for r in filas %}
+  <tr><td>{{ r.fecha }}</td><td>{{ r.cond }} · {{ equipo(r.rival, 18) }}</td><td>{{ r.marcador }}</td><td><span class="res {{ r.resultado }}">{{ r.resultado }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="mut">Sin partidos jugados en la temporada.</p>
+{% endif %}
+{% endmacro %}
+
+{# Filas «% sobre cada línea» de un equipo frente a la liga. #}
+{% macro lineas(filas) %}
+<ul class="lineas">
+  {% for r in filas %}
+  <li>
+    <span class="l-n">{{ r.seccion }} · más de {{ r.linea | replace('.', ',') }}</span>
+    <span class="l-b">{{ barra(r.equipo, 'mod') }}</span>
+    <span class="l-v"><b>{{ pct(r.equipo, 0) }}</b> <span class="mut">liga {{ pct(r.liga, 0) }}</span></span>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}

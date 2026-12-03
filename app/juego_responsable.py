@@ -1,9 +1,9 @@
 """Aviso de juego responsable: texto único y función que lo muestra (usada por app/app.py y las páginas).
 
 Las pruebas comparan contra ``TEXTO``; cambiar el aviso se hace aquí y en un solo lugar.
+Streamlit se importa recién al mostrar el aviso, así que ``TEXTO`` se puede leer sin tenerlo instalado
+(lo usa el generador del sitio estático, ``sitio/``).
 """
-import streamlit as st
-
 TEXTO = ("**Juego responsable.** Estos pronósticos son estimaciones estadísticas, no garantías ni recomendaciones "
          "de apuesta. Si apuestas, hazlo solo si eres mayor de 18 años, con dinero que puedas perder, y pide ayuda "
          "si deja de ser solo entretenimiento.")
@@ -11,4 +11,5 @@ TEXTO = ("**Juego responsable.** Estos pronósticos son estimaciones estadístic
 
 def aviso(destino=None) -> None:
     """Muestra el aviso en pantalla (``st.caption``, discreto) o en el ``destino`` indicado (p. ej. la barra lateral)."""
+    import streamlit as st  # noqa: PLC0415 - perezoso: el generador del sitio (sitio/) importa TEXTO sin Streamlit
     (destino or st).caption(TEXTO)
