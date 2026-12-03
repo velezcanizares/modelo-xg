@@ -8,6 +8,9 @@
 {% if noindex %}
 <meta name="robots" content="noindex">
 {% endif %}
+{% if verificacion_google %}
+<meta name="google-site-verification" content="{{ verificacion_google }}">
+{% endif %}
 {% if not absoluto %}
 <link rel="canonical" href="{{ canonical }}">
 {% endif %}
@@ -17,7 +20,16 @@
 <meta property="og:title" content="{{ p.titulo }}">
 <meta property="og:description" content="{{ p.descripcion }}">
 <meta property="og:url" content="{{ canonical }}">
+{% if imagen_url %}
+<meta property="og:image" content="{{ imagen_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ imagen_alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ imagen_url }}">
+{% else %}
 <meta name="twitter:card" content="summary">
+{% endif %}
 <meta name="twitter:title" content="{{ p.titulo }}">
 <meta name="twitter:description" content="{{ p.descripcion }}">
 <meta name="theme-color" content="#1d5fa8">
@@ -28,18 +40,20 @@
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
-<header class="cab">
+<header class="cab{% if p.tipo != 'previa' %} fija{% endif %}">
   <div class="ancho cab-fila">
-    <a class="marca" href="{{ ir('') }}">{{ nombre_sitio }}</a>
-    <a class="btn btn-sec" href="{{ url_app }}" rel="noopener">Abrir el laboratorio</a>
+    <a class="marca" href="{{ ir('') }}"><i aria-hidden="true"></i>{{ nombre_sitio }}</a>
+    <nav class="nav" aria-label="Principal">
+      {% for clave, texto, ruta in nav %}<a href="{{ ir(ruta) }}"{% if p.seccion == clave %} aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+    </nav>
+    <a class="lab" href="{{ url_app }}" rel="noopener">Laboratorio ↗</a>
   </div>
 </header>
 {% if ficticios %}
 <p class="aviso-prueba ancho">Datos de ejemplo: este sitio se generó con datos sintéticos para pruebas. No son pronósticos reales.</p>
 {% endif %}
-<main id="contenido" class="ancho">
 {% if p.migas %}
-<nav class="migas" aria-label="Migas de pan">
+<nav class="migas ancho" aria-label="Migas de pan">
   <ol>
     <li><a href="{{ ir('') }}">Inicio</a></li>
     {% for nombre, ruta in p.migas %}
@@ -48,13 +62,17 @@
   </ol>
 </nav>
 {% endif %}
+{% block antes_main %}{% endblock %}
+<main id="contenido" class="ancho{% block clase_main %} angosto{% endblock %}">
 {% block contenido %}{% endblock %}
 </main>
 <footer class="pie">
   <div class="ancho">
     <p class="juego">{{ aviso | negritas }}</p>
+    <p><strong>+18.</strong> Estimaciones, no recomendaciones. Cuota justa = 1 / probabilidad, sin margen de la casa.</p>
     <p>Datos: FBref y ESPN. Modelo propio de Poisson validado walk-forward; las probabilidades son estimaciones, no certezas.</p>
     <p>Actualizado {{ actualizado }}.</p>
+    <p class="pie-enlaces"><a href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva ↗</a> <a href="{{ url_app }}" rel="noopener">Laboratorio ↗</a>{% if 'historial/' in ix.rutas %} <a href="{{ ir('historial/') }}">Qué tan bueno es el modelo</a>{% endif %}</p>
     <ul class="redes" aria-label="Redes del autor">
       {% for nombre, url, con_texto, icono in redes %}
       <li><a href="{{ url }}" rel="noopener" aria-label="{{ nombre }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ icono | safe }}</svg>{% if con_texto %}<span>{{ nombre }}</span>{% endif %}</a></li>
@@ -63,6 +81,7 @@
     <p class="chico">{{ nombre_sitio }} · <a href="{{ url_repo }}" rel="noopener">Código en GitHub</a> · Sin cookies.</p>
   </div>
 </footer>
+{% block scripts %}{% endblock %}
 {% if goatcounter %}
 <script data-goatcounter="https://{{ goatcounter }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 {% endif %}

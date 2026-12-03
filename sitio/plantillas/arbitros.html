@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block clase_main %}{% endblock %}
+{% block contenido %}
+<h1>Árbitros de la {{ liga }} {{ c.temporada }}</h1>
+<p class="lead">Partidos dirigidos y tarjetas por partido de cada árbitro. Con menos de {{ c.minimo }} partidos la muestra es baja.{% if 'rankings/arbitros/' in ix.rutas %} <a href="{{ ir('rankings/arbitros/') }}">Ver el ranking por tarjetas</a>.{% endif %}</p>
+<div class="tw"><table class="tb">
+  <caption class="vh">Árbitros {{ c.temporada }}, en orden alfabético</caption>
+  <thead><tr><th class="l" scope="col">Árbitro</th><th scope="col">Partidos</th><th scope="col">Tarjetas por partido</th><th class="hm" scope="col">% +4,5</th></tr></thead>
+  <tbody>
+  {% for a in c.arbitros %}
+  <tr><td class="l"><a href="{{ ir('arbitro/' ~ a.slug ~ '/') }}">{{ a.nombre }}</a>{% if a.muestra_baja %} {{ m.b('muestra baja', 're') }}{% endif %}</td><td>{{ a.partidos }}</td><td><strong>{{ num(a.tarjetas_pp) }}</strong></td><td class="hm">{{ pct(a.pct45, 0) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

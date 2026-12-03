@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block clase_main %}{% endblock %}
+{% block contenido %}
+<h1>Rankings de la {{ liga }} {{ c.temporada }}</h1>
+<p class="lead">Qué equipos sacan más córners y tarjetas y qué árbitros reparten más tarjetas por partido. Se actualizan al terminar cada fecha.</p>
+{% if c.enlaces %}
+<ul class="enlaces-grandes">
+  {% for e in c.enlaces %}
+  <li><a href="{{ ir(e.ruta) }}"><strong>{{ e.titulo }}</strong></a><span>{{ e.respuesta }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Todavía no hay estadísticas de equipos cargadas para armar los rankings.</p>
+{% endif %}
+{% endblock %}

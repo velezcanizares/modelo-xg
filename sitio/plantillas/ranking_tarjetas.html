@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block clase_main %}{% endblock %}
+{% block scripts %}<script src="{{ ir('tabla.js') }}" defer></script>{% endblock %}
+{% block contenido %}
+{{ m.nav_rankings('tarjetas') }}
+<section aria-labelledby="h1">
+  <h1 id="h1">Equipos con más tarjetas · {{ liga }} {{ c.temporada }}</h1>
+  <p class="lead"><strong>{{ c.pregunta }}</strong> {{ c.respuesta }}</p>
+  <figure class="fig"><p class="fig-t">Tarjetas propias y del rival por partido</p>{{ c.grafico }}</figure>
+  <div class="tw"><table class="tb ordenable">
+    <caption class="vh">Tarjetas por partido de cada equipo, {{ c.temporada }}. Ordenada por tarjetas propias.</caption>
+    <thead><tr><th class="l pos" scope="col">#</th><th class="l" scope="col">Equipo</th><th scope="col" data-orden="desc">Propias</th><th scope="col">Del rival</th><th class="hm" scope="col">Local</th><th class="hm" scope="col">Visita</th><th scope="col">% +4,5 total</th><th class="hm" scope="col">% propias +1,5</th></tr></thead>
+    <tbody>
+    {% for r in c.filas %}
+    <tr><td class="pos">{{ r.pos }}</td>
+      <td class="eqc"><div class="eqw">{{ m.esc(r.nombre, 24) }}<span>{% if r.slug %}<a href="{{ ir('equipo/' ~ r.slug ~ '/tarjetas/') }}">{{ r.corto }}</a>{% else %}{{ r.corto }}{% endif %}</span></div></td>
+      <td data-v="{{ r.favor }}"><strong>{{ num(r.favor) }}</strong></td><td data-v="{{ r.contra }}">{{ num(r.contra) }}</td>
+      <td class="hm" data-v="{{ r.local }}">{{ num(r.local) }}</td><td class="hm" data-v="{{ r.visita }}">{{ num(r.visita) }}</td>
+      <td data-v="{{ r.pct45 }}">{{ pct(r.pct45, 0) }}</td><td class="hm" data-v="{{ r.pct15 }}">{{ pct(r.pct15, 0) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="leyenda">Tarjetas = amarillas, segundas amarillas y rojas. «Propias»: las que recibe el equipo por partido; «Del rival»: las que recibe el rival en esos partidos. «% +4,5 total»: partidos con más de 4,5 tarjetas entre ambos. Temporada {{ c.temporada }}. Fuente: FBref y ESPN. Con JavaScript, toca un encabezado para ordenar la tabla.</p>
+  {{ m.cta_lab('Filtrar en el laboratorio ↗', '/equipos') }}
+</section>
+{% endblock %}

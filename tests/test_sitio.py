@@ -41,7 +41,7 @@ class Analizador(HTMLParser):
         a = dict(attrs)
         if tag == "html":
             self.lang = a.get("lang")
-        elif tag == "title":
+        elif tag == "title" and not self.title:  # solo el <title> de la página, no los de los gráficos SVG
             self._en_title = True
         elif tag == "meta":
             self.metas[a.get("name") or a.get("property")] = a.get("content")
@@ -164,10 +164,10 @@ def test_seo_de_cada_pagina(sitio):
         assert an.canonical == BASE + "/" + p.ruta
         assert an.metas["description"] and len(an.metas["description"]) <= 160
         assert an.metas["og:title"] == an.title and an.metas["og:url"] == an.canonical
-        assert an.metas["twitter:card"] == "summary"
+        assert an.metas["twitter:card"] == ("summary_large_image" if p.imagen else "summary")
         tipos = [o["@type"] for o in an.ld]
         assert ("BreadcrumbList" in tipos) == bool(p.migas)
-        assert tipos[0] in {"WebSite", "SportsEvent", "SportsTeam", "Person"}
+        assert tipos[0] in {"WebSite", "SportsEvent", "SportsTeam", "Person", "ItemList", "WebPage"}
 
 
 def test_titulo_y_json_ld_de_una_previa(sitio):
@@ -181,7 +181,7 @@ def test_titulo_y_json_ld_de_una_previa(sitio):
     assert ev["awayTeam"]["name"] == p.contexto["visita"]
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00-0[34]:00", ev["startDate"])
     crumbs = an.ld[1]["itemListElement"]
-    assert [c["position"] for c in crumbs] == [1, 2] and crumbs[0]["item"] == BASE + "/"
+    assert [c["position"] for c in crumbs] == [1, 2, 3] and crumbs[0]["item"] == BASE + "/"
 
 
 def test_sitemap_lista_todas_las_paginas_y_solo_esas(sitio):
@@ -218,7 +218,7 @@ def test_sin_otros_scripts_ni_cookies(sitio):
     salida, paginas = sitio
     for p in paginas:
         _, an = leer(salida, p.ruta)
-        assert all(s.get("type") == "application/ld+json" for s in an.scripts)
+        assert all(s.get("type") == "application/ld+json" or (s.get("src") or "").endswith("tabla.js") for s in an.scripts)
 
 
 def test_los_datos_se_escapan(tmp_path):
@@ -307,7 +307,7 @@ def test_paginas_livianas(sitio):
     salida, paginas = sitio
     for p in paginas:
         assert (salida / p.ruta / "index.html").stat().st_size < 60_000
-    assert (salida / "estilo.css").stat().st_size < 12_000
+    assert (salida / "estilo.css").stat().st_size < 30_000
     for png in (salida / "escudos").glob("*.png"):
         assert png.stat().st_size < 30_000
 
@@ -341,5 +341,174 @@ def test_fechas_y_numeros():
     assert fm.iso_chile("2026-12-06", "18:00") == "2026-12-06T18:00:00-03:00"
     assert fm.iso_chile("2026-07-06", "18:00") == "2026-07-06T18:00:00-04:00"
     assert fm.iso_chile("2026-07-06", None) == "2026-07-06"
-    assert fm.pct(57.14) == "57,1 %" and fm.num(None) == "—"
+    assert fm.pct(57.14) == "57,1\u00a0%" and fm.num(None) == "—"
     assert fm.fecha_hora_chile(AHORA) == "3 dic 2026, 12:00 (hora de Chile)"
+
+
+# ---------------------------------------------------------------- rediseño: reglas puras
+from dataclasses import replace  # noqa: E402
+
+from sitio import compartir as comp  # noqa: E402
+from sitio import paginas_nuevas as pn  # noqa: E402
+from sitio import reglas as rg  # noqa: E402
+
+
+def _m(slug_, lado, prob, confiable, **kw):
+    return {"slug": slug_, "lado": lado, "prob": prob, "confiable": confiable, **kw}
+
+
+def _filas(*items):
+    return {f["slug"]: f for f in items}
+
+
+def test_corners_titular_prefiere_linea_4_5_confiable_de_mayor_prob():
+    filas = _filas(_m("corners_local_mas_4.5", "local", 0.62, True), _m("corners_visita_mas_4.5", "visita", 0.71, True),
+                   _m("corners_local_mas_5.5", "local", 0.90, True))
+    t = rg.corners_titular(filas, "A", "B")
+    assert (t["slug"], t["equipo"], t["regla"], t["confiable"], t["prob"]) == ("corners_visita_mas_4.5", "B", "4,5", True, 0.71)
+    assert t["prob_rival"] == 0.62
+
+
+def test_corners_titular_otra_linea_si_no_hay_4_5_confiable():
+    filas = _filas(_m("corners_local_mas_4.5", "local", 0.80, False), _m("corners_local_mas_3.5", "local", 0.85, True))
+    t = rg.corners_titular(filas, "A", "B")
+    assert t["regla"] == "otra_linea" and t["linea"] == 3.5 and t["confiable"]
+
+
+def test_corners_titular_orientativo_sin_confiables_y_sin_pronostico():
+    filas = _filas(_m("corners_local_mas_4.5", "local", 0.55, False), _m("corners_visita_mas_4.5", "visita", 0.60, False))
+    t = rg.corners_titular(filas, "A", "B")
+    assert t["regla"] == "orientativo" and not t["confiable"] and t["equipo"] == "B"
+    assert rg.corners_titular({}, "A", "B") is None
+    assert rg.corners_titular(_filas(_m("goles_mas_2.5", "partido", 0.5, False)), "A", "B") is None
+
+
+def test_numero_principal_es_prob_del_modelo_y_frecuencia_es_texto_de_apoyo():
+    filas = _filas(_m("corners_local_mas_4.5", "local", 0.64, True, frec_local=69.0))
+    t = rg.corners_titular(filas, "Cobresal", "X")
+    assert t["prob"] == 0.64 and t["frec"] == 69.0
+    assert rg.frase_frecuencia("Cobresal", 4.5, 69.0, 2026) == "En 2026, Cobresal superó 4,5 córners en 69\u00a0% de sus partidos"
+    assert rg.frase_frecuencia("Cobresal", 4.5, None, 2026) is None
+
+
+def test_previa_muestra_prob_modelo_en_grande(sitio):
+    salida, paginas = sitio
+    p = next(p for p in paginas if p.tipo == "previa" and not p.contexto["jugado"] and p.contexto.get("titular"))
+    html, _ = leer(salida, p.ruta)
+    assert fm.pct_prob(p.contexto["titular"]["prob"]) in html
+
+
+def test_fechas_vecinas_solo_a_fechas_con_pagina():
+    assert rg.fechas_vecinas([9, 10, 12], 10) == (9, 12)
+    assert rg.fechas_vecinas([9, 10, 12], 9) == (None, 10)
+    assert rg.fechas_vecinas([9, 10, 12], 12) == (10, None)
+
+
+def test_enlaces_anterior_siguiente_en_fecha(sitio):
+    salida, paginas = sitio
+    fechas = sorted((p for p in paginas if p.tipo == "fecha"), key=lambda p: int(p.ruta.split("/")[1]))
+    assert len(fechas) >= 3
+    medio, _ = leer(salida, fechas[1].ruta)
+    assert fechas[0].ruta in medio and fechas[2].ruta in medio
+    primero, _ = leer(salida, fechas[0].ruta)
+    assert fechas[0].ruta in primero and "fecha/8/" not in primero
+
+
+def test_muestra_baja_y_rango_de_dias():
+    assert rg.es_muestra_baja(7, 8) and not rg.es_muestra_baja(8, 8)
+    assert fm.rango_dias([]) == ""
+    assert fm.rango_dias(["2026-12-05"]) == "el sábado 5 de diciembre"
+    assert fm.rango_dias(["2026-12-05", "2026-12-06"]) == "entre el sábado 5 y el domingo 6 de diciembre"
+
+
+def test_nota_calibracion_honesta():
+    bins = [{"p": 0.50, "freq": 0.40, "n": 20}, {"p": 0.55, "freq": 0.62, "n": 20}]
+    n = rg.nota_calibracion(bins, False)
+    assert "Mayor desvío" in n and "casi siempre lo mismo" in n
+    assert rg.nota_calibracion([], True) == ""
+
+
+# ---------------------------------------------------------------- posiciones, sitemap, imagen, historial
+def test_posiciones_incluye_partidos_adjudicados():
+    d = sd.datos_falsos(AHORA)
+    adj = d.partidos_todos[d.partidos_todos["fin_partido"] == "ADJ"]
+    assert len(adj) >= 1
+    temp = int(adj.iloc[0]["temporada"])
+    tabla, forma, n_adj = pn.tabla_posiciones(d, temp)
+    assert n_adj >= 1
+    sin = replace(d, partidos_todos=d.partidos_todos[d.partidos_todos["fin_partido"] != "ADJ"])
+    tabla2, _, n0 = pn.tabla_posiciones(sin, temp)
+    assert n0 == 0 and tabla["pj"].sum() == tabla2["pj"].sum() + 2 * n_adj
+    assert all(len(v) <= 5 for v in forma.values())
+
+
+def test_sitemap_incluye_paginas_nuevas(sitio):
+    salida, _ = sitio
+    locs = set(re.findall(r"<loc>(.+?)</loc>", (salida / "sitemap.xml").read_text(encoding="utf-8")))
+    for ruta in ("rankings/", "rankings/corners/", "rankings/tarjetas/", "rankings/arbitros/", "posiciones/",
+                 "equipos/", "arbitros/", "historial/"):
+        assert BASE + "/" + ruta in locs, ruta
+    assert any(u.startswith(BASE + "/fecha/") for u in locs)
+
+
+def test_og_image_presente_en_previas_con_imagen(sitio):
+    salida, paginas = sitio
+    p = next(p for p in paginas if p.tipo == "previa" and p.imagen)
+    _, an = leer(salida, p.ruta)
+    assert (salida / p.ruta / "compartir.png").is_file()
+    assert an.metas["og:image"] == BASE + "/" + p.ruta + "compartir.png"
+    assert an.metas["twitter:image"] == an.metas["og:image"]
+    assert an.metas["twitter:card"] == "summary_large_image"
+
+
+def test_si_falla_la_imagen_el_build_sigue_sin_metas(tmp_path, monkeypatch, capsys):
+    def roto(*a, **k):
+        raise RuntimeError("sin fuente")
+    monkeypatch.setattr(comp, "_dibujar", roto)
+    paginas = gen.generar(tmp_path, BASE, sd.datos_falsos(AHORA), goatcounter="")
+    assert not list(tmp_path.rglob("compartir.png"))
+    assert all(p.imagen is None for p in paginas)
+    p = next(p for p in paginas if p.tipo == "previa")
+    _, an = leer(tmp_path, p.ruta)
+    assert "og:image" not in an.metas and "twitter:image" not in an.metas and an.metas["twitter:card"] == "summary"
+    assert "Aviso" in capsys.readouterr().err
+
+
+def test_historial_vacio_sin_tabla_inventada(tmp_path):
+    d = sd.datos_falsos(AHORA)
+    d = replace(d, archivo=d.archivo.iloc[0:0])
+    gen.generar(tmp_path, BASE, d, goatcounter="")
+    html, _ = leer(tmp_path, "historial/")
+    assert "Aún no hay partidos archivados" in html and "Dijimos y pasó," not in html
+
+
+def test_historial_resume_confiables_y_calibracion(sitio):
+    salida, _ = sitio
+    html, _ = leer(salida, "historial/")
+    assert "¿Qué tan bueno es el modelo?" in html and "Si dijimos 70" in html and "Veredicto por mercado" in html
+
+
+def test_verificacion_google_solo_si_hay_variable(tmp_path, monkeypatch):
+    d = sd.datos_falsos(AHORA)
+    monkeypatch.delenv("GOOGLE_SITE_VERIFICATION", raising=False)
+    gen.generar(tmp_path / "a", BASE, d, goatcounter="")
+    assert "google-site-verification" not in (tmp_path / "a" / "index.html").read_text()
+    monkeypatch.setenv("GOOGLE_SITE_VERIFICATION", "abc123")
+    gen.generar(tmp_path / "b", BASE, d, goatcounter="")
+    assert "google-site-verification" in (tmp_path / "b" / "index.html").read_text()
+    assert "abc123" in (tmp_path / "b" / "index.html").read_text()
+
+
+def test_tabla_js_solo_en_rankings(sitio):
+    salida, paginas = sitio
+    assert (salida / "tabla.js").is_file()
+    for p in paginas:
+        _, an = leer(salida, p.ruta)
+        con_js = any((s.get("src") or "").endswith("tabla.js") for s in an.scripts)
+        assert con_js == (p.tipo == "ranking"), p.ruta
+
+
+def test_migas_en_paginas_nuevas(sitio):
+    salida, _ = sitio
+    _, an = leer(salida, "rankings/corners/")
+    assert [o["@type"] for o in an.ld].count("BreadcrumbList") == 1

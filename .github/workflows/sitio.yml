@@ -7,6 +7,7 @@
 #        SUPABASE_URL, SUPABASE_KEY
 #   3. Variables (Settings > Secrets and variables > Actions > Variables), todas opcionales:
 #        GOATCOUNTER_CODIGO  código de tu cuenta en goatcounter.com (analítica sin cookies). Sin él no se agrega ningún script.
+#        GOOGLE_SITE_VERIFICATION  código de verificación de Google Search Console (meta google-site-verification). Sin él no se agrega la meta.
 #        SITIO_BASE_URL      URL pública si no es https://velezcanizares.github.io/modelo-xg (p. ej. un dominio propio).
 #        URL_APP             URL de la app de Streamlit si no es https://modelo-xg-chile.streamlit.app.
 name: Sitio estático
@@ -18,7 +19,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["sitio/**", "app/previa_stats.py", "app/equipos_stats.py", "app/modelo_app.py", "requirements-sitio.txt",
+    paths: ["sitio/**", "app/previa_stats.py", "app/equipos_stats.py", "app/modelo_app.py", "app/posiciones.py", "requirements-sitio.txt",
             ".github/workflows/sitio.yml"]
 
 permissions:
@@ -43,6 +44,7 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
       GOATCOUNTER_CODIGO: ${{ vars.GOATCOUNTER_CODIGO }}
+      GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       URL_APP: ${{ vars.URL_APP }}
     steps:
       - uses: actions/checkout@v4

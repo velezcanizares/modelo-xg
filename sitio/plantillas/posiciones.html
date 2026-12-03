@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block clase_main %}{% endblock %}
+{% block contenido %}
+<section aria-labelledby="h1">
+  <h1 id="h1">Tabla de posiciones · {{ liga }} {{ c.temporada }}</h1>
+  <p class="lead">{{ c.lider.equipo }} lidera con {{ c.lider.pts }} puntos tras {{ c.lider.pj }} {{ 'partido' if c.lider.pj == 1 else 'partidos' }}. Se actualiza al terminar cada fecha{% if c.ultima_fecha %} (último partido: {{ c.ultima_fecha }}){% endif %}.{% if c.n_adj %} Incluye {{ c.n_adj }} {{ 'partido adjudicado' if c.n_adj == 1 else 'partidos adjudicados' }} en mesa, con el marcador registrado.{% endif %} No se aplican descuentos de puntos por sanciones: compara con la tabla oficial.</p>
+  <div class="tw"><table class="tb">
+    <caption class="vh">Tabla de posiciones {{ c.temporada }}</caption>
+    <thead><tr><th class="l pos" scope="col">#</th><th class="l" scope="col">Equipo</th><th scope="col" title="Partidos jugados">PJ</th><th scope="col" title="Ganados">G</th><th scope="col" title="Empatados">E</th><th scope="col" title="Perdidos">P</th><th class="hm" scope="col" title="Goles a favor">GF</th><th class="hm" scope="col" title="Goles en contra">GC</th><th scope="col" title="Diferencia de gol">DG</th><th scope="col" title="Puntos">Pts</th><th class="hm" scope="col">Últimos 5</th></tr></thead>
+    <tbody>
+    {% for r in c.filas %}
+    <tr><td class="pos">{{ r.pos }}</td>
+      <td class="eqc"><div class="eqw">{{ m.esc(r.equipo, 24) }}<span>{% if r.slug %}<a href="{{ ir('equipo/' ~ r.slug ~ '/') }}">{{ r.corto }}</a>{% else %}{{ r.corto }}{% endif %}
+        <span class="dots sm" role="img" aria-label="{{ r.forma_txt }}">{% for x in r.forma %}<i class="{{ x }}"></i>{% endfor %}</span></span></div></td>
+      <td>{{ r.pj }}</td><td>{{ r.g }}</td><td>{{ r.e }}</td><td>{{ r.p }}</td><td class="hm">{{ r.gf }}</td><td class="hm">{{ r.gc }}</td>
+      <td>{{ '+' ~ r.dg if r.dg > 0 else ('−' ~ (r.dg | abs) if r.dg < 0 else '0') }}</td><td class="pts">{{ r.pts }}</td>
+      <td class="hm"><span class="chips der" role="img" aria-label="{{ r.forma_txt }}">{% for x in r.forma %}<span class="ch ch-s {{ x }}" aria-hidden="true">{{ x }}</span>{% endfor %}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="leyenda">PJ jugados · G ganados · E empatados · P perdidos · GF/GC goles a favor y en contra · DG diferencia de gol · Pts puntos (3 por victoria, 1 por empate). Orden: puntos, diferencia de gol y goles a favor. Últimos 5: de izquierda a derecha, del más antiguo al más reciente (G ganó, E empató, P perdió). Fuente: FBref y ESPN.</p>
+</section>
+{% if c.filas %}
+<section class="sec" aria-labelledby="h-ver">
+  <h2 id="h-ver">Ver más</h2>
+  <div class="hub">
+    {% if ix.ruta_fecha %}<a class="t" href="{{ ir(ix.ruta_fecha) }}"><strong>La fecha</strong> pronósticos</a>{% endif %}
+    {% if 'rankings/' in ix.rutas %}<a class="t" href="{{ ir('rankings/') }}"><strong>Rankings</strong> córners y tarjetas</a>{% endif %}
+    <a class="t" href="{{ ir('equipos/') }}"><strong>Equipos</strong> estadísticas</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,74 +1,82 @@
 {% extends "base.html" %}
 {% import "macros.html" as m with context %}
-{% macro tarjetas(grupos, con_marcador=False) %}
-{% for g in grupos %}
-<h3 class="dia">{{ g.titulo }}</h3>
-<ul class="pcs">
-  {% for t in g.partidos %}
-  <li><a class="pc" href="{{ ir(t.ruta) }}">
-    <span class="pc-hora">{% if t.marcador %}<b>{{ t.marcador }}</b>{% else %}<b>{{ t.hora or '—' }}</b> <small>hora de Chile</small>{% endif %}</span>
-    <span class="pc-eq">{{ m.esc(t.local, 28) }}<span>{{ t.local }}</span></span>
-    <span class="pc-eq">{{ m.esc(t.visita, 28) }}<span>{{ t.visita }}</span></span>
-    <span class="pc-dt">{{ t.estadio }} · Árbitro: {{ t.arbitro }}</span>
-  </a></li>
-  {% endfor %}
-</ul>
-{% endfor %}
-{% endmacro %}
+{% block clase_main %}{% endblock %}
 {% block contenido %}
-<h1>Pronósticos de la Primera División de Chile: córners, tarjetas y goles</h1>
-<p class="lead">Previas de cada partido de la próxima fecha, con un modelo estadístico que dice cuándo su señal es confiable y cuándo solo orientativa.</p>
-<p><a class="btn" href="{{ url_app }}" rel="noopener">Abrir el laboratorio interactivo</a></p>
-{{ m.nota_dormido() }}
+<section aria-labelledby="h1">
+  <p class="sup">{{ liga }}{% if c.jornada %} · Fecha {{ c.jornada }}{% endif %}</p>
+  <h1 id="h1">Pronósticos de córners, tarjetas y goles de la próxima fecha</h1>
+  {% if c.n_proximos %}
+  <p class="lead">{{ c.n_proximos }} {{ 'partido' if c.n_proximos == 1 else 'partidos' }} {{ c.rango_dias }}. Un modelo estadístico validado: {{ c.confiables.n }} de sus {{ c.confiables.total }} mercados son <a href="{{ ir('historial/') if 'historial/' in ix.rutas else '#confiable' }}">confiables</a>{% if c.confiables.n and c.confiables.solo_por_equipo %}, todos de {{ c.confiables.por_objetivo.keys() | list | join(' y ') }} por equipo{% endif %}.</p>
+  {% else %}
+  <p class="lead">Previas de cada partido de la {{ liga }}, con un modelo estadístico que dice cuándo su señal es confiable y cuándo solo orientativa.</p>
+  {% endif %}
+</section>
 
-<section aria-labelledby="h-prox">
-  <h2 id="h-prox">Próxima fecha{% if c.jornada %}: jornada {{ c.jornada }}{% endif %}</h2>
+{% if c.destacados %}
+<section class="sec" aria-labelledby="h-d">
+  <h2 id="h-d">Lo más destacado de la fecha</h2>
+  <div class="tiles">
+    {% for t in c.destacados %}
+    <div class="tile">
+      <span class="e">{{ t.etiqueta }}</span>
+      <div class="nu{% if t.clase == 'ok' %} ok{% endif %}">{{ t.valor }}</div>
+      <p><a href="{{ ir(t.ruta) }}">{{ t.enlace }}</a>{% if t.insignia %} {{ m.b(t.insignia, 'ok') }}{% endif %} · {{ t.texto }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="sec" id="fecha" aria-labelledby="h-prox">
+  <h2 id="h-prox">Partidos de la próxima fecha{% if c.jornada %} (fecha {{ c.jornada }}){% endif %}</h2>
   {% if c.proximos %}
-  <p class="mut">Horas en hora de Chile. Toca un partido para ver su previa.</p>
-  {{ tarjetas(c.proximos) }}
+  <p class="lead">Probabilidad del modelo de que cada equipo supere 4,5 córners. Horas en hora de Chile. Toca un partido para ver su previa.{% if c.ruta_fecha %} <a href="{{ ir(c.ruta_fecha) }}">Ver la fecha completa →</a>{% endif %}</p>
+  {% for g in c.proximos %}
+  <h3 class="dia">{{ g.titulo }}</h3>
+  <div class="pl c3">{% for t in g.partidos %}{{ m.tarjeta_partido(t) }}{% endfor %}</div>
+  {% endfor %}
   {% else %}
   <p>No hay partidos por jugar cargados todavía. Vuelve pronto: las previas se publican cada día.</p>
   {% endif %}
 </section>
 
 {% if c.jugados %}
-<section aria-labelledby="h-jug">
+<section class="sec" aria-labelledby="h-jug">
   <h2 id="h-jug">Fechas recién jugadas</h2>
-  <p class="mut">Qué pasó y qué había pronosticado el modelo.</p>
-  {{ tarjetas(c.jugados, True) }}
+  <p class="lead">Qué pasó y qué había pronosticado el modelo.</p>
+  {% for g in c.jugados %}
+  <h3 class="dia">{{ g.titulo }}</h3>
+  <div class="pl c3">{% for t in g.partidos %}{{ m.tarjeta_partido(t) }}{% endfor %}</div>
+  {% endfor %}
 </section>
 {% endif %}
 
-<section aria-labelledby="h-que">
-  <h2 id="h-que">¿Qué es esto?</h2>
-  <p>Cada día un modelo de Poisson entrenado con los partidos de la liga calcula la probabilidad de 24 mercados por partido: goles, ambos marcan, córners y tarjetas, para el partido y para cada equipo. Aquí publicamos una previa liviana de cada partido; los gráficos, filtros y el resto de las ligas están en el <a href="{{ url_app }}" rel="noopener">laboratorio</a>.</p>
+<section class="sec" id="explora" aria-labelledby="h-e">
+  <h2 id="h-e">Explora</h2>
+  <div class="hub">
+    {% if 'rankings/' in ix.rutas %}<a class="t" href="{{ ir('rankings/') }}"><strong>Rankings</strong> córners, tarjetas, árbitros</a>{% endif %}
+    {% if 'posiciones/' in ix.rutas %}<a class="t" href="{{ ir('posiciones/') }}"><strong>Posiciones</strong> tabla {{ c.temporada }}</a>{% endif %}
+    {% if 'historial/' in ix.rutas %}<a class="t" href="{{ ir('historial/') }}"><strong>Historial</strong> ¿qué tan bueno es el modelo?</a>{% endif %}
+    {% if 'arbitros/' in ix.rutas %}<a class="t" href="{{ ir('arbitros/') }}"><strong>Árbitros</strong> tarjetas por partido</a>{% endif %}
+  </div>
 </section>
 
-<section aria-labelledby="h-conf">
-  <h2 id="h-conf">¿Qué tan confiable es?</h2>
-  {% if c.confiables.n %}
-  <p>En la última validación{% if c.confiables.periodo %} ({{ c.confiables.periodo }}){% endif %}, {{ c.confiables.n }} mercados superaron a las dos referencias (promedio de la liga y promedio por localía), con mejora estadísticamente significativa:</p>
-  <ul>
-    {% for obj, lista in c.confiables.por_objetivo.items() %}<li><b>{{ obj | capitalize }}</b>: {{ lista | join('; ') }}.</li>{% endfor %}
-  </ul>
-  <p>Los demás mercados, incluidos goles y ambos marcan, son <b>orientativos</b>: no superaron a las referencias, así que sirven como contexto y no como señal por sí solos.</p>
-  {% else %}
-  <p>Por ahora ningún mercado figura como confiable en la validación; todo lo que ves es orientativo y sirve como contexto.</p>
-  {% endif %}
-  <p class="mut">La validación es walk-forward: cada jornada se predice solo con datos anteriores. Un mercado confiable no es una garantía.</p>
-</section>
-
-<section id="equipos" aria-labelledby="h-eqs">
+<section class="sec" id="equipos" aria-labelledby="h-eqs">
   <h2 id="h-eqs">Equipos {{ c.temporada }}</h2>
-  <ul class="grilla">
-    {% for e in c.equipos %}<li>{{ m.esc(e.nombre, 28) }}<a href="{{ ir('equipo/' ~ e.slug ~ '/') }}">{{ e.nombre }}</a></li>{% endfor %}
-  </ul>
+  <div class="hub">
+    {% for e in c.equipos %}<a href="{{ ir('equipo/' ~ e.slug ~ '/') }}">{{ m.esc(e.nombre, 24) }}{{ e.nombre }}</a>{% endfor %}
+  </div>
+  <p><a href="{{ ir('equipos/') }}">Ver todos los equipos →</a></p>
 </section>
 
-<section id="arbitros" aria-labelledby="h-arbs">
-  <h2 id="h-arbs">Árbitros {{ c.temporada }}</h2>
-  <ul class="grilla">
-    {% for a in c.arbitros %}<li><a href="{{ ir('arbitro/' ~ a.slug ~ '/') }}">{{ a.nombre }}</a> <span class="mut">({{ a.partidos }})</span></li>{% endfor %}
-  </ul>
+<section class="sec" id="confiable" aria-labelledby="h-que">
+  <h2 id="h-que">¿Qué es esto?</h2>
+  <p>Cada día un modelo de Poisson entrenado con los partidos de la liga calcula la probabilidad de {{ c.confiables.total }} mercados por partido: goles, ambos marcan, córners y tarjetas, para el partido y para cada equipo. Solo {{ c.confiables.n }} superaron a las referencias en la validación{% if c.confiables.periodo %} ({{ c.confiables.periodo }}){% endif %}: esos son los «confiables»; el resto es orientativo. Un mercado confiable no es una garantía.{% if 'historial/' in ix.rutas %} <a href="{{ ir('historial/') }}">Ver cómo se valida y dónde falla</a>.{% endif %}</p>
+</section>
+
+<section class="sec" aria-labelledby="h-l">
+  <h2 id="h-l">¿Quieres probar tus propias líneas?</h2>
+  <p class="lead">El laboratorio interactivo permite elegir partido, mercado y línea.</p>
+  {{ m.cta_lab('Abrir el laboratorio interactivo') }}
 </section>
 {% endblock %}

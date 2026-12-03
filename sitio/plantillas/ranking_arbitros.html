@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block clase_main %}{% endblock %}
+{% block scripts %}<script src="{{ ir('tabla.js') }}" defer></script>{% endblock %}
+{% block contenido %}
+{{ m.nav_rankings('arbitros') }}
+<section aria-labelledby="h1">
+  <h1 id="h1">Árbitros con más tarjetas por partido · {{ liga }} {{ c.temporada }}</h1>
+  <p class="lead"><strong>{{ c.pregunta }}</strong> {{ c.respuesta }}</p>
+  <p class="nota">Con menos de {{ c.minimo }} partidos la muestra es baja y el promedio cambia mucho con un partido más: esos árbitros llevan la marca «muestra baja».</p>
+  <div class="tw"><table class="tb ordenable">
+    <caption class="vh">Árbitros ordenados por tarjetas por partido, {{ c.temporada }}.</caption>
+    <thead><tr><th class="l pos" scope="col">#</th><th class="l" scope="col">Árbitro</th><th scope="col">Partidos</th><th scope="col" data-orden="desc">Tarjetas por partido</th><th scope="col">% +4,5</th></tr></thead>
+    <tbody>
+    {% for r in c.filas %}
+    <tr><td class="pos">{{ r.pos }}</td>
+      <td class="l"><a href="{{ ir('arbitro/' ~ r.slug ~ '/') }}">{{ r.nombre }}</a>{% if r.muestra_baja %} {{ m.b('muestra baja', 're') }}{% endif %}</td>
+      <td data-v="{{ r.partidos }}">{{ r.partidos }}</td><td data-v="{{ r.tarjetas_pp }}"><strong>{{ num(r.tarjetas_pp) }}</strong></td>
+      <td data-v="{{ r.pct45 }}">{{ pct(r.pct45, 0) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="leyenda">Tarjetas = amarillas, segundas amarillas y rojas de los dos equipos. «% +4,5»: partidos con más de 4,5 tarjetas. Promedio de la liga: {{ num(c.liga) }} tarjetas por partido. Temporada {{ c.temporada }}. Fuente: FBref y ESPN. Con JavaScript, toca un encabezado para ordenar la tabla.</p>
+  {{ m.cta_lab('Ver tarjetas y árbitros en el laboratorio ↗', '/equipos') }}
+</section>
+{% endblock %}

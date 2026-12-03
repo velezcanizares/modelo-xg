@@ -15,10 +15,31 @@ MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
 
 
 def pct(v, decimales: int = 1) -> str:
-    """57.14 -> «57,1 %»; «—» si falta."""
+    """57.14 -> «57,1 %» (con espacio duro, para que el % no quede solo en otra línea); «—» si falta."""
     if v is None or v != v:
         return "—"
-    return f"{v:.{decimales}f}".replace(".", ",") + " %"
+    return f"{v:.{decimales}f}".replace(".", ",") + "\u00a0%"
+
+
+CORTOS = {"Deportes La Serena": "La Serena", "Deportes Limache": "Limache", "Deportes Concepción": "D. Concepción",
+          "Unión La Calera": "U. La Calera", "Universidad de Concepción": "U. de Concepción"}
+
+
+def corto(nombre: str) -> str:
+    """Nombre abreviado para tablas y gráficos angostos; el resto de los nombres queda igual."""
+    return CORTOS.get(nombre, nombre)
+
+
+def pct_prob(p, decimales: int = 0) -> str:
+    """Probabilidad 0–1 -> «64 %»; «—» si falta."""
+    return pct(None if p is None or p != p else p * 100, decimales)
+
+
+def con_signo(v, decimales: int = 3) -> str:
+    """+0,012 / −0,004 (con el signo menos tipográfico); «—» si falta."""
+    if v is None or v != v:
+        return "—"
+    return ("+" if v >= 0 else "−") + f"{abs(v):.{decimales}f}".replace(".", ",")
 
 
 def num(v, decimales: int = 2) -> str:
@@ -73,3 +94,18 @@ def recortar(texto: str, largo: int = 158) -> str:
         return t
     corte = t[:largo - 1].rsplit(" ", 1)[0].rstrip(" ,;:.")
     return corte + "…"
+
+
+def rango_dias(dias) -> str:
+    """Días de una fecha en lenguaje natural: «el sábado 5 de diciembre» o «entre el sábado 5 y el domingo 6 de diciembre»
+    (si cruzan de mes, con los dos meses). Lista vacía -> cadena vacía."""
+    ts = sorted({pd.Timestamp(d).normalize() for d in dias})
+    if not ts:
+        return ""
+    nombre = lambda t: f"{ps.DIAS[t.weekday()]} {t.day}"  # noqa: E731
+    if len(ts) == 1:
+        return f"el {nombre(ts[0])} de {ps.MESES[ts[0].month - 1]}"
+    a, b = ts[0], ts[-1]
+    if (a.month, a.year) == (b.month, b.year):
+        return f"entre el {nombre(a)} y el {nombre(b)} de {ps.MESES[b.month - 1]}"
+    return f"entre el {nombre(a)} de {ps.MESES[a.month - 1]} y el {nombre(b)} de {ps.MESES[b.month - 1]}"

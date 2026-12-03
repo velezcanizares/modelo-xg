@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block clase_main %}{% endblock %}
+{% block contenido %}
+<h1>Equipos de la {{ liga }} {{ c.temporada }}</h1>
+<p class="lead">Elige un equipo para ver su forma, sus goles, y cuántos córners y tarjetas saca y recibe por partido.</p>
+<ul class="lista-eq">
+  {% for e in c.equipos %}
+  <li>
+    <span class="eq-n">{{ m.esc(e.nombre, 32) }}<a href="{{ ir('equipo/' ~ e.slug ~ '/') }}">{{ e.nombre }}</a></span>
+    {% if e.tiene_stats %}<span class="eq-l"><a href="{{ ir('equipo/' ~ e.slug ~ '/corners/') }}">Córners</a><a href="{{ ir('equipo/' ~ e.slug ~ '/tarjetas/') }}">Tarjetas</a></span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% if 'rankings/' in ix.rutas %}<p>También: <a href="{{ ir('rankings/') }}">rankings de córners, tarjetas y árbitros</a> y <a href="{{ ir('posiciones/') }}">la tabla de posiciones</a>.</p>{% endif %}
+{% endblock %}
