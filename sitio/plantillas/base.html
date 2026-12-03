@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ p.titulo }}</title>
+<meta name="description" content="{{ p.descripcion }}">
+{% if noindex %}
+<meta name="robots" content="noindex">
+{% endif %}
+{% if not absoluto %}
+<link rel="canonical" href="{{ canonical }}">
+{% endif %}
+<meta property="og:type" content="{{ p.og_tipo }}">
+<meta property="og:site_name" content="{{ nombre_sitio }}">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="{{ p.titulo }}">
+<meta property="og:description" content="{{ p.descripcion }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ p.titulo }}">
+<meta name="twitter:description" content="{{ p.descripcion }}">
+<meta name="theme-color" content="#1d5fa8">
+<link rel="stylesheet" href="{{ ir('estilo.css') }}">
+{% for obj in jsonld %}
+<script type="application/ld+json">{{ obj | tojson }}</script>
+{% endfor %}
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="cab">
+  <div class="ancho cab-fila">
+    <a class="marca" href="{{ ir('') }}">{{ nombre_sitio }}</a>
+    <a class="btn btn-sec" href="{{ url_app }}" rel="noopener">Abrir el laboratorio</a>
+  </div>
+</header>
+{% if ficticios %}
+<p class="aviso-prueba ancho">Datos de ejemplo: este sitio se generó con datos sintéticos para pruebas. No son pronósticos reales.</p>
+{% endif %}
+<main id="contenido" class="ancho">
+{% if p.migas %}
+<nav class="migas" aria-label="Migas de pan">
+  <ol>
+    <li><a href="{{ ir('') }}">Inicio</a></li>
+    {% for nombre, ruta in p.migas %}
+    <li>{% if loop.last %}<span aria-current="page">{{ nombre }}</span>{% else %}<a href="{{ ir(ruta) }}">{{ nombre }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+{% block contenido %}{% endblock %}
+</main>
+<footer class="pie">
+  <div class="ancho">
+    <p class="juego">{{ aviso | negritas }}</p>
+    <p>Datos: FBref y ESPN. Modelo propio de Poisson validado walk-forward; las probabilidades son estimaciones, no certezas.</p>
+    <p>Actualizado {{ actualizado }}.</p>
+    <ul class="redes" aria-label="Redes del autor">
+      {% for nombre, url, con_texto, icono in redes %}
+      <li><a href="{{ url }}" rel="noopener" aria-label="{{ nombre }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ icono | safe }}</svg>{% if con_texto %}<span>{{ nombre }}</span>{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+    <p class="chico">{{ nombre_sitio }} · <a href="{{ url_repo }}" rel="noopener">Código en GitHub</a> · Sin cookies.</p>
+  </div>
+</footer>
+{% if goatcounter %}
+<script data-goatcounter="https://{{ goatcounter }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{% endif %}
+</body>
+</html>
