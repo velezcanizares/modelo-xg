@@ -536,7 +536,8 @@ def test_migas_en_paginas_nuevas(sitio):
 
 def test_aviso_corto_bajo_la_cabecera_y_junto_a_los_numeros(sitio):
     salida, paginas = sitio
-    corto = juego_responsable.TEXTO_CORTO
+    corto = juego_responsable.TEXTO_CORTO_SITIO
+    assert "+18" not in corto
     for p in paginas:
         html, _ = leer(salida, p.ruta)
         assert html.count(corto) >= 1, p.ruta

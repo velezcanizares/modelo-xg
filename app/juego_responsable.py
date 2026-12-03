@@ -9,6 +9,8 @@ TEXTO = ("**Juego responsable.** Esto es solo un modelo estadístico: estima pro
          "apuesta. Si apuestas, hazlo solo si eres mayor de 18 años, con dinero que puedas perder, y pide ayuda si "
          "deja de ser solo entretenimiento.")
 TEXTO_CORTO = "Solo un modelo estadístico: no predice el futuro. Juega responsablemente · +18"
+# Para el sitio, que ya muestra la insignia «+18» al lado del texto.
+TEXTO_CORTO_SITIO = "Solo un modelo estadístico: no predice el futuro. Juega responsablemente."
 
 
 def aviso(destino=None) -> None:
