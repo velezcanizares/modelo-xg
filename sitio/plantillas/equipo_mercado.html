@@ -51,6 +51,7 @@
   <ul class="mercs">{% for f in c.pronostico %}{{ m.mercado(f, c.prox.local, c.prox.visita) }}{% endfor %}</ul>
   {% else %}<p class="mut">Todavía no hay pronóstico del modelo para ese partido.</p>{% endif %}
   <p><a class="btn" href="{{ url_app }}/equipos" rel="noopener">Ver el equipo en el laboratorio</a></p>
+  {{ m.nota_dormido() }}
 </section>
 {% endif %}
 {% endblock %}

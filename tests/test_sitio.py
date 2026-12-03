@@ -140,6 +140,19 @@ def test_las_previas_jugadas_muestran_resultado_y_las_futuras_no(sitio):
     assert "Qué pasó" not in html_f and "Ver la previa interactiva" in html_f
 
 
+NOTA_DORMIDO = "Si el laboratorio estaba dormido, toca «Yes, get this app back up!» y espera cerca de un minuto."
+
+
+def test_nota_de_app_dormida_junto_a_los_botones_al_laboratorio(sitio):
+    salida, paginas = sitio
+    futura = next(p for p in paginas if p.tipo == "previa" and not p.contexto["jugado"])
+    html_previa, _ = leer(salida, futura.ruta)
+    assert html_previa.count(NOTA_DORMIDO) == 2  # botón del bloque de previa + el del CTA final
+    html_inicio, _ = leer(salida, "")
+    assert NOTA_DORMIDO in html_inicio
+    assert html_inicio.index(NOTA_DORMIDO) < html_inicio.index("</main>")
+
+
 def test_seo_de_cada_pagina(sitio):
     salida, paginas = sitio
     titulos = set()

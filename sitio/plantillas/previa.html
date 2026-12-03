@@ -38,7 +38,7 @@
     {% endfor %}
   </ul>
   <p class="leyenda">{{ m.insignia('✓ Confiable', 'ok') }} el mercado superó a las dos referencias en la validación. {{ m.insignia('≈ Orientativo', 'or') }} no las superó: úsalo como contexto, no como señal por sí solo. {{ m.insignia('● Datos reales', 're') }} frecuencias de partidos jugados.</p>
-  {% if not c.jugado %}<p><a class="btn" href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva</a></p>{% endif %}
+  {% if not c.jugado %}<p><a class="btn" href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva</a></p>{{ m.nota_dormido() }}{% endif %}
 </section>
 
 {% for a in c.avisos %}<p class="nota">{{ a }}</p>{% endfor %}
@@ -130,6 +130,7 @@
   <h2>Mira la previa completa en el laboratorio</h2>
   <p>Gráficos, filtros por jornada y todos los equipos y ligas, en la app interactiva.</p>
   <p><a class="btn" href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva</a></p>
+  {{ m.nota_dormido() }}
 </section>
 
 <section aria-labelledby="h-eq">
