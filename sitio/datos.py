@@ -35,6 +35,10 @@ class Datos:
     ahora: pd.Timestamp         # instante de la corrida, con zona
     ficticios: bool = False
     avisos: list[str] = field(default_factory=list)
+    # Tablas opcionales (con valor por defecto vacío para que ``Datos(...)`` siga funcionando sin ellas).
+    partidos_todos: pd.DataFrame = field(default_factory=pd.DataFrame)  # ``partidos`` crudos, con adjudicados (ADJ)
+    calibracion: pd.DataFrame = field(default_factory=pd.DataFrame)     # calibracion_ml
+    cuotas: pd.DataFrame = field(default_factory=pd.DataFrame)          # cuotas_ml (puede no existir o estar vacía)
 
     @property
     def hoy(self) -> pd.Timestamp:
@@ -135,6 +139,26 @@ def _validacion(df: pd.DataFrame) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+def _calibracion(df: pd.DataFrame) -> pd.DataFrame:
+    if len(df) == 0:
+        return pd.DataFrame()
+    df = df.copy()
+    _num(df, ("bin", "p_media", "frecuencia", "n"))
+    return df.dropna(subset=["bin", "p_media", "frecuencia"]).reset_index(drop=True)
+
+
+def _cuotas(df: pd.DataFrame) -> pd.DataFrame:
+    if len(df) == 0:
+        return pd.DataFrame()
+    df = df.copy()
+    _num(df, ("temporada", "cuota", "linea", "prob_implicita", "prob_sin_margen"))
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce")
+    for c in ("obtenido", "actualizado"):
+        if c in df:
+            df[c] = pd.to_datetime(df[c], utc=True, errors="coerce")
+    return df.dropna(subset=["fecha", "cuota"]).reset_index(drop=True)
+
+
 def archivo_a_pron(df: pd.DataFrame) -> pd.DataFrame:
     """``pronosticos_archivo`` (una fila por partido, mercados en ``jsonb``) -> filas por mercado como
     ``pronosticos_ml``, con la última foto de cada partido. Tolera tabla vacía o filas ilegibles."""
@@ -181,7 +205,8 @@ def construir_datos(t: dict, ahora, ficticios: bool = False) -> Datos:
         eventos=eventos, calendario=cal,
         pron=_pron(t.get("pronosticos_ml", vacia())), validacion=_validacion(t.get("validacion_ml", vacia())),
         archivo=archivo_a_pron(t.get("pronosticos_archivo", vacia())), ahora=ahora.tz_convert(ZONA),
-        ficticios=ficticios)
+        ficticios=ficticios, partidos_todos=partidos_crudos,
+        calibracion=_calibracion(t.get("calibracion_ml", vacia())), cuotas=_cuotas(t.get("cuotas_ml", vacia())))
 
 
 # ---------------------------------------------------------------- Supabase
@@ -201,7 +226,8 @@ def cargar_supabase(ahora=None) -> Datos:
     t = {}
     for tabla in ("partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido"):
         t[tabla] = db_supabase.leer(tabla, liga=LIGA)
-    for tabla, con_liga in (("pronosticos_ml", True), ("validacion_ml", False), ("pronosticos_archivo", True)):
+    for tabla, con_liga in (("pronosticos_ml", True), ("validacion_ml", False), ("pronosticos_archivo", True),
+                            ("calibracion_ml", False), ("cuotas_ml", True)):
         try:
             t[tabla] = db_supabase.leer(tabla, liga=LIGA) if con_liga else db_supabase.leer(tabla)
         except Exception as e:  # noqa: BLE001 - solo se tolera la tabla inexistente
@@ -326,6 +352,20 @@ def _tablas_falsas(ahora: pd.Timestamp, jugadas: int = 10) -> dict:
                             "jornada": r, "local": fila["local"], "visita": fila["visita"],
                             "mercados": {s: {"prob": p, "lambda_local": a, "lambda_visita": b, "modelo": "poisson"}
                                          for s, (p, a, b) in m.items()}})
+    # Un partido de la temporada actual adjudicado en mesa (3-0), de un cruce que no se juega aún: la tabla de
+    # posiciones lo cuenta y el resto de las estadísticas lo ignora.
+    loc_adj, vis_adj = fixture[jugadas + 3][0]
+    partidos.append({"temporada": anio, "fecha": f"{hoy - pd.Timedelta(days=20):%Y-%m-%d}", "local": loc_adj,
+                     "visita": vis_adj, "goles_local": 3, "goles_visita": 0, "neutral": 0, "fin_partido": "ADJ"})
+    calibracion = []
+    for slug, modelo in (("corners_local_mas_4.5", "poisson"), ("corners_visita_mas_4.5", "poisson"),
+                         ("goles_mas_2.5", "liga_condicion")) + tuple((s, "liga") for s in (
+                             "corners_local_mas_4.5", "corners_visita_mas_4.5", "goles_mas_2.5")):
+        ancho = 0.5 if modelo == "poisson" else 0.1
+        for i in range(10):
+            p = 0.5 - ancho / 2 + ancho * i / 9
+            calibracion.append({"generado": generado, "mercado": slug, "modelo": modelo, "bin": i, "p_media": round(p, 4),
+                                "frecuencia": round(min(max(p + 0.05 * math.sin(i * 2.1), 0.05), 0.95), 4), "n": 47})
     validacion = []
     for slug in ma.MERCADOS:
         v = "mejora significativa" if slug in CONFIABLES_FALSOS else "sin diferencia significativa"
@@ -338,7 +378,8 @@ def _tablas_falsas(ahora: pd.Timestamp, jugadas: int = 10) -> dict:
     return {"partidos": pd.DataFrame(partidos), "fbref_calendario": pd.DataFrame(cal),
             "eventos_partido": pd.DataFrame(eventos), "estadisticas_equipo_partido": pd.DataFrame(stats),
             "pronosticos_ml": pd.DataFrame(pron), "validacion_ml": pd.DataFrame(validacion),
-            "pronosticos_archivo": pd.DataFrame(archivo)}
+            "pronosticos_archivo": pd.DataFrame(archivo), "calibracion_ml": pd.DataFrame(calibracion),
+            "cuotas_ml": pd.DataFrame()}
 
 
 def datos_falsos(ahora=None, renombres: dict[str, str] | None = None) -> Datos:
