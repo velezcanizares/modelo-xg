@@ -15,6 +15,7 @@
 {% if c.destacados %}
 <section class="sec" aria-labelledby="h-d">
   <h2 id="h-d">Lo más destacado de la fecha</h2>
+  {{ m.jr_corto() }}
   <div class="tiles">
     {% for t in c.destacados %}
     <div class="tile">

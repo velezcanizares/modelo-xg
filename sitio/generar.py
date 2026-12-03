@@ -79,7 +79,7 @@ class Render:
             p=p, ruta="" if absoluto else p.ruta, absoluto=absoluto, c=p.contexto, ix=self.ix,
             canonical=seo.url_absoluta(self.base_url, p.ruta if not absoluto else ""), jsonld=datos_ld,
             goatcounter=self.goatcounter, actualizado=fm.fecha_hora_chile(self.d.ahora), ficticios=self.d.ficticios,
-            url_app=config.url_app(), aviso=juego_responsable.TEXTO, redes=redes.REDES, nombre_sitio=config.NOMBRE_SITIO,
+            url_app=config.url_app(), aviso=juego_responsable.TEXTO, aviso_corto=juego_responsable.TEXTO_CORTO, redes=redes.REDES, nombre_sitio=config.NOMBRE_SITIO,
             liga=config.NOMBRE_LIGA, url_repo=config.URL_REPO, anio=self.d.hoy.year, fm=fm,
             noindex=p.tipo == "error" or self.d.ficticios, nav=self.nav, imagen_url=imagen_url,
             imagen_alt=(f"{p.contexto['local']} vs {p.contexto['visita']}: pronóstico del modelo" if imagen_url else ""),

@@ -532,3 +532,23 @@ def test_migas_en_paginas_nuevas(sitio):
     salida, _ = sitio
     _, an = leer(salida, "rankings/corners/")
     assert [o["@type"] for o in an.ld].count("BreadcrumbList") == 1
+
+
+def test_aviso_corto_bajo_la_cabecera_y_junto_a_los_numeros(sitio):
+    salida, paginas = sitio
+    corto = juego_responsable.TEXTO_CORTO
+    for p in paginas:
+        html, _ = leer(salida, p.ruta)
+        assert html.count(corto) >= 1, p.ruta
+        assert html.index("</header>") < html.index('class="jr-franja"') < html.index("<main"), p.ruta
+    html, _ = leer(salida, "")
+    assert html.count(corto) == 2
+    assert html.index("Lo más destacado de la fecha") < html.index('class="jr-c"') < html.index('id="fecha"')
+    futura = next(p for p in paginas if p.tipo == "previa" and not p.contexto["jugado"])
+    html, _ = leer(salida, futura.ruta)
+    assert html.count(corto) == 2
+    assert html.index("La previa en 30 segundos") < html.index('class="jr-c"') < html.index('class="k3"')
+
+
+def test_imagen_compartir_con_el_texto_nuevo():
+    assert "Modelo estadístico, no predice el futuro" in Path(comp.__file__).read_text(encoding="utf-8")

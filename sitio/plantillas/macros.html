@@ -66,6 +66,9 @@
 {% endmacro %}
 
 {# Nota bajo cada botón al laboratorio: la app de Streamlit (plan gratis) se duerme sin tráfico. #}
+{# Aviso corto de modelo estadístico / juego responsable (discreto, con insignia +18). #}
+{% macro jr_corto() %}<p class="jr-c"><span class="m18">+18</span> {{ aviso_corto }}</p>{% endmacro %}
+
 {% macro nota_dormido() %}<p class="mut">Si el laboratorio estaba dormido, toca «Yes, get this app back up!» y espera cerca de un minuto.</p>{% endmacro %}
 
 
