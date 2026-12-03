@@ -22,8 +22,8 @@ import previa_stats as ps  # noqa: E402
 
 ACENTO, ACENTO_SUAVE, TINTA, SEC, LINEA = "#1d5fa8", "#e8f0fa", "#1b2430", "#556070", "#dde2ea"
 INSIGNIAS = {  # color, fondo, borde
-    ps.CONFIABLE: ("#1d6b3c", "#e7f4ec", "#1d6b3c"),
-    ps.CONFIABLE_EN_PARTE: ("#1d6b3c", "#ffffff", "#1d6b3c"),
+    ps.CONFIABLE: ("#2f5a45", "#f0f5f2", "#c3d6cb"),
+    ps.CONFIABLE_EN_PARTE: ("#2f5a45", "#ffffff", "#c3d6cb"),
     ps.ORIENTATIVO: ("#7a4a00", "#fdf2df", "#a86a12"),
     ps.DATOS_REALES: (SEC, "#ffffff", "#8793a1"),
 }
@@ -250,8 +250,9 @@ def resumen(inf: dict, validacion: pd.DataFrame) -> None:
             periodo = validacion["periodo"].dropna().iloc[0] if len(validacion) and "periodo" in validacion \
                 and validacion["periodo"].notna().any() else "—"
             st.markdown(
-                f"{_insignia(ps.CONFIABLE)} el mercado superó a las dos referencias en la validación del modelo "
-                f"({html.escape(str(periodo))}).<br>{_insignia(ps.ORIENTATIVO)} el modelo no superó a las "
+                f"{_insignia(ps.CONFIABLE)} en pruebas con partidos pasados ({html.escape(str(periodo))}), el modelo predijo "
+                "este mercado algo mejor que el promedio de la liga. No significa que vaya a acertar ni es una "
+                f"recomendación de apuesta.<br>{_insignia(ps.ORIENTATIVO)} el modelo no superó a las "
                 "referencias: úsalo como contexto, no como señal por sí solo.<br>"
                 f"{_insignia(ps.DATOS_REALES)} frecuencias reales de partidos jugados; no dependen del modelo.",
                 unsafe_allow_html=True)
@@ -363,7 +364,7 @@ def q_corners(inf, m, L, V, tt, insignias):
             st.dataframe(_tabla_mercados(m, slugs, L, V, tt), hide_index=True, width="stretch")
         _como_leer("Arriba, los córners propios de cada equipo (lo que saca él); abajo, los córners totales del "
                    "partido. La línea punteada es la liga: % por equipo en los mercados propios y % de partidos "
-                   "en los del partido. «Confiable» = en la validación el modelo acertó mejor que las dos "
+                   "en los del partido. «Mejor que el promedio» = en pruebas con partidos pasados el modelo predijo mejor que las dos "
                    "referencias en ese mercado.")
 
 
@@ -475,14 +476,14 @@ def q_cara_a_cara(inf, L, V):
 def q_mercados(inf, m, L, V, tt):
     with _seccion(8):
         n_ok = int(m["confiable"].sum())
-        insignia = f"● {len(m)} mercados · {n_ok} confiables" if inf["con_pronostico"] else ps.DATOS_REALES
+        insignia = f"● {len(m)} mercados · {n_ok} mejores que el promedio" if inf["con_pronostico"] else ps.DATOS_REALES
         _conclusion(insignia, inf["conclusiones"]["q-mercados"])
         if not inf["con_pronostico"]:
             return
         c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
         with c1:
             fam = st.segmented_control("Familia de mercados", list(FAMILIAS), default="Todos", key="previa_familia")
-        solo = c2.toggle(f"Solo los {n_ok} confiables", key="previa_solo_confiables")
+        solo = c2.toggle(f"Solo los {n_ok} mejores que el promedio", key="previa_solo_confiables")
         sel = m
         obj = FAMILIAS.get(fam or "Todos")
         if obj == "ambos_marcan":
@@ -492,7 +493,7 @@ def q_mercados(inf, m, L, V, tt):
         if solo:
             sel = sel[sel["confiable"]]
         if len(sel) == 0:
-            st.info("No hay mercados confiables en esta familia.")
+            st.info("No hay mercados mejores que el promedio en esta familia.")
         else:
             st.dataframe(_tabla_mercados(m, list(sel["mercado"]), L, V, tt), hide_index=True, width="stretch",
                          height=35 * (len(sel) + 1) + 3)
@@ -538,7 +539,7 @@ def main():
     if not inf["con_pronostico"]:
         st.info(ps.AVISO_SIN_PRONOSTICO)
     elif len(validacion) == 0:
-        st.warning("La validación del modelo aún no está cargada: ningún mercado se marca como confiable.")
+        st.warning("La validación del modelo aún no está cargada: ningún mercado se marca como «mejor que el promedio».")
     for aviso in ps.avisos_pocos_datos(partidos, temp, [L, V], datos.etiqueta_temporada):
         st.warning(aviso)
 
@@ -556,8 +557,8 @@ def main():
 
     st.markdown(datos.fuente(FUENTE))
     st.caption(f"Porcentajes sobre los partidos jugados de {tt}, sin partidos adjudicados (ADJ). Tarjetas = "
-               "amarilla + segunda amarilla + roja. «Confiable»: mercado que superó a las dos referencias en la "
-               "validación del modelo; «Orientativo»: el resto. Cara a cara desde "
+               "amarilla + segunda amarilla + roja. «Mejor que el promedio»: mercado que superó a las dos referencias en pruebas con partidos "
+               "pasados; «Orientativo»: el resto. Cara a cara desde "
                f"{ps.DESDE_CARA_A_CARA}. Árbitro con menos de {ps.MUESTRA_MINIMA_ARBITRO} partidos = muestra baja.")
     jr.aviso()
 

@@ -8,11 +8,12 @@
   <p class="lead lead-grande">Antes de cada fecha, el modelo estima la probabilidad de {{ K.total }} cosas (córners, tarjetas, goles). Para saber si sirve, lo probamos como si estuviéramos en el pasado: con los datos que había en cada fecha, sin mirar el futuro. Es la validación <em>walk-forward</em>.</p>
   {% if c.filas %}
   <div class="tiles">
-    <div class="tile"><span class="e">Mercados confiables</span><div class="nu ok">{{ K.n }} de {{ K.total }}</div>
+    <div class="tile"><span class="e">Mercados mejores que el promedio</span><div class="nu ok">{{ K.n }} de {{ K.total }}</div>
       <p>{% if K.por_objetivo %}{% for obj, lista in K.por_objetivo.items() %}<strong>{{ obj | capitalize }}</strong>: {{ lista | join('; ') }}.{{ ' ' if not loop.last }}{% endfor %}{% else %}Ninguno superó a las dos referencias.{% endif %}</p></div>
     <div class="tile"><span class="e">Partidos probados</span><div class="nu">{{ c.n_partidos }}</div><p>{% if c.periodo %}Periodo {{ c.periodo }}.{% endif %}{% if c.validado %} Validación del {{ c.validado }}.{% endif %}</p></div>
-    <div class="tile"><span class="e">Regla</span><div class="nu nu-t">Confiable = mejor que dos referencias simples</div><p>La liga (frecuencia general) y la liga según local o visita. Debe superar a las dos con mejora estadísticamente significativa.</p></div>
+    <div class="tile"><span class="e">Regla</span><div class="nu nu-t">Mejor que el promedio</div><p>En pruebas con partidos pasados predijo mejor que dos referencias simples (el promedio de la liga y el de la liga según local o visita). Debe superar a las dos con mejora estadísticamente significativa.</p></div>
   </div>
+  {{ m.leyenda_mb() }}
   {% else %}
   <p class="nota">Todavía no hay una validación cargada: por ahora todo lo que ves en el sitio es orientativo.</p>
   {% endif %}
@@ -26,14 +27,14 @@
 {% if c.filas %}
 <section class="sec" id="validacion" aria-labelledby="h-v">
   <h2 id="h-v">Veredicto por mercado</h2>
-  <p class="lead">«Ventaja» es cuánto mejor predice el modelo que la referencia, en log-verosimilitud por partido (mayor es mejor). Entre corchetes, el intervalo de confianza: si incluye el 0, la ventaja podría ser azar. Confiables primero.</p>
+  <p class="lead">«Ventaja» es cuánto mejor predice el modelo que la referencia, en log-verosimilitud por partido (mayor es mejor). Entre corchetes, el intervalo de confianza: si incluye el 0, la ventaja podría ser azar. Los mejores que el promedio, primero.</p>
   <div class="tw"><table class="tb tm-h">
     <caption class="vh">Veredicto de la validación para cada mercado</caption>
     <thead><tr><th class="l" scope="col">Mercado</th><th class="l hm" scope="col">Veredicto</th><th scope="col">Ventaja vs liga</th><th class="hm" scope="col">Ventaja vs liga + condición</th><th class="hm" scope="col">Partidos</th></tr></thead>
     <tbody>
     {% for f in c.filas %}
-    <tr class="{{ 'cf' if f.confiable }}"><td class="l">{{ f.etiqueta }}<br><span class="sm">{{ m.b('✓ Confiable' if f.confiable else '≈ Orientativo', 'ok' if f.confiable else 'or') }}<br></span><span class="xs mut">{{ f.razon }}</span></td>
-      <td class="l hm">{{ m.b('✓ Confiable' if f.confiable else '≈ Orientativo', 'ok' if f.confiable else 'or') }}</td>
+    <tr class="{{ 'cf' if f.confiable }}"><td class="l">{{ f.etiqueta }}<br><span class="sm">{{ m.b('↑ Mejor que el promedio' if f.confiable else '≈ Orientativo', 'ok' if f.confiable else 'or') }}<br></span><span class="xs mut">{{ f.razon }}</span></td>
+      <td class="l hm">{{ m.b('↑ Mejor que el promedio' if f.confiable else '≈ Orientativo', 'ok' if f.confiable else 'or') }}</td>
       <td>{{ m.delta(f.d_liga, f.ci_liga) }}</td><td class="hm">{{ m.delta(f.d_cond, f.ci_cond) }}</td><td class="hm">{{ f.n }}</td></tr>
     {% endfor %}
     </tbody>
@@ -48,7 +49,7 @@
   <p class="lead">Cada punto agrupa partidos con probabilidades parecidas. Sobre la diagonal, pasó más de lo dicho; bajo ella, menos. La línea gris punteada es la referencia (la frecuencia de la liga): si el modelo no se separa de ella, no aporta.</p>
   <div class="pl c3">
     {% for g in c.graficos %}
-    <figure class="fig"><p class="fig-t">{{ g.titulo }} {{ m.b('✓ Confiable' if g.confiable else '≈ Orientativo', 'ok' if g.confiable else 'or') }}</p>{{ g.svg }}<p class="cap">{{ g.nota }}</p></figure>
+    <figure class="fig"><p class="fig-t">{{ g.titulo }} {{ m.b('↑ Mejor que el promedio' if g.confiable else '≈ Orientativo', 'ok' if g.confiable else 'or') }}</p>{{ g.svg }}<p class="cap">{{ g.nota }}</p></figure>
     {% endfor %}
   </div>
 </section>
@@ -59,7 +60,7 @@
   {% set DP = c.dijimos %}
   {% if DP.fechas %}
   <p class="lead">Los pronósticos archivados de partidos que ya se jugaron, con el resultado real: el número de córners (el que va en grande), tarjetas y goles. Se muestran los aciertos y los fallos.</p>
-  {% if DP.resumen %}<p class="nota-ok"><strong>Acumulado:</strong> en {{ DP.resumen.n }} pronósticos confiables ya jugados, dijimos en promedio {{ pct_prob(DP.resumen.dijimos) }} y se cumplió {{ pct_prob(DP.resumen.paso) }}. Con pocos partidos no se concluye nada: mira el acumulado de la temporada.</p>{% endif %}
+  {% if DP.resumen %}<p class="nota-ok"><strong>Acumulado:</strong> en {{ DP.resumen.n }} pronósticos «mejor que el promedio» ya jugados, dijimos en promedio {{ pct_prob(DP.resumen.dijimos) }} y se cumplió {{ pct_prob(DP.resumen.paso) }}. Con pocos partidos no se concluye nada: mira el acumulado de la temporada.</p>{% endif %}
   {% for f in DP.fechas %}
   <h3>{{ f.titulo }}</h3>
   <div class="tw"><table class="tb">
@@ -68,7 +69,7 @@
     <tbody>
     {% for p in f.partidos %}{% for r in p.filas %}
     <tr>{% if loop.first %}<td class="l" rowspan="{{ p.filas | length }}">{% if p.ruta %}<a href="{{ ir(p.ruta) }}">{{ p.titulo }}</a>{% else %}{{ p.titulo }}{% endif %}<br><span class="xs mut">{{ p.dia }}</span></td>{% endif %}
-      <td class="l">{{ r.texto }} {{ m.b('✓ Confiable' if r.confiable else '≈ Orientativo', 'ok' if r.confiable else 'or') }}</td><td><strong>{{ r.prob_txt }}</strong></td>
+      <td class="l">{{ r.texto }} {{ m.b('↑ Mejor que el promedio' if r.confiable else '≈ Orientativo', 'ok' if r.confiable else 'or') }}</td><td><strong>{{ r.prob_txt }}</strong></td>
       <td class="l">{% if r.cumplido is none %}—{% elif r.cumplido %}<span class="b ok">✓ Se dio</span>{% else %}<span class="b mal">✗ No se dio</span>{% endif %}{% if r.real %} <span class="xs mut">{{ r.real }}</span>{% endif %}</td></tr>
     {% endfor %}{% endfor %}
     </tbody>

@@ -19,7 +19,8 @@
 </section>
 {% endfor %}
 
-<p class="leyenda">{{ m.b('✓ Confiable', 'ok') }} el mercado superó a las dos referencias en la validación ({{ c.confiables.n }} de {{ c.confiables.total }} mercados). {{ m.b('≈ Orientativo', 'or') }} no las superó. Los números son probabilidades del modelo, no certezas.</p>
+{{ m.leyenda_mb() }}
+<p class="leyenda">Mercados mejores que el promedio: {{ c.confiables.n }} de {{ c.confiables.total }}. Los números son probabilidades del modelo, no certezas.</p>
 
 <section class="cta">
   <h2>Pruébalo con tus propias líneas</h2>

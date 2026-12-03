@@ -553,3 +553,37 @@ def test_aviso_corto_bajo_la_cabecera_y_junto_a_los_numeros(sitio):
 
 def test_imagen_compartir_con_el_texto_nuevo():
     assert "Modelo estadístico, no predice el futuro" in Path(comp.__file__).read_text(encoding="utf-8")
+
+
+# ------------------------------------------------ etiqueta «Mejor que el promedio» (ya no «Confiable»)
+def _sin_atributos_internos(html: str) -> str:
+    """El HTML sin atributos ``class``/``id``/``data-*``/``href`` (nombres internos) ni ``<style>``/``<script>``."""
+    html = re.sub(r"<(style|script)\b.*?</\1>", "", html, flags=re.S)
+    return re.sub(r"""\s(?:class|id|href|data-[\w-]+)=("[^"]*"|'[^']*')""", "", html)
+
+
+def test_ninguna_pagina_dice_confiable_a_la_vista(sitio):
+    salida, paginas = sitio
+    for p in paginas:
+        html, _ = leer(salida, p.ruta)
+        assert "onfiable" not in _sin_atributos_internos(html), p.ruta
+
+
+def test_la_previa_trae_la_leyenda_de_la_etiqueta(sitio):
+    salida, paginas = sitio
+    ley = ("en pruebas con partidos pasados, el modelo predijo este mercado algo mejor que el promedio de la liga. "
+           "No significa que vaya a acertar ni es una recomendación de apuesta.")
+    previas = [p for p in paginas if p.tipo == "previa"]
+    assert previas
+    for p in previas:
+        html, _ = leer(salida, p.ruta)
+        if "Mejor que el promedio" in html:
+            assert ley in html, p.ruta
+    historial, _ = leer(salida, "historial/")
+    assert "predijo mejor que dos referencias simples (el promedio de la liga y el de la liga según local o visita)" in historial
+
+
+def test_insignia_de_la_imagen_para_compartir_dice_mejor_que_el_promedio():
+    import inspect
+    assert "Mejor que el promedio" in inspect.getsource(comp._insignia)
+    assert "Confiable" not in inspect.getsource(comp)

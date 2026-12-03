@@ -3,7 +3,7 @@
 Módulo puro: solo pandas, sin Streamlit ni red. Ninguna función modifica sus argumentos.
 Reutiliza ``estadisticas`` (``preparar``, ``mapa_minutos``, ``pct_mas_de``…), ``equipos_stats``
 (``ficha_goles``, ``ficha_lineas``, ``forma_reciente``, ``arbitros``, ``kpis_liga``, ``tablero``) y
-``modelo_app`` (etiquetas, orden de los mercados y regla de «confiable»).
+``modelo_app`` (etiquetas, orden de los mercados y regla de «mejor que el promedio»).
 
 Definiciones:
 - Partidos por jugar: filas del calendario sin marcador y con fecha desde hoy. La próxima jornada es la
@@ -13,7 +13,7 @@ Definiciones:
   (total del partido). En los mercados por equipo, lo propio del equipo y solo del lado que corresponde.
 - Liga: en los mercados del partido, % de los partidos de la liga; en los por equipo, % de las filas de
   equipo (promedio por equipo).
-- «Menos de» = 1 − probabilidad del modelo. Confiable = supera a las dos referencias en ``validacion_ml``.
+- «Menos de» = 1 − probabilidad del modelo. «Mejor que el promedio» = supera a las dos referencias en ``validacion_ml``.
 - Cara a cara: partidos entre los dos equipos desde 2020, en cualquier cancha.
 - Pocos datos: menos de 5 partidos en la temporada o no jugó la temporada anterior de la liga.
 - Vista de la fecha (S29): los partidos de la próxima jornada en tarjetas agrupadas por día en hora de
@@ -53,11 +53,11 @@ PREGUNTAS = [  # (ancla, pregunta, texto corto del índice)
     ("q-h2h", "¿Qué dice el cara a cara?", "¿Qué dice el cara a cara?"),
     ("q-mercados", "¿Qué dice el modelo en todos los mercados?", "Todos los mercados"),
 ]
-CONFIABLE, ORIENTATIVO, DATOS_REALES = "✓ Confiable", "≈ Orientativo", "● Datos reales"
-CONFIABLE_EN_PARTE = "◐ Confiable en parte"
-CIERRE_CONFIABLE = "Señal confiable: este mercado superó a las referencias en la validación."
+CONFIABLE, ORIENTATIVO, DATOS_REALES = "↑ Mejor que el promedio", "≈ Orientativo", "● Datos reales"
+CONFIABLE_EN_PARTE = "◐ En parte mejor que el promedio"
+CIERRE_CONFIABLE = "Mejor que el promedio: este mercado superó a las referencias en la validación."
 CIERRE_ORIENTATIVO = "Solo orientativo: este mercado no superó a las referencias en la validación."
-CIERRE_CONFIABLES = "Señal confiable: estos mercados superaron a las referencias en la validación."
+CIERRE_CONFIABLES = "Mejor que el promedio: estos mercados superaron a las referencias en la validación."
 CIERRE_ORIENTATIVOS = "Solo orientativo: estos mercados no superaron a las referencias en la validación."
 SIN_MODELO = "Sin pronóstico del modelo."
 COLUMNAS_PARTIDO = ["temporada", "jornada", "fecha", "hora", "local", "visita", "estadio", "arbitro", "etiqueta"]
@@ -598,7 +598,7 @@ def conclusion_par(ml: pd.Series, mv: pd.Series, local: str, visita: str, temp: 
     if ml["confiable"] and mv["confiable"]:
         cierre = CIERRE_CONFIABLES
     elif ml["confiable"] or mv["confiable"]:
-        cierre = (f"Confiable solo para {local if ml['confiable'] else visita}: el otro mercado no superó a "
+        cierre = (f"Mejor que el promedio solo para {local if ml['confiable'] else visita}: el otro mercado no superó a "
                   "las referencias en la validación.")
     else:
         cierre = CIERRE_ORIENTATIVOS

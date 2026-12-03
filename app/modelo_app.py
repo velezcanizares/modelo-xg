@@ -7,7 +7,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-VEREDICTO_CONFIABLE = "✓ confiable"
+VEREDICTO_CONFIABLE = "↑ mejor que el promedio"
+LEYENDA_MEJOR = ("Mejor que el promedio: en pruebas con partidos pasados, el modelo predijo este mercado algo mejor "
+                 "que el promedio de la liga. No significa que vaya a acertar ni es una recomendación de apuesta.")
 VEREDICTO_NO = "sin mejora probada"
 MEJORA = "mejora significativa"
 NOMBRE_OBJETIVO = {"goles": "goles", "tarjetas": "tarjetas", "corners": "córners"}
@@ -52,7 +54,7 @@ def _veredictos(validacion: pd.DataFrame) -> dict[str, tuple]:
 
 
 def es_confiable(veredicto_liga, veredicto_condicion) -> bool:
-    """Confiable solo si mejora de forma significativa a ``liga`` y a ``liga_condicion``."""
+    """«Mejor que el promedio» solo si mejora de forma significativa a ``liga`` y a ``liga_condicion``."""
     return veredicto_liga == MEJORA and veredicto_condicion == MEJORA
 
 
@@ -77,7 +79,7 @@ def tabla_mercados(pron_partido: pd.DataFrame, validacion: pd.DataFrame) -> pd.D
 
 
 def solo_confiables(tabla: pd.DataFrame) -> pd.DataFrame:
-    """Las filas confiables de ``tabla_mercados`` (copia)."""
+    """Las filas «mejor que el promedio» de ``tabla_mercados`` (copia)."""
     return tabla[tabla["confiable"].astype(bool)].reset_index(drop=True)
 
 
@@ -116,7 +118,7 @@ def _delta(d, bajo, alto) -> str:
 
 def tabla_validacion(validacion: pd.DataFrame) -> pd.DataFrame:
     """Tabla de la página Confiabilidad: una fila por mercado, con log loss, Δ con IC 95 %
-    frente a ``liga`` y a ``liga_condicion``, veredictos y marca de confiable."""
+    frente a ``liga`` y a ``liga_condicion``, veredictos y marca de «mejor que el promedio»."""
     orden = {m: i for i, m in enumerate(MERCADOS)}
     filas = []
     for r in validacion.itertuples():
@@ -132,7 +134,7 @@ def tabla_validacion(validacion: pd.DataFrame) -> pd.DataFrame:
             "Δ vs liga_condicion (IC 95 %)": _delta(r.delta_liga_condicion, r.ci_bajo_liga_condicion,
                                                     r.ci_alto_liga_condicion),
             "Veredicto vs liga_condicion": r.veredicto_liga_condicion,
-            "Confiable": VEREDICTO_CONFIABLE if es_confiable(r.veredicto_liga, r.veredicto_liga_condicion)
+            "Mejor que el promedio": VEREDICTO_CONFIABLE if es_confiable(r.veredicto_liga, r.veredicto_liga_condicion)
             else VEREDICTO_NO})
     t = pd.DataFrame(filas)
     return t.sort_values("_o", kind="mergesort").drop(columns="_o").reset_index(drop=True)
@@ -141,7 +143,7 @@ def tabla_validacion(validacion: pd.DataFrame) -> pd.DataFrame:
 AVISO_LIGA = "El modelo por ahora solo cubre la Primera División de Chile"
 SIN_PRONOSTICOS = "Todavía no hay pronósticos cargados"
 DISCLAIMER = ("Probabilidades estimadas por un modelo estadístico; no son una garantía. "
-              "Solo los mercados marcados como confiables mejoraron a las referencias en la validación.")
+              "Solo los mercados marcados como «mejor que el promedio» superaron a las referencias en pruebas con partidos pasados.")
 INFORME_URL = "https://github.com/velezcanizares/modelo-xg/blob/main/docs/modelo/validacion.md"
 
 

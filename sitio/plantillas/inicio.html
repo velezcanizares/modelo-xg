@@ -6,9 +6,9 @@
   <p class="sup">{{ liga }}{% if c.jornada %} · Fecha {{ c.jornada }}{% endif %}</p>
   <h1 id="h1">Pronósticos de córners, tarjetas y goles de la próxima fecha</h1>
   {% if c.n_proximos %}
-  <p class="lead">{{ c.n_proximos }} {{ 'partido' if c.n_proximos == 1 else 'partidos' }} {{ c.rango_dias }}. Un modelo estadístico validado: {{ c.confiables.n }} de sus {{ c.confiables.total }} mercados son <a href="{{ ir('historial/') if 'historial/' in ix.rutas else '#confiable' }}">confiables</a>{% if c.confiables.n and c.confiables.solo_por_equipo %}, todos de {{ c.confiables.por_objetivo.keys() | list | join(' y ') }} por equipo{% endif %}.</p>
+  <p class="lead">{{ c.n_proximos }} {{ 'partido' if c.n_proximos == 1 else 'partidos' }} {{ c.rango_dias }}. Un modelo estadístico validado: {{ c.confiables.n }} de sus {{ c.confiables.total }} mercados son <a href="{{ ir('historial/') if 'historial/' in ix.rutas else '#confiable' }}">mejores que el promedio de la liga</a>{% if c.confiables.n and c.confiables.solo_por_equipo %}, todos de {{ c.confiables.por_objetivo.keys() | list | join(' y ') }} por equipo{% endif %}.</p>
   {% else %}
-  <p class="lead">Previas de cada partido de la {{ liga }}, con un modelo estadístico que dice cuándo su señal es confiable y cuándo solo orientativa.</p>
+  <p class="lead">Previas de cada partido de la {{ liga }}, con un modelo estadístico que dice cuándo su señal es mejor que el promedio de la liga y cuándo solo orientativa.</p>
   {% endif %}
 </section>
 
@@ -25,6 +25,7 @@
     </div>
     {% endfor %}
   </div>
+  {{ m.leyenda_mb() }}
 </section>
 {% endif %}
 
@@ -36,6 +37,7 @@
   <h2 id="h-prox">Partidos de la próxima fecha{% if c.jornada %} (fecha {{ c.jornada }}){% endif %}</h2>
   {% if c.proximos %}
   <p class="lead">Probabilidad del modelo de que cada equipo supere 4,5 córners. Horas en hora de Chile. Toca un partido para ver su previa.{% if c.ruta_fecha %} <a href="{{ ir(c.ruta_fecha) }}">Ver la fecha completa →</a>{% endif %}</p>
+  {% if not c.destacados %}{{ m.leyenda_mb() }}{% endif %}
   {% for g in c.proximos %}
   <h3 class="dia">{{ g.titulo }}</h3>
   <div class="pl c3">{% for t in g.partidos %}{{ m.tarjeta_partido(t) }}{% endfor %}</div>
@@ -76,7 +78,7 @@
 
 <section class="sec" id="confiable" aria-labelledby="h-que">
   <h2 id="h-que">¿Qué es esto?</h2>
-  <p>Cada día un modelo de Poisson entrenado con los partidos de la liga calcula la probabilidad de {{ c.confiables.total }} mercados por partido: goles, ambos marcan, córners y tarjetas, para el partido y para cada equipo. Solo {{ c.confiables.n }} superaron a las referencias en la validación{% if c.confiables.periodo %} ({{ c.confiables.periodo }}){% endif %}: esos son los «confiables»; el resto es orientativo. Un mercado confiable no es una garantía.{% if 'historial/' in ix.rutas %} <a href="{{ ir('historial/') }}">Ver cómo se valida y dónde falla</a>.{% endif %}</p>
+  <p>Cada día un modelo de Poisson entrenado con los partidos de la liga calcula la probabilidad de {{ c.confiables.total }} mercados por partido: goles, ambos marcan, córners y tarjetas, para el partido y para cada equipo. Solo {{ c.confiables.n }} superaron a las referencias en la validación{% if c.confiables.periodo %} ({{ c.confiables.periodo }}){% endif %}: esos son los «mejores que el promedio»; el resto es orientativo. Que un mercado sea mejor que el promedio no es una garantía.{% if 'historial/' in ix.rutas %} <a href="{{ ir('historial/') }}">Ver cómo se valida y dónde falla</a>.{% endif %}</p>
 </section>
 
 <section class="sec" aria-labelledby="h-l">
