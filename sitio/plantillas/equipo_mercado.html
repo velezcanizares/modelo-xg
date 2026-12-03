@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block contenido %}
+<h1 class="h-eq">{{ m.esc(c.equipo, 44) }}<span>{{ c.nombre_mercado }} de {{ c.equipo }} {{ c.temporada }}</span></h1>
+<p class="lead">{{ c.nombre_mercado }} a favor (los que logra el equipo) y en contra (los que logra su rival), de local y de visita.
+{% if c.clave == 'tarjetas' %}Una tarjeta cuenta amarilla, segunda amarilla y roja.{% endif %}</p>
+<p><a href="{{ ir('equipo/' ~ c.slug ~ '/') }}">Resumen de {{ c.equipo }}</a> · <a href="{{ ir('equipo/' ~ c.slug ~ '/' ~ ('tarjetas/' if c.clave == 'corners' else 'corners/')) }}">{{ 'Tarjetas' if c.clave == 'corners' else 'Córners' }} de {{ c.equipo }}</a></p>
+
+<section aria-labelledby="h-prom">
+  <h2 id="h-prom">Promedios por partido</h2>
+  <p>En {{ c.temporada }}, {{ c.equipo }} está en el puesto {{ c.puesto.puesto }} de {{ c.puesto.total }} equipos ({{ num(c.puesto.valor) }} por partido; la liga promedia {{ num(c.puesto.liga) }}).</p>
+  <table class="tabla">
+    <thead><tr><th scope="col">Condición</th><th scope="col">PJ</th><th scope="col">A favor</th><th scope="col">En contra</th><th scope="col">Total</th></tr></thead>
+    <tbody>
+    {% for r in c.condicion %}<tr><td>{{ r.nombre }}</td><td>{{ r.pj }}</td><td>{{ num(r.favor) }}</td><td>{{ num(r.contra) }}</td><td>{{ num(r.total) }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="h-lin">
+  <h2 id="h-lin">% de partidos sobre las líneas típicas</h2>
+  <p class="mut">Línea «partido»: suma de los dos equipos. Línea «propios»: solo lo que logra {{ c.equipo }}.</p>
+  {{ m.lineas(c.lineas) }}
+</section>
+
+{% if c.faltas %}
+<section aria-labelledby="h-fal">
+  <h2 id="h-fal">Faltas</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">Por partido</th><th scope="col">{{ c.equipo }}</th><th scope="col">Liga</th></tr></thead>
+    <tbody>{% for r in c.faltas %}<tr><td>{{ r.etiqueta }}</td><td>{{ num(r.equipo, 1) }}</td><td>{{ num(r.liga, 1) }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+
+<section aria-labelledby="h-ult">
+  <h2 id="h-ult">Últimos partidos</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Rival</th><th scope="col">A favor</th><th scope="col">En contra</th><th scope="col">Goles</th></tr></thead>
+    <tbody>
+    {% for r in c.ultimos %}<tr><td>{{ r.fecha }}</td><td>{{ r.cond }} · {{ m.equipo(r.rival, 18) }}</td><td>{{ num(r.favor, 0) }}</td><td>{{ num(r.contra, 0) }}</td><td>{{ r.marcador }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if c.prox %}
+<section class="caja" aria-labelledby="h-prox">
+  <h2 id="h-prox">Lo que dice el modelo para su próximo partido</h2>
+  <p><a href="{{ ir(c.ruta_prox) }}">{{ c.prox.local }} vs {{ c.prox.visita }}</a></p>
+  {% if c.pronostico %}
+  <ul class="mercs">{% for f in c.pronostico %}{{ m.mercado(f, c.prox.local, c.prox.visita) }}{% endfor %}</ul>
+  {% else %}<p class="mut">Todavía no hay pronóstico del modelo para ese partido.</p>{% endif %}
+  <p><a class="btn" href="{{ url_app }}/equipos" rel="noopener">Ver el equipo en el laboratorio</a></p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+# Dependencias mínimas del generador del sitio estático (sitio/) en GitHub Actions.
+# No incluye Streamlit, soccerdata ni scikit-learn: solo lee de Supabase y arma HTML.
+pandas
+numpy
+supabase>=2.30
+jinja2
+pillow      # reduce los escudos (160 px -> 64 px); sin Pillow se copian tal cual
+tzdata      # zonas horarias (hora de Chile) sin depender del sistema

@@ -119,6 +119,10 @@ Opcional. `python -m cuotas.bajar` baja de [OddsPapi](https://oddspapi.io) (plan
 - En GitHub Actions: secreto `ODDSPAPI_API_KEY` (y, opcional, la variable `ODDSPAPI_TORNEO_CHILE`); el paso corre después de los pronósticos con `continue-on-error`, así que nunca los bloquea.
 - Los mercados que OddsPapi no ofrece (o cuyo id no está en su catálogo) quedan sin cuota.
 
+## Sitio estático para buscadores
+
+Streamlit no se indexa en Google, así que `python -m sitio.generar --salida _site` arma páginas HTML livianas (previa de cada partido de la próxima fecha, equipos con córners y tarjetas, árbitros) y el workflow `.github/workflows/sitio.yml` las publica en GitHub Pages después de cada corrida de pronósticos. Cada página enlaza a la app, que sigue siendo el laboratorio interactivo. Configuración (Pages, GoatCounter sin cookies) y esquema de URL en [`sitio/LEEME.md`](sitio/LEEME.md).
+
 ## Tests
 
 ```bash

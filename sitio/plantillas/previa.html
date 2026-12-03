@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block contenido %}
+<article>
+<header class="previa-cab">
+  <p class="sup">{{ c.jornada_txt }}</p>
+  <h1>{{ c.local }} vs {{ c.visita }}: {{ 'resultado y qué dijo el modelo' if c.jugado else 'pronóstico, córners y tarjetas' }}</h1>
+  <div class="vs">
+    <div class="vs-eq">{{ m.esc(c.local, 44) }}<span>{{ c.local }}<small>Local</small></span></div>
+    <div class="vs-mid">{% if c.resultado %}<b>{{ c.resultado.marcador.replace('-', ' – ') }}</b>{% else %}vs{% endif %}</div>
+    <div class="vs-eq der"><span>{{ c.visita }}<small>Visita</small></span>{{ m.esc(c.visita, 44) }}</div>
+  </div>
+  <dl class="datos">
+    <div><dt>Fecha</dt><dd>{{ c.fecha_txt }}</dd></div>
+    <div><dt>Hora de Chile</dt><dd>{{ c.hora or '—' }}</dd></div>
+    <div><dt>Estadio</dt><dd>{{ c.estadio }}</dd></div>
+    <div><dt>Árbitro</dt><dd>{% if c.arbitro_slug %}<a href="{{ ir('arbitro/' ~ c.arbitro_slug ~ '/') }}">{{ c.arbitro }}</a>{% else %}{{ c.arbitro }}{% endif %}</dd></div>
+  </dl>
+</header>
+
+{% if c.jugado %}
+<section class="caja caja-res" aria-labelledby="h-res">
+  <h2 id="h-res">Qué pasó</h2>
+  {% if c.resultado %}
+  <p>Terminó <b>{{ c.local }} {{ c.resultado.marcador.replace('-', '–') }} {{ c.visita }}</b>.
+  {% if c.resultado.corners %}Córners: {{ c.resultado.corners[0] | int }}–{{ c.resultado.corners[1] | int }}.{% endif %}
+  {% if c.resultado.tarjetas %}Tarjetas: {{ c.resultado.tarjetas[0] }}–{{ c.resultado.tarjetas[1] }}.{% endif %}</p>
+  {% endif %}
+  <p class="mut">{% if c.con_pronostico %}Junto a cada mercado se indica si se cumplió, frente a lo que el modelo había pronosticado antes del partido.{% else %}No hay un pronóstico archivado de este partido; las estadísticas de abajo usan solo lo que se sabía antes de jugarse. El historial público completo es una función futura.{% endif %}</p>
+</section>
+{% endif %}
+
+<section class="caja" aria-labelledby="h-30">
+  <h2 id="h-30">La previa en 30 segundos</h2>
+  <ul class="res30">
+    {% for r in c.resumen %}
+    <li><a href="#{{ r.id }}">{{ r.pregunta }}</a> {{ m.insignia(r.insignia, r.clase) }}<p>{{ r.texto }}</p></li>
+    {% endfor %}
+  </ul>
+  <p class="leyenda">{{ m.insignia('✓ Confiable', 'ok') }} el mercado superó a las dos referencias en la validación. {{ m.insignia('≈ Orientativo', 'or') }} no las superó: úsalo como contexto, no como señal por sí solo. {{ m.insignia('● Datos reales', 're') }} frecuencias de partidos jugados.</p>
+  {% if not c.jugado %}<p><a class="btn" href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva</a></p>{% endif %}
+</section>
+
+{% for a in c.avisos %}<p class="nota">{{ a }}</p>{% endfor %}
+
+<section id="q-corners" aria-labelledby="h-corners">
+  <h2 id="h-corners">Córners de {{ c.local }} vs {{ c.visita }}: ¿cuántos habrá?</h2>
+  <p>{{ c.conclusiones['q-corners'] }}</p>
+  <ul class="mercs">{% for f in c.bloques['q-corners'] %}{{ m.mercado(f, c.local, c.visita, c.jugado) }}{% endfor %}</ul>
+</section>
+
+<section id="q-tarjetas" aria-labelledby="h-tarj">
+  <h2 id="h-tarj">Tarjetas: ¿cuántas habrá?</h2>
+  <p>{{ c.conclusiones['q-tarjetas'] }}</p>
+  <ul class="mercs">{% for f in c.bloques['q-tarjetas'] %}{{ m.mercado(f, c.local, c.visita, c.jugado) }}{% endfor %}</ul>
+  <div class="caja" id="arbitro">
+    <h3>Árbitro</h3>
+    {% if c.arbitro_datos %}
+    {% set t = c.arbitro_datos.temporada %}
+    <p>{% if c.arbitro_slug %}<a href="{{ ir('arbitro/' ~ c.arbitro_slug ~ '/') }}">{{ c.arbitro }}</a>{% else %}{{ c.arbitro }}{% endif %}:
+    {% if t.partidos %}{{ num(t.tarjetas_pp) }} tarjetas por partido y {{ pct(t.pct_mas_4_5) }} de sus partidos sobre 4,5 ({{ t.partidos }} en {{ c.temporada }}).{% else %}sin partidos dirigidos en {{ c.temporada }} en la base.{% endif %}
+    La liga promedia {{ num(c.referencia.temporada.tarjetas_pp) }}.</p>
+    {% if t.muestra_baja and t.partidos %}<p class="nota">Muestra baja: con menos de {{ 8 }} partidos el promedio del árbitro es poco firme.</p>{% endif %}
+    {% else %}
+    <p>Árbitro por confirmar. La liga promedia {{ num(c.referencia.temporada.tarjetas_pp) }} tarjetas por partido en {{ c.temporada }}.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section id="q-goles" aria-labelledby="h-goles">
+  <h2 id="h-goles">Goles: ¿más de 2,5?</h2>
+  <p>{{ c.conclusiones['q-goles'] }}</p>
+  <ul class="mercs">{% for f in c.bloques['q-goles'] %}{{ m.mercado(f, c.local, c.visita, c.jugado) }}{% endfor %}</ul>
+</section>
+
+<section id="q-ambos" aria-labelledby="h-ambos">
+  <h2 id="h-ambos">¿Ambos marcan?</h2>
+  <p>{{ c.conclusiones['q-ambos'] }}</p>
+  <ul class="mercs">{% for f in c.bloques['q-ambos'] %}{{ m.mercado(f, c.local, c.visita, c.jugado) }}{% endfor %}</ul>
+</section>
+
+<section id="q-minutos" aria-labelledby="h-min">
+  <h2 id="h-min">¿En qué minutos suelen caer los goles?</h2>
+  <p>{{ c.conclusiones['q-minutos'] }}</p>
+  <ul class="lineas">
+    {% for tramo, r in c.minutos.local.iterrows() %}
+    <li><span class="l-n">{{ tramo }}'</span><span class="l-b">{{ m.barra(r.pct_favor, 'mod') }}</span><span class="l-v"><b>{{ pct(r.pct_favor, 0) }}</b> <span class="mut">{{ c.local }} marca · {{ c.visita }} recibe {{ pct(c.minutos.local.loc[tramo, 'pct_contra'], 0) }}</span></span></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section id="q-forma" aria-labelledby="h-forma">
+  <h2 id="h-forma">Forma reciente de {{ c.local }} y {{ c.visita }}</h2>
+  <p>{{ c.conclusiones['q-forma'] }}</p>
+  <div class="dos">
+    <div><h3>{{ m.equipo(c.local, 22) }}</h3>{{ m.forma(c.forma.local) }}</div>
+    <div><h3>{{ m.equipo(c.visita, 22) }}</h3>{{ m.forma(c.forma.visita) }}</div>
+  </div>
+</section>
+
+<section id="q-h2h" aria-labelledby="h-h2h">
+  <h2 id="h-h2h">Cara a cara</h2>
+  <p>{{ c.conclusiones['q-h2h'] }}</p>
+  {% if c.h2h.partidos %}
+  <table class="tabla">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Partido</th><th scope="col">Marcador</th></tr></thead>
+    <tbody>{% for r in c.h2h.partidos %}<tr><td>{{ r.fecha }}</td><td>{{ r.local }} – {{ r.visita }}</td><td>{{ r.marcador }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+
+<section id="q-mercados" aria-labelledby="h-todos">
+  <h2 id="h-todos">Todos los mercados y cuotas justas</h2>
+  {% if c.con_pronostico %}
+  <p class="mut">La cuota justa es 1 dividido por la probabilidad del modelo: es el precio sin margen de la casa. Si una casa paga menos, el mercado no tiene valor según el modelo; si paga más, solo vale si el mercado es confiable.</p>
+  <table class="tabla">
+    <thead><tr><th scope="col">Mercado</th><th scope="col">Modelo</th><th scope="col">Cuota justa</th><th scope="col">Señal</th></tr></thead>
+    <tbody>
+    {% for f in c.todos %}
+    <tr><td>{{ f.etiqueta }}</td><td>{{ f.prob_txt }}</td><td>{{ f.cuota_txt }}</td><td>{{ m.insignia(f.insignia, f.clase) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Todavía no hay pronóstico del modelo para este partido.</p>
+  {% endif %}
+</section>
+
+<section class="cta">
+  <h2>Mira la previa completa en el laboratorio</h2>
+  <p>Gráficos, filtros por jornada y todos los equipos y ligas, en la app interactiva.</p>
+  <p><a class="btn" href="{{ url_app }}/previa" rel="noopener">Ver la previa interactiva</a></p>
+</section>
+
+<section aria-labelledby="h-eq">
+  <h2 id="h-eq">Más sobre los equipos</h2>
+  <ul class="enlaces">
+    {% for e in (c.local, c.visita) %}{% set s = slug_equipo(e) %}{% if s %}
+    <li><a href="{{ ir('equipo/' ~ s ~ '/') }}">{{ e }}: estadísticas</a></li>
+    <li><a href="{{ ir('equipo/' ~ s ~ '/corners/') }}">Córners de {{ e }}</a></li>
+    <li><a href="{{ ir('equipo/' ~ s ~ '/tarjetas/') }}">Tarjetas de {{ e }}</a></li>
+    {% endif %}{% endfor %}
+  </ul>
+</section>
+</article>
+{% endblock %}

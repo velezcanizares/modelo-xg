@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block contenido %}
+<h1 class="h-eq">{{ m.esc(c.equipo, 44) }}<span>{{ c.equipo }} {{ c.temporada }}</span></h1>
+<p class="lead">Estadísticas, forma y próximo partido en la {{ liga }}.</p>
+<p><a href="{{ ir(p.migas[0][1] ~ 'corners/') }}">Córners de {{ c.equipo }}</a> · <a href="{{ ir(p.migas[0][1] ~ 'tarjetas/') }}">Tarjetas de {{ c.equipo }}</a></p>
+
+{% if c.prox %}
+<section class="caja" aria-labelledby="h-prox">
+  <h2 id="h-prox">Próximo partido</h2>
+  <p><a href="{{ ir(c.ruta_prox) }}">{{ c.prox.local }} vs {{ c.prox.visita }}</a> · {{ c.prox.contexto.fecha_txt }}{% if c.prox.contexto.hora %}, {{ c.prox.contexto.hora }} h{% endif %}</p>
+  {% if c.base_pronostico %}
+  <ul class="mercs">{% for f in c.base_pronostico %}{{ m.mercado(f, c.prox.local, c.prox.visita) }}{% endfor %}</ul>
+  {% endif %}
+  <p><a class="btn" href="{{ url_app }}/equipos" rel="noopener">Ver el equipo en el laboratorio</a></p>
+</section>
+{% endif %}
+
+{% if c.pj %}
+<section aria-labelledby="h-res">
+  <h2 id="h-res">Temporada {{ c.temporada }}</h2>
+  <p>{{ c.pj }} partidos: {{ c.g }} ganados, {{ c.e }} empatados, {{ c.p }} perdidos · goles {{ c.gf }} a favor y {{ c.gc }} en contra.</p>
+  <h3>Forma reciente</h3>
+  <p>{{ c.frase_forma }}</p>
+  {{ m.forma(c.forma) }}
+</section>
+{% endif %}
+
+{% if c.kpis %}
+<section aria-labelledby="h-kpi">
+  <h2 id="h-kpi">Córners, tarjetas y tiros frente a la liga</h2>
+  <ul class="kpis">
+    {% for k in c.kpis %}
+    <li><span class="k-n">{{ k.etiqueta }}</span><b>{{ num(k.valor) }}</b><span class="mut">liga {{ num(k.liga) }} · puesto {{ k.puesto }} de {{ k.total }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if c.goles %}
+<section aria-labelledby="h-gol">
+  <h2 id="h-gol">Goles</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">Indicador</th><th scope="col">{{ c.equipo }}</th><th scope="col">Liga</th></tr></thead>
+    <tbody>
+    {% for r in c.goles %}
+    {% set es_pct = r.seccion == 'Goles %' %}
+    <tr><td>{{ r.etiqueta }}</td><td>{{ pct(r.equipo) if es_pct else num(r.equipo) }}</td><td>{{ pct(r.liga) if es_pct else num(r.liga) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
