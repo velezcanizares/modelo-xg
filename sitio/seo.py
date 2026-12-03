@@ -11,7 +11,7 @@ def url_absoluta(base_url: str, ruta: str) -> str:
     return base_url.rstrip("/") + "/" + ruta.lstrip("/")
 
 
-def jsonld(p: Pagina, base_url: str, escudo_url=None) -> list[dict]:
+def jsonld(p: Pagina, base_url: str, escudo_url=None, imagen_url=None) -> list[dict]:
     """Datos estructurados de la página: el objeto propio del tipo y las migas (``BreadcrumbList``)."""
     url = url_absoluta(base_url, p.ruta)
     objetos: list[dict] = []
@@ -30,8 +30,10 @@ def jsonld(p: Pagina, base_url: str, escudo_url=None) -> list[dict]:
               "superEvent": {"@type": "SportsEvent", "name": NOMBRE_LIGA}}
         if not s["jugado"]:
             ev["eventStatus"] = "https://schema.org/EventScheduled"
+        if imagen_url:
+            ev["image"] = imagen_url
         objetos.append(ev)
-    elif p.tipo.startswith("equipo"):
+    elif p.tipo in ("equipo", "equipo_corners", "equipo_tarjetas"):
         eq = {"@context": ctx, "@type": "SportsTeam", "name": p.schema["nombre"], "sport": "Fútbol", "url": url,
               "memberOf": {"@type": "SportsOrganization", "name": NOMBRE_LIGA}}
         if escudo_url:
@@ -40,6 +42,15 @@ def jsonld(p: Pagina, base_url: str, escudo_url=None) -> list[dict]:
     elif p.tipo == "arbitro":
         objetos.append({"@context": ctx, "@type": "Person", "name": p.schema["nombre"],
                         "jobTitle": "Árbitro de fútbol", "url": url})
+    elif p.tipo in ("fecha", "ranking", "equipos", "arbitros", "rankings") and p.schema.get("items"):
+        objetos.append({"@context": ctx, "@type": "ItemList", "name": p.titulo, "url": url, "inLanguage": "es-CL",
+                        "numberOfItems": len(p.schema["items"]),
+                        "itemListElement": [{"@type": "ListItem", "position": i, "name": nombre,
+                                             "url": url_absoluta(base_url, ruta)}
+                                            for i, (nombre, ruta) in enumerate(p.schema["items"], start=1)]})
+    elif p.tipo in ("posiciones", "historial"):
+        objetos.append({"@context": ctx, "@type": "WebPage", "name": p.titulo, "url": url, "inLanguage": "es-CL",
+                        "description": p.descripcion, "isPartOf": {"@type": "WebSite", "name": NOMBRE_SITIO}})
     if p.migas:
         items = [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": url_absoluta(base_url, "")}]
         for i, (nombre, ruta) in enumerate(p.migas, start=2):

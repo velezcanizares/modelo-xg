@@ -13,7 +13,7 @@ import equipos_stats as eqs
 import estadisticas as est
 import modelo_app as ma
 import previa_stats as ps
-from sitio import formato as fm
+from sitio import formato as fm, graficos, reglas
 from sitio.config import (DIAS_SIN_JORNADA_JUGADOS, JORNADAS_JUGADAS, LIGA, LINEA_TARJETAS_ARBITRO, NOMBRE_LIGA,
                           NOMBRE_SITIO, ZONA)
 from sitio.datos import Datos
@@ -40,13 +40,16 @@ class Pagina:
     plantilla: str
     titulo: str
     descripcion: str
-    tipo: str                    # inicio | previa | equipo | equipo_corners | equipo_tarjetas | arbitro | error
+    tipo: str                    # inicio | previa | equipo | equipo_corners | equipo_tarjetas | arbitro | fecha |
+                                 # ranking | rankings | posiciones | equipos | arbitros | historial | error
     contexto: dict = field(default_factory=dict)
     migas: list[tuple[str, str]] = field(default_factory=list)   # (nombre, ruta) sin el inicio
     schema: dict = field(default_factory=dict)
     lastmod: str | None = None
     indexable: bool = True
     og_tipo: str = "website"
+    seccion: str | None = None   # ítem activo del menú: fecha | equipos | arbitros | rankings | posiciones | historial
+    imagen: str | None = None    # ruta del PNG para compartir (og:image); la pone el generador si se pudo crear
 
 
 def _f(v):
@@ -149,22 +152,47 @@ def _resultado_partido(d: Datos, fila) -> dict | None:
     return res
 
 
-def _fila_mercado(m: pd.Series, cuota: float | None, res: dict | None) -> dict:
+def etiqueta_corta(slug: str, lado: str, local: str, visita: str) -> str:
+    """Nombre breve del mercado para tablas angostas: «Colo-Colo +4,5», «Total +9,5 tarj.», «Ambos marcan»."""
+    if slug == "ambos_marcan":
+        return "Ambos marcan"
+    partes = slug.split("_")
+    linea = partes[-1].replace(".", ",")
+    suf = {"corners": "", "tarjetas": " tarj.", "goles": " goles"}[partes[0]]
+    if lado == "partido":
+        return f"Total +{linea}{suf}"
+    return f"{fm.corto(local if lado == 'local' else visita)} +{linea}{suf}"
+
+
+def _fila_mercado(m: pd.Series, cuota: float | None, res: dict | None, local: str = "", visita: str = "",
+                  cuota_mercado: float | None = None) -> dict:
     prob = _f(m["prob"])
     insignia = ps.SIN_PRONOSTICO if prob is None else (ps.CONFIABLE if m["confiable"] else ps.ORIENTATIVO)
     lado = m["lado"]
-    return {"slug": m["mercado"], "etiqueta": m["etiqueta"], "lado": lado, "prob": prob,
-            "prob_txt": fm.pct(None if prob is None else prob * 100),
+    return {"slug": m["mercado"], "etiqueta": m["etiqueta"], "etq": etiqueta_corta(m["mercado"], lado, local, visita),
+            "lado": lado, "prob": prob,
+            "prob_txt": fm.pct(None if prob is None else prob * 100), "prob_txt0": fm.pct_prob(prob),
             "menos_txt": fm.pct(None if prob is None else (1 - prob) * 100),
-            "cuota_txt": fm.num(cuota), "confiable": bool(m["confiable"]),
+            "cuota": cuota, "cuota_txt": fm.num(cuota), "cuota_mercado": cuota_mercado,
+            "cuota_mercado_txt": fm.num(cuota_mercado), "confiable": bool(m["confiable"]),
             "insignia": insignia, "clase": CLASE_INSIGNIA.get(insignia, "re") if prob is not None else "re",
             "frec_local": _f(m["frec_local"]), "frec_visita": _f(m["frec_visita"]), "liga": _f(m["liga"]),
             "cumplido": None if res is None else resultado_de_mercado(m["mercado"], res)}
 
 
+def _grupo(filas: list[dict]) -> dict:
+    """Una tabla de mercados: los confiables primero y el punto donde empiezan los orientativos (solo si hay de los
+    dos tipos)."""
+    ordenadas = sorted(filas, key=lambda f: not f["confiable"])
+    n_ok = sum(f["confiable"] for f in ordenadas)
+    return {"filas": ordenadas, "n": len(ordenadas), "n_confiables": n_ok,
+            "separador": n_ok if 0 < n_ok < len(ordenadas) else None,
+            "con_pron": any(f["prob"] is not None for f in ordenadas)}
+
+
 # ---------------------------------------------------------------- equipos y árbitros (registros)
 class Indice:
-    """Slugs de equipos y árbitros del sitio y escudos usados."""
+    """Slugs de equipos y árbitros del sitio, jornadas con página de fecha y ruta de la fecha actual."""
 
     def __init__(self, d: Datos, temporada: int):
         self.temporada = temporada
@@ -180,6 +208,19 @@ class Indice:
         self.tabla_arbitros = tabla
         self.arbitros = {n: self.reg_arbitros.asignar(n)
                          for n in sorted(tabla["arbitro"], key=lambda x: (str(x).lower(), x))}
+        self.rutas: set[str] = set()         # rutas de todas las páginas (el menú solo enlaza a las que existen)
+        self.jornadas: list[int] = []        # jornadas que tienen página /fecha/<n>/
+        self.jornada_proxima: int | None = None
+
+    @property
+    def ruta_fecha(self) -> str | None:
+        """Ruta de la fecha que enlaza el menú: la próxima si existe, si no la última publicada."""
+        j = self.jornada_proxima if self.jornada_proxima in self.jornadas else (self.jornadas[-1] if self.jornadas else None)
+        return None if j is None else ruta_fecha(j)
+
+
+def ruta_fecha(jornada: int) -> str:
+    return f"fecha/{int(jornada)}/"
 
 
 # ---------------------------------------------------------------- previa
@@ -193,6 +234,73 @@ def _forma_filas(df: pd.DataFrame) -> list[dict]:
             for r in df.itertuples()]
 
 
+def _ultimos_corners(eq: pd.DataFrame, equipo: str, temp: int, n: int = 10) -> list[dict]:
+    """Córners a favor y en contra de los últimos ``n`` partidos del equipo, del más antiguo al más reciente."""
+    g = eq[(eq["temporada"] == temp) & (eq["equipo"] == equipo)].sort_values("fecha", kind="stable").tail(n)
+    return [{"fecha": fm.fecha_corta(r.fecha), "rival": r.rival, "cond": "L" if r.condicion == "local" else "V",
+             "favor": _f(r.corners), "contra": _f(r.corners_rival)} for r in g.itertuples()]
+
+
+def _texto_titular(t: dict) -> str:
+    lin = fm.num(t["linea"], 1)
+    return f"{t['equipo']} supera {lin} córners" if t["equipo"] else f"Más de {lin} córners en el partido"
+
+
+def _titular(filas: dict[str, dict], L: str, V: str, temp: int, lam: dict | None) -> dict | None:
+    """Número grande de córners (regla en ``sitio.reglas``) con los textos y barras que muestra la tarjeta."""
+    t = reglas.corners_titular(filas, L, V)
+    if t is None:
+        return None
+    lin = fm.num(t["linea"], 1).replace(",", ".")
+    linea_barras = lin if t["equipo"] else "4.5"
+    barras = []
+    for lado, nombre, color in (("local", L, "var(--loc)"), ("visita", V, "var(--vis)")):
+        f = filas.get(f"corners_{lado}_mas_{linea_barras}")
+        if f is not None and f["prob"] is not None:
+            barras.append({"nombre": fm.corto(nombre), "completo": nombre, "valor": f["prob"], "color": color,
+                           "txt": f["prob_txt0"]})
+    liga = t["liga"]
+    apoyo = reglas.frase_frecuencia(t["equipo"], t["linea"], t["frec"], temp) if t["equipo"] else None
+    esperados = None
+    if lam is not None and lam["corners"]["local"] == lam["corners"]["local"]:
+        esperados = (f"{fm.corto(L)} {fm.num(lam['corners']['local'], 1)} · "
+                     f"{fm.corto(V)} {fm.num(lam['corners']['visita'], 1)}")
+    texto_corto = (f"{fm.corto(t['equipo'])} supera {fm.num(t['linea'], 1)} córners" if t["equipo"] else _texto_titular(t))
+    return {**t, "texto": _texto_titular(t), "texto_corto": texto_corto, "prob_txt": fm.pct_prob(t["prob"]), "barras": barras,
+            "liga_valor": None if liga is None else liga / 100, "liga_txt": fm.pct(liga, 0), "apoyo": apoyo,
+            "esperados": esperados, "linea_barras": linea_barras.replace(".", ","),
+            "insignia": "✓ Confiable" if t["confiable"] else "≈ Orientativo", "clase": "ok" if t["confiable"] else "or"}
+
+
+def _graficos_previa(L: str, V: str, temp: int, equipos: pd.DataFrame, lam: dict | None, ct: dict, gt: dict) -> dict:
+    """SVG de córners (últimos partidos), tarjetas y goles esperados frente al promedio de la temporada."""
+    out = {"corners": graficos.corners_ultimos(L, V, _ultimos_corners(equipos, L, temp),
+                                                _ultimos_corners(equipos, V, temp))}
+
+    def barras(clave_lam, tabla, col, ref_txt, vmin, alt):
+        ref = _f(tabla.get("Liga (promedio por equipo)", {}).get(col))
+        filas = []
+        for eq, lado in ((L, "local"), (V, "visita")):
+            modelo = None if lam is None or lam[clave_lam][lado] != lam[clave_lam][lado] else lam[clave_lam][lado]
+            filas.append((fm.corto(eq), [modelo, _f(tabla.get(eq, {}).get(col))]))
+        series = [("Modelo (esperado)", "var(--mod)"), (f"Temporada {temp}", "var(--liga)")]
+        if all(v[0] is None for _, v in filas):
+            series = series[1:]
+            filas = [(e, v[1:]) for e, v in filas]
+        valores = [x for _, v in filas for x in v if x is not None] + ([ref] if ref else [])
+        if not valores:
+            return None
+        vmax = max(vmin, max(valores) * 1.15)
+        return graficos.barras_agrupadas(filas, vmax, series, ref=ref, ref_txt=f"Liga {fm.num(ref, 1)}" if ref else "",
+                                         alt=alt)
+
+    out["tarjetas"] = barras("tarjetas", ct, "tarjetas_pp", "Liga", 3.0,
+                             f"Tarjetas esperadas por partido de {L} y {V} frente al promedio de la temporada")
+    out["goles"] = barras("goles", gt, "gf_pp", "Liga", 2.0,
+                          f"Goles esperados de {L} y {V} frente al promedio de la temporada")
+    return out
+
+
 def contexto_previa(d: Datos, ix: Indice, fila, jugado: bool) -> Pagina:
     """Página de la previa de un partido (por jugar o ya jugado)."""
     L, V, temp = fila["local"], fila["visita"], int(fila["temporada"])
@@ -204,37 +312,73 @@ def contexto_previa(d: Datos, ix: Indice, fila, jugado: bool) -> Pagina:
         partidos, equipos, eventos, pron = d.partidos, d.equipos, d.eventos, d.pron
     inf = ps.informe(fila, partidos, equipos, eventos, pron, d.validacion, str, ps.zona_liga(LIGA))
     res = _resultado_partido(d, fila) if jugado else None
-    tabla_cuotas = ma.tabla_mercados(inf["pronostico"], d.validacion) if inf["con_pronostico"] else None
+    con_pron = inf["con_pronostico"]
+    tabla_cuotas = ma.tabla_mercados(inf["pronostico"], d.validacion) if con_pron else None
     cuota = ({} if tabla_cuotas is None else dict(zip(tabla_cuotas["mercado"], tabla_cuotas["cuota_justa"])))
+    cuota_mercado: dict[str, float] = {}
+    if con_pron and not jugado and len(d.cuotas):
+        cp = ma.cuotas_del_partido(d.cuotas, fila["fecha"], L, V)
+        if len(cp):
+            con_cuotas = ma.tabla_con_cuotas(tabla_cuotas, inf["pronostico"], cp)
+            por_etiqueta = {ma.etiqueta_mercado(s): s for s in ma.MERCADOS}
+            cuota_mercado = {por_etiqueta[e]: float(c) for e, c in zip(con_cuotas["mercado"], con_cuotas["cuota_mercado"])
+                             if c == c and e in por_etiqueta}
     m = inf["mercados"].set_index("mercado", drop=False)
-    filas = {s: _fila_mercado(m.loc[s], _f(cuota.get(ma.etiqueta_mercado(s))), res) for s in ma.MERCADOS}
-    bloques = {k: [filas[s] for s in slugs] for k, slugs in SECCIONES_MERCADO.items()}
-    resumen = {r["id"]: r for r in inf["resumen"]}
-    preguntas = {a: q for a, q, _ in ps.PREGUNTAS}
-    resumen_lista = [{"id": i, "pregunta": preguntas[i], "insignia": resumen[i]["insignia"],
-                      "clase": CLASE_INSIGNIA.get(resumen[i]["insignia"], "re"), "texto": resumen[i]["texto"]}
-                     for i in ORDEN_RESUMEN]
+    filas = {s: _fila_mercado(m.loc[s], _f(cuota.get(ma.etiqueta_mercado(s))), res, L, V, cuota_mercado.get(s))
+             for s in ma.MERCADOS}
+    grupos = {k: _grupo([filas[s] for s in slugs]) for k, slugs in SECCIONES_MERCADO.items()}
+    grupos["goles"] = _grupo([filas[s] for s in SECCIONES_MERCADO["q-goles"] + SECCIONES_MERCADO["q-ambos"]])
+    grupos["corners"], grupos["tarjetas"] = grupos.pop("q-corners"), grupos.pop("q-tarjetas")
+    grupos.pop("q-goles"), grupos.pop("q-ambos")
+    lam = ma.resumen_lambdas(inf["pronostico"]) if con_pron else None
+    titular = _titular(filas, L, V, temp, lam) if con_pron else None
+    ct = {r["fila"]: r for r in inf["corners_tarjetas"].to_dict("records")}
+    gt = {r["fila"]: r for r in inf["goles"].to_dict("records")}
+    svg = _graficos_previa(L, V, temp, equipos, lam, ct, gt)
     h2h = inf["cara_a_cara"]
     arb = inf["arbitro"]
     nombre_arb = None if arb is None else arb["nombre"]
     ruta = ruta_previa(ix, L, V, dia)
     enc = inf["encabezado"]
+    jornada = None if pd.isna(fila["jornada"]) else int(fila["jornada"])
     marcador_txt = f"{L} {res['marcador'].replace('-', '–')} {V}" if res else None
+    arbitro_confirmado = not _vacio(fila["arbitro"])
     if jugado and res:
         titulo = f"{L} {res['marcador']} {V}: resultado y qué dijo el modelo · {fm.fecha_corta(dia)}"
         desc = (f"{L} {res['marcador']} {V} (jornada {enc['jornada'].split(' · ')[0]}, "
                 f"{fm.fecha_larga(dia)}): resultado, córners, tarjetas y qué había pronosticado el modelo antes del partido.")
     else:
         titulo = f"{L} vs {V}: pronóstico, córners y tarjetas · {fm.fecha_corta(dia)}"
-        desc = (f"Previa de {L} vs {V} ({fm.fecha_larga(dia)}"
-                f"{'' if hora is None else ', ' + hora + ' h de Chile'}): pronóstico del modelo para córners por equipo, "
-                "tarjetas, goles y ambos marcan, árbitro, forma reciente y cuotas justas.")
+        cuando = f"{fm.fecha_larga(dia)}{'' if hora is None else ', ' + hora + ' h de Chile'}"
+        if titular:
+            desc = (f"Previa de {L} vs {V} ({cuando}): {titular['texto']} con {titular['prob_txt']} según el modelo "
+                    f"({'señal confiable' if titular['confiable'] else 'orientativo'}); tarjetas, goles, forma y cuotas justas.")
+        else:
+            desc = (f"Previa de {L} vs {V} ({cuando}): árbitro, forma reciente, cara a cara, córners, tarjetas y goles "
+                    "de la temporada.")
+    t45, g25, amb = filas["tarjetas_mas_4.5"], filas["goles_mas_2.5"], filas["ambos_marcan"]
+    compartir = None
+    if con_pron and titular:
+        compartir = {
+            "local": L, "visita": V, "marca": NOMBRE_SITIO, "url": None,
+            "contexto": "Primera División" + (f" · Jornada {jornada}" if jornada else ""),
+            "cuando": f"{ps.titulo_dia(dia)}{'' if hora is None else f' · {hora} h (Chile)'}"
+                      f"{'' if enc['estadio'] == '—' else ' · ' + enc['estadio']}",
+            "tarjetas": [
+                {"titulo": "Córners", "numero": titular["prob_txt"], "texto": titular["texto_corto"],
+                 "confiable": titular["confiable"]},
+                {"titulo": "Tarjetas", "numero": t45["prob_txt0"], "texto": "más de 4,5 tarjetas",
+                 "confiable": t45["confiable"]},
+                {"titulo": "Goles", "numero": g25["prob_txt0"], "texto": "más de 2,5 goles",
+                 "confiable": g25["confiable"]}]}
     contexto = {
         "local": L, "visita": V, "dia": dia, "fecha_txt": enc["fecha"], "hora": hora, "estadio": enc["estadio"],
-        "jornada_txt": "Jornada " + enc["jornada"], "arbitro": enc["arbitro"], "arbitro_slug": ix.arbitros.get(nombre_arb),
+        "jornada": jornada, "jornada_txt": "Jornada " + enc["jornada"], "arbitro": enc["arbitro"],
+        "arbitro_confirmado": arbitro_confirmado, "arbitro_slug": ix.arbitros.get(nombre_arb),
         "jugado": jugado, "resultado": res, "marcador_txt": marcador_txt,
-        "con_pronostico": inf["con_pronostico"], "resumen": resumen_lista,
-        "conclusiones": inf["conclusiones"], "bloques": bloques, "todos": [filas[s] for s in ma.MERCADOS],
+        "con_pronostico": con_pron, "filas": filas, "titular": titular, "lam": lam, "grupos": grupos, "svg": svg,
+        "hay_cuota_mercado": bool(cuota_mercado),
+        "conclusiones": inf["conclusiones"], "todos": [filas[s] for s in ma.MERCADOS],
         "minutos": inf["minutos"], "forma": {k: _forma_filas(v) for k, v in inf["forma"].items()},
         "h2h": {"resumen": h2h["resumen"], "partidos": [
             {"fecha": fm.fecha_corta(r.fecha), "local": r.local, "visita": r.visita, "marcador": r.marcador}
@@ -242,7 +386,8 @@ def contexto_previa(d: Datos, ix: Indice, fila, jugado: bool) -> Pagina:
         "arbitro_datos": arb, "referencia": inf["referencia_tarjetas"],
         "avisos": ps.avisos_pocos_datos(partidos, temp, [L, V]) if len(partidos) else [],
         "corners_tarjetas": inf["corners_tarjetas"].to_dict("records"), "goles_tabla": inf["goles"].to_dict("records"),
-        "temporada": temp, "fuente_mercados_txt": "validación walk-forward del modelo",
+        "temporada": temp, "compartir": compartir, "minimo": ps.MUESTRA_MINIMA_ARBITRO,
+        "liga_tarjetas_txt": fm.pct(t45["liga"], 0), "liga_goles_txt": fm.pct(g25["liga"], 0),
     }
     return Pagina(ruta=ruta, plantilla="previa.html", titulo=titulo, descripcion=fm.recortar(desc), tipo="previa",
                   contexto=contexto, migas=[(f"{L} vs {V}", ruta)],
@@ -336,7 +481,7 @@ def paginas_equipo(d: Datos, ix: Indice, equipo: str, previas: list[dict]) -> li
         titulo=f"{equipo} {temp}: estadísticas, forma y próximo partido · {NOMBRE_LIGA}",
         descripcion=fm.recortar(f"{equipo} en la {NOMBRE_LIGA} {temp}: forma reciente, goles, córners y tarjetas por "
                                 "partido, ranking frente a la liga y pronóstico del modelo para su próximo partido."),
-        migas=[(equipo, base)], schema={"nombre": equipo}))
+        migas=[("Equipos", "equipos/"), (equipo, base)], schema={"nombre": equipo}, seccion="equipos"))
     if not tiene:
         return paginas
 
@@ -367,7 +512,8 @@ def paginas_equipo(d: Datos, ix: Indice, equipo: str, previas: list[dict]) -> li
             descripcion=fm.recortar(f"{nombre} de {equipo} en {temp}: promedio a favor y en contra, de local y de "
                                     f"visita, porcentaje de partidos sobre las líneas típicas y últimos partidos"
                                     f"{', más lo que dice el modelo para su próximo partido' if prox else ''}."),
-            migas=[(equipo, base), (nombre, ruta)], schema={"nombre": equipo}))
+            migas=[("Equipos", "equipos/"), (equipo, base), (nombre, ruta)], schema={"nombre": equipo},
+            seccion="equipos"))
     return paginas
 
 
@@ -404,15 +550,38 @@ def pagina_arbitro(d: Datos, ix: Indice, nombre: str, previas: list[dict]) -> Pa
                                 f"dirigidos ({t['partidos']} en la temporada)."),
         contexto={"nombre": nombre, "temporada": temp, "info": info, "ref": ref, "dif": dif,
                   "minimo": ps.MUESTRA_MINIMA_ARBITRO, "ultimos": ultimos, "designados": designados,
-                  "linea": LINEA_TARJETAS_ARBITRO}, migas=[(nombre, ruta)], schema={"nombre": nombre})
+                  "linea": LINEA_TARJETAS_ARBITRO}, migas=[("Árbitros", "arbitros/"), (nombre, ruta)],
+        schema={"nombre": nombre}, seccion="arbitros")
 
 
 # ---------------------------------------------------------------- inicio
+def _estado_corners(fl: dict | None, fv: dict | None) -> tuple[str, str]:
+    """Insignia de la barra «más de 4,5 córners» de las dos filas del partido."""
+    marcas = [bool(f["confiable"]) for f in (fl, fv) if f is not None and f["prob"] is not None]
+    if marcas and all(marcas):
+        return "ok", "✓ Confiable"
+    if any(marcas):
+        return "ok parte", "◐ Confiable en parte"
+    return "or", "≈ Orientativo"
+
+
 def _tarjeta_partido(p: dict) -> dict:
+    """Datos de la tarjeta de un partido (inicio y página de la fecha): hora, estadio y señales del modelo."""
     c = p["contexto"]
+    filas = c["filas"]
+    fl, fv = filas["corners_local_mas_4.5"], filas["corners_visita_mas_4.5"]
+    corners = None
+    if c["con_pronostico"] and (fl["prob"] is not None or fv["prob"] is not None):
+        clase, texto = _estado_corners(fl, fv)
+        corners = {"clase": clase, "insignia": texto, "barras": [
+            {"nombre": fm.corto(c["local"]), "valor": fl["prob"], "color": "var(--loc)", "txt": fl["prob_txt0"]},
+            {"nombre": fm.corto(c["visita"]), "valor": fv["prob"], "color": "var(--vis)", "txt": fv["prob_txt0"]}]}
+    t45, g25 = filas["tarjetas_mas_4.5"], filas["goles_mas_2.5"]
     return {"local": c["local"], "visita": c["visita"], "hora": c["hora"], "estadio": c["estadio"],
-            "arbitro": c["arbitro"], "ruta": p["ruta"], "marcador": None if c["resultado"] is None
-            else c["resultado"]["marcador"].replace("-", "–"), "dia": c["dia"]}
+            "arbitro": c["arbitro"] if c["arbitro_confirmado"] else None, "ruta": p["ruta"],
+            "marcador": None if c["resultado"] is None else c["resultado"]["marcador"].replace("-", "–"),
+            "dia": c["dia"], "jornada": c["jornada"], "corners": corners,
+            "tarjetas": t45 if t45["prob"] is not None else None, "goles": g25 if g25["prob"] is not None else None}
 
 
 def _grupos_por_dia(previas: list[dict]) -> list[dict]:
@@ -432,20 +601,62 @@ def mercados_confiables_texto(d: Datos) -> dict:
     for slug in ma.MERCADOS:
         if slug in ok:
             por_obj.setdefault(ma.NOMBRE_OBJETIVO[ma.objetivo_de(slug)], []).append(ma.etiqueta_mercado(slug).lower())
-    return {"n": len(ok), "por_objetivo": por_obj,
+    return {"n": len(ok), "total": len(ma.MERCADOS), "por_objetivo": por_obj,
+            "solo_por_equipo": bool(ok) and all(len(s.split("_")) == 4 for s in ok),
             "periodo": (str(d.validacion["periodo"].dropna().iloc[0])
                         if len(d.validacion) and "periodo" in d.validacion and d.validacion["periodo"].notna().any()
                         else None)}
 
 
+def texto_mercado(f: dict, local: str, visita: str) -> str:
+    """«Colo-Colo supera 4,5 córners», «Más de 2,5 goles en el partido», «Ambos marcan»."""
+    if f["slug"] == "ambos_marcan":
+        return "Ambos marcan"
+    partes = f["slug"].split("_")
+    lin, obj = fm.num(float(partes[-1]), 1), ma.NOMBRE_OBJETIVO[partes[0]]
+    if f["lado"] in ("local", "visita"):
+        return f"{local if f['lado'] == 'local' else visita} supera {lin} {obj}"
+    return f"Más de {lin} {obj} en el partido"
+
+
+def _destacados(d: Datos, ix: Indice, prox: list[dict]) -> list[dict]:
+    """«Lo más destacado de la fecha»: más córners esperados, señal confiable más alta y árbitro más estricto."""
+    out = []
+    con_lam = [(p, p["contexto"]["lam"]["corners"]) for p in prox if p["contexto"]["lam"] is not None
+               and p["contexto"]["lam"]["corners"]["local"] == p["contexto"]["lam"]["corners"]["local"]]
+    if con_lam:
+        p, lc = max(con_lam, key=lambda x: x[1]["local"] + x[1]["visita"])
+        eq = d.equipos[d.equipos["temporada"] == ix.temporada]
+        liga = eqs.kpis_liga(eq, 9.5, 4.5)["corners_pp"] if len(eq) else None
+        out.append({"etiqueta": "Más córners esperados", "valor": fm.num(lc["local"] + lc["visita"], 1), "clase": "",
+                    "ruta": p["ruta"], "enlace": f"{p['local']} vs {p['visita']}",
+                    "texto": f"promedio de la liga {fm.num(liga, 1)} por partido" if liga else "esperados entre los dos equipos"})
+    mejores = [(p, f) for p in prox for f in p["contexto"]["filas"].values() if f["confiable"] and f["prob"] is not None]
+    if mejores:
+        p, f = max(mejores, key=lambda x: x[1]["prob"])
+        out.append({"etiqueta": "Señal confiable más alta", "valor": f["prob_txt0"], "clase": "ok", "ruta": p["ruta"],
+                    "enlace": f"{p['local']} vs {p['visita']}", "insignia": "✓ Confiable",
+                    "texto": texto_mercado(f, p["local"], p["visita"])})
+    t = ix.tabla_arbitros
+    if len(t):
+        firmes = t[~t["muestra_baja"]]
+        if len(firmes):
+            r = firmes.sort_values(["tarjetas_pp", "partidos"], ascending=False, kind="stable").iloc[0]
+            out.append({"etiqueta": f"Árbitro más estricto de {ix.temporada}", "valor": fm.num(r["tarjetas_pp"], 1),
+                        "clase": "", "ruta": f"arbitro/{ix.arbitros[r['arbitro']]}/", "enlace": r["arbitro"],
+                        "texto": f"tarjetas por partido en {int(r['partidos'])} partidos"})
+    return out
+
+
 def pagina_inicio(d: Datos, ix: Indice, previas: list[dict]) -> Pagina:
     prox = [p for p in previas if not p["jugado"]]
     jug = [p for p in previas if p["jugado"]]
-    jornada = prox[0]["contexto"]["jornada_txt"].split(" · ")[0].replace("Jornada ", "") if prox else None
+    jornada = prox[0]["contexto"]["jornada"] if prox else None
+    dias = [p["contexto"]["dia"] for p in prox]
     ctx = {"proximos": _grupos_por_dia(prox), "jugados": _grupos_por_dia(jug), "jornada": jornada,
-           "n_proximos": len(prox), "equipos": [{"nombre": n, "slug": s} for n, s in ix.equipos.items()],
-           "arbitros": [{"nombre": r.arbitro, "slug": ix.arbitros[r.arbitro], "partidos": int(r.partidos)}
-                        for r in ix.tabla_arbitros.sort_values("arbitro").itertuples()],
+           "n_proximos": len(prox), "rango_dias": fm.rango_dias(dias),
+           "equipos": [{"nombre": n, "slug": s} for n, s in ix.equipos.items()],
+           "destacados": _destacados(d, ix, prox), "ruta_fecha": ix.ruta_fecha,
            "confiables": mercados_confiables_texto(d), "temporada": ix.temporada}
     return Pagina(
         ruta="", plantilla="inicio.html", tipo="inicio", contexto=ctx,
@@ -480,9 +691,19 @@ def construir_paginas(d: Datos) -> tuple[list[Pagina], Indice]:
             vistos.add(pag.ruta)
             previas.append({"ruta": pag.ruta, "local": pag.contexto["local"], "visita": pag.contexto["visita"],
                             "jugado": jugado, "contexto": pag.contexto, "pagina": pag})
+    ix.jornadas = sorted({p["contexto"]["jornada"] for p in previas if p["contexto"]["jornada"] is not None})
+    prox_j = [p["contexto"]["jornada"] for p in previas if not p["jugado"] and p["contexto"]["jornada"] is not None]
+    ix.jornada_proxima = min(prox_j) if prox_j else None
+    for p in previas:  # migas «Fecha N» solo si esa fecha tiene página
+        j = p["contexto"]["jornada"]
+        if j in ix.jornadas:
+            p["pagina"].migas = [(f"Fecha {j}", ruta_fecha(j))] + p["pagina"].migas
     paginas = [pagina_inicio(d, ix, previas)] + [p["pagina"] for p in previas]
     for equipo in ix.equipos:
         paginas += paginas_equipo(d, ix, equipo, previas)
     for nombre in ix.arbitros:
         paginas.append(pagina_arbitro(d, ix, nombre, previas))
+    from sitio import paginas_nuevas  # noqa: PLC0415 - importa Pagina de este módulo
+    paginas += paginas_nuevas.construir(d, ix, previas)
+    ix.rutas = {p.ruta for p in paginas}
     return paginas, ix
