@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block clase_main %}{% endblock %}
+{% block contenido %}
+<section aria-labelledby="h1">
+  <p class="sup">{{ liga }} {{ c.temporada }}</p>
+  <h1 id="h1">Fecha {{ c.jornada }}: {{ 'resultados y qué dijo el modelo' if c.jugada else 'pronósticos de córners, tarjetas y goles' }}</h1>
+  <p class="lead">{% if c.jugada %}Los {{ c.n }} partidos de la fecha, jugados {{ c.cuando }}, con el resultado y lo que había pronosticado el modelo.{% else %}Los {{ c.n }} {{ 'partido' if c.n == 1 else 'partidos' }} de la fecha ({{ c.cuando }}), con lo que dice el modelo. El número fuerte es el de córners por equipo; tarjetas y goles son orientativos.{% endif %}</p>
+  <nav class="hub" aria-label="Fechas">
+    {% if c.ruta_antes %}<a class="t" href="{{ ir(c.ruta_antes) }}" rel="prev">← Fecha {{ c.antes }}</a>{% endif %}
+    {% if c.ruta_despues %}<a class="t" href="{{ ir(c.ruta_despues) }}" rel="next">Fecha {{ c.despues }} →</a>{% endif %}
+  </nav>
+</section>
+
+{% for g in c.grupos %}
+<section class="sec" aria-labelledby="h-d{{ loop.index }}">
+  <h2 id="h-d{{ loop.index }}" class="dia-h">{{ g.titulo }}</h2>
+  <div class="pl c3">{% for t in g.partidos %}{{ m.tarjeta_partido(t, True) }}{% endfor %}</div>
+</section>
+{% endfor %}
+
+<p class="leyenda">{{ m.b('✓ Confiable', 'ok') }} el mercado superó a las dos referencias en la validación ({{ c.confiables.n }} de {{ c.confiables.total }} mercados). {{ m.b('≈ Orientativo', 'or') }} no las superó. Los números son probabilidades del modelo, no certezas.</p>
+
+<section class="cta">
+  <h2>Pruébalo con tus propias líneas</h2>
+  {{ m.cta_lab('Abrir el laboratorio interactivo') }}
+</section>
+{% endblock %}

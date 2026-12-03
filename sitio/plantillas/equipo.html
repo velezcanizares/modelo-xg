@@ -3,7 +3,7 @@
 {% block contenido %}
 <h1 class="h-eq">{{ m.esc(c.equipo, 44) }}<span>{{ c.equipo }} {{ c.temporada }}</span></h1>
 <p class="lead">Estadísticas, forma y próximo partido en la {{ liga }}.</p>
-<p><a href="{{ ir(p.migas[0][1] ~ 'corners/') }}">Córners de {{ c.equipo }}</a> · <a href="{{ ir(p.migas[0][1] ~ 'tarjetas/') }}">Tarjetas de {{ c.equipo }}</a></p>
+<p><a href="{{ ir('equipo/' ~ c.slug ~ '/corners/') }}">Córners de {{ c.equipo }}</a> · <a href="{{ ir('equipo/' ~ c.slug ~ '/tarjetas/') }}">Tarjetas de {{ c.equipo }}</a></p>
 
 {% if c.prox %}
 <section class="caja" aria-labelledby="h-prox">

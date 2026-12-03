@@ -67,3 +67,62 @@
 
 {# Nota bajo cada botón al laboratorio: la app de Streamlit (plan gratis) se duerme sin tráfico. #}
 {% macro nota_dormido() %}<p class="mut">Si el laboratorio estaba dormido, toca «Yes, get this app back up!» y espera cerca de un minuto.</p>{% endmacro %}
+
+
+{# ---- rediseño x10 ---- #}
+{# Botón al laboratorio con la nota de la app dormida debajo. #}
+{% macro cta_lab(texto, destino='') %}<p><a class="btn" href="{{ url_app }}{{ destino }}" rel="noopener">{{ texto }}</a></p>{{ nota_dormido() }}{% endmacro %}
+
+{# Insignia redonda: siempre con texto (visible desde 600 px, y para lectores de pantalla en todos los anchos). #}
+{% macro b(texto, clase) %}<span class="b {{ clase }}">{{ texto }}</span>{% endmacro %}
+{% macro ic(confiable) %}<span class="ic {{ 'ok' if confiable else 'or' }}" aria-hidden="true">{{ '✓' if confiable else '≈' }}</span><span class="ic-t">{{ 'Confiable' if confiable else 'Orientativo' }}</span>{% endmacro %}
+
+{# Barra de una probabilidad (0–1) con su etiqueta y número. #}
+{% macro mbar(nombre, valor, color, txt) %}
+{% if valor is not none %}<div class="mb"><span>{{ nombre }}</span><span class="t"><i style="width:{{ [valor * 100, 100] | min | round(1) }}%;background:{{ color }}"></i></span><b>{{ txt }}</b></div>{% endif %}
+{% endmacro %}
+
+{# Tabla compacta de mercados: confiables primero, separador «Orientativos», cuota justa y (si hay) cuota de mercado. #}
+{% macro tabla_mercados(g, jugado=False, con_cuota=False) %}
+{% set cols = 4 + (1 if con_cuota else 0) + (1 if jugado else 0) %}
+<table class="tm">
+  <thead><tr><th scope="col">Mercado</th><th scope="col">Prob.</th><th scope="col" title="Cuota justa = 1 / probabilidad">Cuota justa</th>{% if con_cuota %}<th scope="col" title="Cuota de referencia de las casas">Cuota mercado</th>{% endif %}<th scope="col"><span class="vh">Señal</span></th>{% if jugado %}<th scope="col">Pasó</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for f in g.filas %}
+  {% if g.separador is not none and loop.index0 == g.separador %}<tr class="sep"><td colspan="{{ cols }}">Orientativos</td></tr>{% endif %}
+  {% set w = ((f.prob or 0) * 100) | round(0) | int %}
+  <tr class="{{ 'cf' if f.confiable }}"><td>{{ f.etq }}</td><td class="p" style="background:linear-gradient(90deg,{{ 'var(--ok-bg)' if f.confiable else 'var(--tr)' }} {{ w }}%,transparent {{ w }}%)">{{ f.prob_txt }}</td><td>{{ f.cuota_txt }}</td>{% if con_cuota %}<td>{{ f.cuota_mercado_txt }}</td>{% endif %}<td>{% if f.prob is not none %}{{ ic(f.confiable) }}{% endif %}</td>{% if jugado %}<td>{% if f.cumplido is none %}—{% elif f.cumplido %}<span class="paso si">Se cumplió</span>{% else %}<span class="paso no">No se cumplió</span>{% endif %}</td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{# Tarjeta de un partido (inicio y página de la fecha). #}
+{% macro tarjeta_partido(t, completo=False) %}
+<a class="mc" href="{{ ir(t.ruta) }}">
+  <div class="mc-eq"><span>{{ esc(t.local, 30) }}{{ t.local }}</span><em>vs</em><span>{{ t.visita }}{{ esc(t.visita, 30) }}</span></div>
+  <p class="mc-m">{% if t.marcador %}<b>{{ t.marcador }}</b> · {% endif %}{% if t.hora %}{{ t.hora }} h · {% endif %}{{ t.estadio }}{% if t.arbitro %} · Árbitro: {{ t.arbitro }}{% elif not t.marcador %} · Árbitro por confirmar{% endif %}</p>
+  {% if t.corners %}
+  <div class="mc-k">
+    <div class="mc-kh"><span>Córners · más de 4,5</span>{{ b(t.corners.insignia, t.corners.clase) }}</div>
+    {% for br in t.corners.barras %}{{ mbar(br.nombre, br.valor, br.color, br.txt) }}{% endfor %}
+    {% if completo %}
+    <div class="chips-f">
+      {% if t.tarjetas %}<span class="chip">Tarjetas +4,5 <b>{{ t.tarjetas.prob_txt0 }}</b> <small>{{ 'Confiable' if t.tarjetas.confiable else 'Orientativo' }}</small></span>{% endif %}
+      {% if t.goles %}<span class="chip">Goles +2,5 <b>{{ t.goles.prob_txt0 }}</b> <small>{{ 'Confiable' if t.goles.confiable else 'Orientativo' }}</small></span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</a>
+{% endmacro %}
+
+{# Ventaja del modelo sobre una referencia, con su intervalo de confianza. #}
+{% macro delta(d, ci) %}{% if d is none %}<span class="mut">—</span>{% else %}<strong>{{ con_signo(d) }}</strong><br><span class="xs mut">[{{ con_signo(ci[0]) }} a {{ con_signo(ci[1]) }}]</span>{% endif %}{% endmacro %}
+
+{# Pestañas de los rankings que existen. #}
+{% macro nav_rankings(actual) %}
+<nav class="hub hub-pestanas" aria-label="Rankings">
+  {% for k, t in (('corners', 'Córners'), ('tarjetas', 'Tarjetas'), ('arbitros', 'Árbitros')) %}{% if ('rankings/' ~ k ~ '/') in ix.rutas %}<a class="t" href="{{ ir('rankings/' ~ k ~ '/') }}"{% if k == actual %} aria-current="page"{% endif %}><strong>{{ t }}</strong></a>{% endif %}{% endfor %}
+</nav>
+{% endmacro %}
