@@ -15,6 +15,7 @@
 {% if c.destacados %}
 <section class="sec" aria-labelledby="h-d">
   <h2 id="h-d">Lo más destacado de la fecha</h2>
+  {{ m.jr_corto() }}
   <div class="tiles">
     {% for t in c.destacados %}
     <div class="tile">
@@ -26,6 +27,10 @@
   </div>
 </section>
 {% endif %}
+
+<section class="sec" aria-label="Laboratorio interactivo">
+  {{ m.cta_lab('Abrir el laboratorio interactivo ↗') }}
+</section>
 
 <section class="sec" id="fecha" aria-labelledby="h-prox">
   <h2 id="h-prox">Partidos de la próxima fecha{% if c.jornada %} (fecha {{ c.jornada }}){% endif %}</h2>

@@ -511,6 +511,7 @@ def main():
     with izq:
         st.title("Previa del partido")
         st.caption(f"{datos.nombre_liga()} · un informe guiado por las preguntas que te haces antes de apostar")
+        st.caption(jr.TEXTO_CORTO)
     cal, partidos, equipos, eventos, pron, validacion = cargar()
     por_jugar = ps.proxima_jornada(cal, _hoy())
     if len(por_jugar) == 0:

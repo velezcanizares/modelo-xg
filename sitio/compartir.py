@@ -1,7 +1,7 @@
 """Imagen para compartir (PNG 1200×630) de cada previa, hecha con Pillow, sin navegador.
 
 Va en ``og:image`` y ``twitter:image`` (``summary_large_image``). Fondo oscuro, escudos de ``escudos/``, los tres números
-clave con su insignia, la URL del sitio y «+18 · Estimaciones, no recomendaciones». Diseño del boceto
+clave con su insignia, la URL del sitio y «+18 · Modelo estadístico, no predice el futuro». Diseño del boceto
 ``design/sitio-x10/02-imagen-compartir.html``.
 
 Si Pillow o la fuente fallan, ``crear_imagen`` no levanta error: avisa por ``stderr`` y devuelve ``False``; el
@@ -164,9 +164,11 @@ def _dibujar(datos: dict, url: str):
         _tarjeta(lienzo, draw, (round(x), 290, round(x + w), 290 + 218), t)
         x += w + hueco
     # Pie
-    draw.text((margen, ALTO - 34), url, font=_fuente("negrita", 22), fill=BLANCO, anchor="lm")
-    draw.text((ANCHO - margen, ALTO - 34), "+18 · Estimaciones, no recomendaciones", font=_fuente("normal", 22),
-              fill=TENUE, anchor="rm")
+    f_url = _fuente("negrita", 22)
+    draw.text((margen, ALTO - 34), url, font=f_url, fill=BLANCO, anchor="lm")
+    libre = ANCHO - 2 * margen - draw.textlength(url, font=f_url) - 32
+    f_av, aviso = ajustar(draw, "+18 · Modelo estadístico, no predice el futuro", "normal", 22, 14, libre)
+    draw.text((ANCHO - margen, ALTO - 34), aviso, font=f_av, fill=TENUE, anchor="rm")
     return lienzo
 
 

@@ -15,7 +15,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 def test_el_texto_es_sobrio_y_cubre_mayoria_de_edad_y_ayuda():
     t = juego_responsable.TEXTO
     assert t.startswith("**Juego responsable.**")
-    assert "no garantías ni recomendaciones de apuesta" in t
+    assert "No son garantías ni recomendaciones de apuesta" in t
+    assert "solo un modelo estadístico" in t and "ni predice el futuro" in t
+    assert juego_responsable.TEXTO_CORTO == "Solo un modelo estadístico: no predice el futuro. Juega responsablemente · +18"
     assert "mayor de 18 años" in t and "dinero que puedas perder" in t and "pide ayuda" in t
 
 

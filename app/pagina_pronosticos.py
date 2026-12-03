@@ -44,6 +44,7 @@ def _cargar_cuotas() -> pd.DataFrame:
 
 def main():
     st.title("Pronósticos")
+    st.caption(jr.TEXTO_CORTO)
     if datos.liga_actual() != datos.LIGA_POR_DEFECTO:
         st.info(ma.AVISO_LIGA)
         st.stop()
