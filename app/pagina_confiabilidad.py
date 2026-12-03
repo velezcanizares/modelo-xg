@@ -23,7 +23,7 @@ COMO_LEERLA = ("**Cómo leer la calibración:** los partidos se ordenan por la p
 
 
 def main():
-    st.title("Confiabilidad del modelo")
+    st.title("¿Qué tan bueno es el modelo?")
     if datos.liga_actual() != datos.LIGA_POR_DEFECTO:
         st.info(ma.AVISO_LIGA)
         st.stop()

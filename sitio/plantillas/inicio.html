@@ -6,7 +6,7 @@
   <p class="sup">{{ liga }}{% if c.jornada %} · Fecha {{ c.jornada }}{% endif %}</p>
   <h1 id="h1">Pronósticos de córners, tarjetas y goles de la próxima fecha</h1>
   {% if c.n_proximos %}
-  <p class="lead">{{ c.n_proximos }} {{ 'partido' if c.n_proximos == 1 else 'partidos' }} {{ c.rango_dias }}. Un modelo estadístico validado: {{ c.confiables.n }} de sus {{ c.confiables.total }} mercados son <a href="{{ ir('historial/') if 'historial/' in ix.rutas else '#confiable' }}">mejores que el promedio de la liga</a>{% if c.confiables.n and c.confiables.solo_por_equipo %}, todos de {{ c.confiables.por_objetivo.keys() | list | join(' y ') }} por equipo{% endif %}.</p>
+  <p class="lead">{{ c.n_proximos }} {{ 'partido' if c.n_proximos == 1 else 'partidos' }} {{ c.rango_dias }}. Un modelo estadístico probado con partidos pasados: {{ c.confiables.n }} de sus {{ c.confiables.total }} mercados son <a href="{{ ir('historial/') if 'historial/' in ix.rutas else '#confiable' }}">mejores que el promedio de la liga</a>{% if c.confiables.n and c.confiables.solo_por_equipo %}, todos de {{ c.confiables.por_objetivo.keys() | list | join(' y ') }} por equipo{% endif %}.</p>
   {% else %}
   <p class="lead">Previas de cada partido de la {{ liga }}, con un modelo estadístico que dice cuándo su señal es mejor que el promedio de la liga y cuándo solo orientativa.</p>
   {% endif %}
