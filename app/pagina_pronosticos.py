@@ -12,6 +12,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import datos  # noqa: E402
 import escudos  # noqa: E402
+import juego_responsable as jr  # noqa: E402
 import modelo_app as ma  # noqa: E402
 
 CUOTA = ("Cuota justa = 1 ÷ probabilidad, sin margen de casa de apuestas. «✓ confiable» = el modelo "
@@ -82,6 +83,7 @@ def main():
            .format({"Probabilidad (%)": lambda v: _num(v, 1), "Cuota justa": lambda v: _num(v, 2)}))
     st.dataframe(sty, hide_index=True, width="stretch", height=35 * (len(df) + 1) + 3)
     st.caption(CUOTA)
+    jr.aviso()
 
 
 main()

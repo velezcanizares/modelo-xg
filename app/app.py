@@ -129,8 +129,10 @@ def seccion_actualizar():
 
 seccion_actualizar()
 
+import juego_responsable  # noqa: E402
 import redes  # noqa: E402
 
+juego_responsable.aviso(st.sidebar)  # aviso de juego responsable, al pie de la barra lateral en cada página
 st.markdown(redes.html_redes(), unsafe_allow_html=True)  # X y LinkedIn, arriba de cada página
 
 pagina = st.navigation([
