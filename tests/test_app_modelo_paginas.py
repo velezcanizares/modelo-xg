@@ -102,7 +102,7 @@ def _calibracion():
 @pytest.fixture
 def fake_db(monkeypatch):
     tablas = {"pronosticos_ml": _pronosticos(), "validacion_ml": _validacion(),
-              "calibracion_ml": _calibracion()}
+              "calibracion_ml": _calibracion(), "cuotas_ml": pd.DataFrame()}
     modulo = types.ModuleType("db_supabase")
     modulo.errores = None
     modulo.tablas = tablas

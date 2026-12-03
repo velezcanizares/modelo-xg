@@ -147,3 +147,7 @@ python3 actualizar.py --origen rutina  # como lo registran las corridas programa
 3. si no, inserta la fila `en_curso` y devuelve su `id`.
 
 Con la reserva rechazada, `actualizar.py` no actualiza nada, muestra el motivo y sale con código 0. La función es `security definer` y solo la ejecuta `service_role` (la clave secreta); `anon` y `authenticated` no la pueden llamar. Sin la migración 005 (la función no existe), `actualizar.py` sigue como antes: inserta su fila y la app mira la espera con `puede_correr`. Para deshacer: `drop function if exists reservar_actualizacion(text, int, int); drop index if exists actualizaciones_un_en_curso_idx;`.
+
+## Cuotas de referencia (migración 007, E9)
+
+`migraciones/007_cuotas.sql` crea la tabla `cuotas_ml` (clave `liga, fecha, local, visita, mercado, casa`; `cuota > 1`; lectura pública con RLS; escribe solo `service_role`). Guarda únicamente la última cuota de cada partido, mercado y casa, y `python -m cuotas.bajar --guardar` borra las de fechas pasadas en cada corrida, así que la tabla queda en unos cientos de filas. Se corre una vez en el editor SQL de Supabase; sin ella la página Pronósticos funciona igual, sin columna de cuotas. Para deshacer: `drop table cuotas_ml;`.

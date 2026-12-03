@@ -5,3 +5,4 @@ numpy
 scikit-learn
 scipy
 supabase>=2.30
+requests
