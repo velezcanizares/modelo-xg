@@ -17,6 +17,9 @@ Uso (desde la raíz del repositorio)::
     python -m modelo.pronosticar --validar     # corre además la validación walk-forward (M3)
     python -m modelo.pronosticar --guardar --validar   # y reemplaza validacion_ml y calibracion_ml
 
+Con --guardar, después de escribir pronosticos_ml agrega (solo agrega) a ``pronosticos_archivo``
+los partidos de la próxima fecha cuyo pronóstico cambió (A1, ``modelo/archivo.py``).
+
 Lee con las credenciales de ``db_supabase`` (SUPABASE_URL y SUPABASE_KEY, o secrets.toml).
 Escribir exige ``SUPABASE_SECRET_KEY`` en el entorno; la clave nunca se imprime. Todo se valida
 antes de escribir: si algo falla, sale con código 1 y no toca la base.
@@ -34,6 +37,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from modelo.archivo import archivar, es_tabla_inexistente, filas_archivo, proxima_fecha
 from modelo.modelos import ModeloPoisson, estimar_dispersion, filas_entrenables
 from modelo.validacion import OBJETIVOS, probabilidades_mercados
 from modelo.variables import VERSION, construir_variables, filas_equipo_partido
@@ -324,7 +328,10 @@ def main(argv: list[str] | None = None) -> int:
         try:
             leida = db_supabase.leer("validacion_ml")
             val = leida if len(leida) else None
-        except Exception:  # la tabla puede no existir todavía (migración 003 sin aplicar)
+        except Exception as e:  # solo una tabla inexistente (migración 003 sin aplicar) se tolera
+            if not es_tabla_inexistente(e):
+                print(f"error al leer validacion_ml: {e}")
+                return 1
             val = None
 
     if problemas:
@@ -335,7 +342,9 @@ def main(argv: list[str] | None = None) -> int:
 
     con_conf = pronostico_con_confianza(pron, val) if val is not None else None
     _imprimir(pron, con_conf)
+    archivo = filas_archivo(proxima_fecha(pron), X_fut, f"{VERSION}-{MODELO}")
     if not args.guardar:
+        print(f"(sin --guardar) se archivarían {len(archivo)} partidos de la próxima fecha")
         print(f"(sin --guardar: no se escribió nada) {time.time() - t0:.0f} s")
         return 0
 
@@ -352,6 +361,17 @@ def main(argv: list[str] | None = None) -> int:
         _tabla_escritura(db_supabase, "calibracion_ml").delete().neq("mercado", "").execute()
         db_supabase.subir("calibracion_ml", cal)
         print(f"validacion_ml: {len(val)} filas; calibracion_ml: {len(cal)} filas")
+    # El archivo (A1) va al final: un fallo suyo nunca impide que queden los pronósticos vigentes.
+    try:
+        n_arch, aviso = archivar(db_supabase, archivo)
+    except Exception as e:
+        print(f"ERROR al archivar los pronósticos (pronosticos_ml ya quedó guardada): {e}")
+        return 1
+    if aviso:
+        print(f"AVISO: {aviso}")
+    else:
+        print(f"archivo de pronósticos: {n_arch} partidos archivados, "
+              f"{len(archivo) - n_arch} sin cambios")
     print(f"listo en {time.time() - t0:.0f} s")
     return 0
 

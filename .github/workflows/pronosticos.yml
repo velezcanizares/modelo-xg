@@ -5,6 +5,11 @@
 #   SUPABASE_URL           https://<ref>.supabase.co
 #   SUPABASE_SECRET_KEY    clave secreta (sb_secret_...), solo para escribir
 #   SUPABASE_KEY           clave publishable (sb_publishable_...), para leer
+# Secreto opcional (cuotas de referencia de OddsPapi; sin él el paso de cuotas avisa y no hace nada):
+#   ODDSPAPI_API_KEY       clave de https://oddspapi.io (plan gratuito: 250 solicitudes al mes)
+#   ODDSPAPI_TORNEO_CHILE  (variable, opcional) id del torneo de la Primera División de Chile
+# El paso de cuotas nunca bloquea los pronósticos (continue-on-error) y gasta 2 solicitudes por corrida
+# (~30 corridas al mes = ~60; 3 o 4 más la primera vez, cuando baja el torneo y el catálogo de mercados).
 name: Pronósticos del modelo
 
 on:
@@ -33,6 +38,8 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+      ODDSPAPI_TORNEO_CHILE: ${{ vars.ODDSPAPI_TORNEO_CHILE }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,3 +61,14 @@ jobs:
             ARGS="$ARGS --validar"
           fi
           python -m modelo.pronosticar $ARGS
+      - name: Mes para la caché de cuotas
+        id: mes
+        run: echo "mes=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Caché del torneo y catálogo de mercados de OddsPapi
+        uses: actions/cache@v4
+        with:
+          path: .cache_cuotas
+          key: cuotas-oddspapi-${{ steps.mes.outputs.mes }}
+      - name: Cuotas de referencia (OddsPapi, opcional)
+        continue-on-error: true
+        run: python -m cuotas.bajar --guardar

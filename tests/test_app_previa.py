@@ -255,3 +255,9 @@ def test_navegacion_previa_segunda_y_las_demas_paginas_siguen(fake_db):
     at.switch_page("pagina_previa.py").run()
     assert not at.exception, at.exception
     assert any(t.value == "Previa del partido" for t in at.title)
+
+
+def test_previa_muestra_el_aviso_de_juego_responsable_al_pie(fake_db):
+    import juego_responsable  # noqa: PLC0415 - app/ está en sys.path desde arriba
+    at = _app()
+    assert [c.value for c in at.caption][-1] == juego_responsable.TEXTO

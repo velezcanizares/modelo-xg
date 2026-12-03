@@ -12,6 +12,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import datos  # noqa: E402
 import escudos  # noqa: E402
+import juego_responsable as jr  # noqa: E402
 import modelo_app as ma  # noqa: E402
 
 CUOTA = ("Cuota justa = 1 ÷ probabilidad, sin margen de casa de apuestas. «✓ confiable» = el modelo "
@@ -30,6 +31,15 @@ def _cabecera_partido(fila) -> None:
     st.markdown(f"{equipo(fila['local'])} &nbsp; vs &nbsp; {equipo(fila['visita'])}", unsafe_allow_html=True)
     jornada = "" if pd.isna(fila["jornada"]) else f"Jornada {int(fila['jornada'])} · "
     st.caption(f"{jornada}{fila['fecha']:%d-%m-%Y}")
+
+
+def _cargar_cuotas() -> pd.DataFrame:
+    """Cuotas de referencia; sin tabla o sin datos la página sigue igual, y otro error se avisa."""
+    try:
+        return datos.cargar_cuotas()
+    except Exception as e:  # noqa: BLE001
+        st.warning(f"No se pudieron leer las cuotas de referencia: {e}")
+        return pd.DataFrame()
 
 
 def main():
@@ -60,6 +70,7 @@ def main():
     _cabecera_partido(fila)
     sel = pron[(pron["fecha"] == fila["fecha"]) & (pron["local"] == fila["local"])
                & (pron["visita"] == fila["visita"])]
+    cuotas = ma.cuotas_del_partido(_cargar_cuotas(), fila["fecha"], fila["local"], fila["visita"])
 
     lam = ma.resumen_lambdas(sel)
     cols = st.columns(3)
@@ -74,14 +85,28 @@ def main():
         if len(tabla) == 0:
             st.info("Ningún mercado de este partido está marcado como confiable.")
             st.stop()
-    df = pd.DataFrame({"Mercado": tabla["mercado"], "Probabilidad (%)": tabla["prob_pct"],
-                       "Cuota justa": tabla["cuota_justa"], "Confiabilidad": tabla["veredicto"]})
+    con_cuotas = len(cuotas) > 0
+    cols_df = {"Mercado": tabla["mercado"], "Probabilidad (%)": tabla["prob_pct"],
+               "Cuota justa": tabla["cuota_justa"]}
+    if con_cuotas:
+        tc = ma.tabla_con_cuotas(tabla, sel, cuotas)
+        cols_df.update({"Cuota de mercado": tc["cuota_mercado"],
+                        "Prob. mercado sin margen (%)": tc["prob_mercado_pct"],
+                        "Diferencia (pp)": tc["diferencia_pp"]})
+    cols_df["Confiabilidad"] = tabla["veredicto"]
+    df = pd.DataFrame(cols_df)
+    formatos = {"Probabilidad (%)": lambda v: _num(v, 1), "Cuota justa": lambda v: _num(v, 2),
+                "Cuota de mercado": lambda v: _num(v, 2), "Prob. mercado sin margen (%)": lambda v: _num(v, 1),
+                "Diferencia (pp)": lambda v: "—" if v is None or v != v else f"{v:+.1f}".replace(".", ",")}
     sty = (df.style
            .apply(lambda f: ["background-color: #e6eef8; font-weight: 700" if f["Confiabilidad"] == ma.VEREDICTO_CONFIABLE
                              else ""] * len(f), axis=1)
-           .format({"Probabilidad (%)": lambda v: _num(v, 1), "Cuota justa": lambda v: _num(v, 2)}))
+           .format({k: v for k, v in formatos.items() if k in df.columns}))
     st.dataframe(sty, hide_index=True, width="stretch", height=35 * (len(df) + 1) + 3)
     st.caption(CUOTA)
+    if con_cuotas:
+        st.caption(ma.texto_cuotas(cuotas))
+    jr.aviso()
 
 
 main()

@@ -16,6 +16,7 @@ import escudos  # noqa: E402
 import estadisticas as est  # noqa: E402
 import graficos as gr  # noqa: E402
 import equipos_stats as eqs  # noqa: E402
+import juego_responsable as jr  # noqa: E402
 import modelo_app as ma  # noqa: E402
 import previa_stats as ps  # noqa: E402
 
@@ -557,6 +558,7 @@ def main():
                "amarilla + segunda amarilla + roja. «Confiable»: mercado que superó a las dos referencias en la "
                "validación del modelo; «Orientativo»: el resto. Cara a cara desde "
                f"{ps.DESDE_CARA_A_CARA}. Árbitro con menos de {ps.MUESTRA_MINIMA_ARBITRO} partidos = muestra baja.")
+    jr.aviso()
 
 
 main()

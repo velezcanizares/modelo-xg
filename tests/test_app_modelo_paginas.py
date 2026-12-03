@@ -102,7 +102,7 @@ def _calibracion():
 @pytest.fixture
 def fake_db(monkeypatch):
     tablas = {"pronosticos_ml": _pronosticos(), "validacion_ml": _validacion(),
-              "calibracion_ml": _calibracion()}
+              "calibracion_ml": _calibracion(), "cuotas_ml": pd.DataFrame()}
     modulo = types.ModuleType("db_supabase")
     modulo.errores = None
     modulo.tablas = tablas
@@ -334,3 +334,9 @@ def test_confiabilidad_fuera_de_chile_avisa(fake_db):
     at = _app(PAG_CONF, liga="ARG")
     assert not at.exception
     assert _contiene(at, AVISO_LIGA)
+
+
+def test_pronosticos_muestra_el_aviso_de_juego_responsable_al_pie(fake_db):
+    import juego_responsable  # noqa: PLC0415 - app/ está en sys.path desde arriba
+    at = _app(PAG_PRON)
+    assert [c.value for c in at.caption][-1] == juego_responsable.TEXTO

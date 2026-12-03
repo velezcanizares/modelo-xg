@@ -149,3 +149,59 @@ def hora_chile(valor) -> str:
     """Instante UTC -> 'dd-mm-aaaa HH:MM' en hora de Chile ('—' si falta)."""
     t = pd.to_datetime(valor, utc=True, errors="coerce")
     return "—" if pd.isna(t) else t.tz_convert("America/Santiago").strftime("%d-%m-%Y %H:%M")
+
+
+COLUMNAS_CUOTAS = ["cuota_mercado", "prob_mercado_pct", "diferencia_pp", "casa"]
+
+
+def nombre_casa(slug) -> str:
+    """'pinnacle+30' -> 'Pinnacle' (nombre de la casa para mostrar)."""
+    return str(slug).split("+")[0].replace("-", " ").strip().capitalize()
+
+
+def cuotas_del_partido(cuotas: pd.DataFrame, fecha, local: str, visita: str) -> pd.DataFrame:
+    """Filas de ``cuotas_ml`` de un partido (vacía si no hay cuotas o falta la tabla)."""
+    if cuotas is None or len(cuotas) == 0:
+        return pd.DataFrame()
+    f = pd.to_datetime(cuotas["fecha"]).dt.normalize()
+    sel = (f == pd.Timestamp(fecha).normalize()) & (cuotas["local"] == local) & (cuotas["visita"] == visita)
+    return cuotas[sel].reset_index(drop=True)
+
+
+def tabla_con_cuotas(tabla: pd.DataFrame, pron_partido: pd.DataFrame, cuotas_partido: pd.DataFrame,
+                     casa: str | None = None) -> pd.DataFrame:
+    """Copia de ``tabla_mercados`` con las cuotas de referencia de cada mercado.
+
+    Agrega ``cuota_mercado``, ``prob_mercado_pct`` (probabilidad del mercado sin margen, en %),
+    ``diferencia_pp`` (probabilidad del modelo menos la del mercado, en puntos porcentuales) y ``casa``.
+    Por mercado se toma la cuota de ``casa`` (si se indica) o, si no, la más alta entre las casas.
+    Un mercado sin cuota queda vacío; la diferencia también si la casa no permite quitar el margen.
+    """
+    t = tabla.copy()
+    for c in COLUMNAS_CUOTAS:
+        t[c] = np.nan if c != "casa" else None
+    if cuotas_partido is None or len(cuotas_partido) == 0:
+        return t
+    q = cuotas_partido if casa is None else cuotas_partido[cuotas_partido["casa"] == casa]
+    mejor = q.sort_values("cuota", ascending=False, kind="mergesort").drop_duplicates("mercado")
+    por_etiqueta = {etiqueta_mercado(r.mercado): r for r in mejor.itertuples()}
+    cuota, prob, dif, cas = [], [], [], []
+    for et, p in zip(t["mercado"], t["prob_pct"]):
+        r = por_etiqueta.get(et)
+        if r is None:
+            cuota.append(np.nan), prob.append(np.nan), dif.append(np.nan), cas.append(None)
+            continue
+        pm = r.prob_sin_margen
+        pm = np.nan if pm is None or pm != pm else float(pm) * 100.0
+        cuota.append(float(r.cuota)), prob.append(pm), dif.append(p - pm), cas.append(r.casa)
+    t["cuota_mercado"], t["prob_mercado_pct"], t["diferencia_pp"], t["casa"] = cuota, prob, dif, cas
+    return t
+
+
+def texto_cuotas(cuotas_partido: pd.DataFrame, casa: str | None = None) -> str:
+    """Pie de las cuotas: casa(s), fuente y hora de actualización en Chile."""
+    q = cuotas_partido if casa is None else cuotas_partido[cuotas_partido["casa"] == casa]
+    casas = ", ".join(sorted({nombre_casa(c) for c in q["casa"]}))
+    col = "actualizado" if "actualizado" in q and q["actualizado"].notna().any() else "obtenido"
+    return (f"Cuotas de referencia de {casas}, vía OddsPapi, actualizadas {hora_chile(q[col].max())}. "
+            "Pueden cambiar; no son una recomendación.")
