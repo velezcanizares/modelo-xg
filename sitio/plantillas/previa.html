@@ -43,25 +43,25 @@
       <p class="big"><span class="num">{{ T.prob_txt }}</span><span class="txt">{{ T.texto }}</span></p>
       {% for br in T.barras %}{{ m.mbar(br.nombre, br.valor, br.color, br.txt) }}{% endfor %}
       {% if T.liga_valor is not none %}{{ m.mbar('Liga', T.liga_valor, 'var(--liga)', T.liga_txt) }}{% endif %}
-      <p class="k-pie">Probabilidad del modelo de superar {{ T.linea_barras }} córners.{% if T.esperados %} Esperados: {{ T.esperados }}.{% endif %}{% if T.apoyo %} {{ T.apoyo }}.{% endif %} <a href="#corners">Detalle ↓</a></p>
+      <p class="k-pie">Probabilidad del modelo de superar {{ T.linea_barras }} córners.{% if T.esperados %} Esperados: {{ T.esperados }}.{% endif %}{% if T.apoyo %} {{ T.apoyo }}.{% endif %}{% if T.slug %} {{ m.casa(F[T.slug]) }}{% endif %} <a href="#corners">Detalle ↓</a></p>
     </article>
     <div class="k2">
       {% set t45 = F['tarjetas_mas_4.5'] %}
       <article class="k {{ 'ok' if t45.confiable else 'or' }}" aria-labelledby="k-t">
         <div class="k-h"><h3 id="k-t">Tarjetas</h3>{{ m.b('↑ Mejor que el promedio' if t45.confiable else '≈ Orientativo', 'ok' if t45.confiable else 'or') }}</div>
         <p class="big"><span class="num">{{ t45.prob_txt0 }}</span><span class="txt">más de 4,5</span></p>
-        <p class="k-pie">En la liga, {{ c.liga_tarjetas_txt }} de los partidos de {{ c.temporada }} lo superó. {% if c.arbitro_confirmado %}Árbitro: {{ c.arbitro }}.{% else %}Árbitro por confirmar.{% endif %}</p>
+        <p class="k-pie">En la liga, {{ c.liga_tarjetas_txt }} de los partidos de {{ c.temporada }} lo superó. {% if c.arbitro_confirmado %}Árbitro: {{ c.arbitro }}.{% else %}Árbitro por confirmar.{% endif %} {{ m.casa(t45) }}</p>
       </article>
       {% set g25 = F['goles_mas_2.5'] %}
       <article class="k {{ 'ok' if g25.confiable else 'or' }}" aria-labelledby="k-g">
         <div class="k-h"><h3 id="k-g">Goles</h3>{{ m.b('↑ Mejor que el promedio' if g25.confiable else '≈ Orientativo', 'ok' if g25.confiable else 'or') }}</div>
         <p class="big"><span class="num">{{ g25.prob_txt0 }}</span><span class="txt">más de 2,5</span></p>
-        <p class="k-pie">En la liga, {{ c.liga_goles_txt }} de los partidos de {{ c.temporada }} lo superó. Ambos marcan: {{ F['ambos_marcan'].prob_txt0 }}.</p>
+        <p class="k-pie">En la liga, {{ c.liga_goles_txt }} de los partidos de {{ c.temporada }} lo superó. Ambos marcan: {{ F['ambos_marcan'].prob_txt0 }}. {{ m.casa(g25) }}</p>
       </article>
     </div>
   </div>
   {{ m.leyenda_mb() }}
-  <p class="leyenda">El número grande es siempre la probabilidad del modelo; las frecuencias de la temporada son solo apoyo.</p>
+  <p class="leyenda">El número grande es siempre la probabilidad del modelo; las frecuencias de la temporada son solo apoyo.{% if c.hay_cuota_mercado %} La cuota de la casa se muestra solo para comparar dos estimaciones: no es una recomendación de apuesta.{% endif %}</p>
   {% if not c.jugado %}{{ m.cta_lab('Ver la previa interactiva', '/previa') }}{% endif %}
   {% else %}
   <p class="nota">Todavía no hay pronóstico del modelo para este partido: abajo solo aparecen datos reales de la temporada (forma, córners, árbitro y cara a cara).</p>
@@ -81,7 +81,7 @@
   <details class="g" open><summary>Córners <span class="cuenta">{{ c.grupos.corners.n }} mercados · {{ c.grupos.corners.n_confiables }} mejores que el promedio</span></summary>
     {{ m.tabla_mercados(c.grupos.corners, c.jugado, c.hay_cuota_mercado) }}
   </details>
-  <p class="leyenda">{{ m.ic(true) }} mejor que el promedio · {{ m.ic(false) }} orientativo. Cuota justa = 1 / prob.{% if c.hay_cuota_mercado %} Cuota mercado: de Pinnacle o, si Pinnacle no tiene ese mercado, de bet365; la casa va junto a cada cuota.{% endif %}</p>
+  <p class="leyenda">{{ m.ic(true) }} mejor que el promedio · {{ m.ic(false) }} orientativo. Cuota justa = 1 / prob.{% if c.hay_cuota_mercado %} Cuota mercado: de Pinnacle o, si Pinnacle no tiene ese mercado, de bet365; la casa va junto a cada cuota, y debajo la probabilidad que implica sin el margen de la casa. {{ c.cuotas_txt }}{% endif %}</p>
   {% endif %}
 </section>
 

@@ -199,7 +199,7 @@ def test_sin_partidos_por_jugar_no_pide_nada(db, capsys):
 def test_guardar_sube_las_dos_casas_en_una_corrida(db):
     assert bajar.main(["--guardar"], cliente=ClienteFalso()) == 0
     assert db.borrados == [("cuotas_ml", "fecha", "2030-03-12")]
-    assert len(db.subidos) == 1                 # una sola subida con las filas de ambas casas
+    assert [t for t, _, _ in db.subidos] == ["cuotas_ml", "cuotas_archivo"]  # una subida por tabla, ambas casas
     tabla, df, conflicto = db.subidos[0]
     assert tabla == "cuotas_ml" and conflicto == "liga,fecha,local,visita,mercado,casa"
     assert set(df["casa"]) == {"pinnacle", "bet365"}
@@ -230,7 +230,7 @@ def test_una_casa_con_error_no_detiene_a_la_otra(db, capsys):
     out = capsys.readouterr().out
     assert "aviso" in out and "pinnacle" in out and CLAVE not in out
     assert cli.casas_pedidas == CASAS_DEFECTO
-    assert len(db.subidos) == 1 and set(db.subidos[0][1]["casa"]) == {"bet365"}
+    assert [t for t, _, _ in db.subidos] == ["cuotas_ml", "cuotas_archivo"] and set(db.subidos[0][1]["casa"]) == {"bet365"}
 
 
 def test_casa_vacia_avisa_y_sigue_con_la_otra(db, capsys):
@@ -299,3 +299,44 @@ def test_sin_supabase_en_simulacion_usa_los_partidos_de_oddspapi(db, capsys):
     db.activa = False
     assert bajar.main([], cliente=ClienteFalso()) == 0
     assert "goles_mas_2.5" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- archivo de cuotas (migración 008)
+def test_guardar_archiva_las_mismas_filas(db, capsys):
+    assert bajar.main(["--guardar"], cliente=ClienteFalso()) == 0
+    (t1, ml, c1), (t2, arch, c2) = db.subidos
+    assert t2 == "cuotas_archivo" and c2 == c1
+    pd.testing.assert_frame_equal(ml.reset_index(drop=True), arch.reset_index(drop=True))
+    assert "cuotas_archivo:" in capsys.readouterr().out
+
+
+def test_archivar_descarta_partidos_pasados(db):
+    base = pd.DataFrame({"fecha": ["2030-03-11", "2030-03-12", "2030-03-13"], "mercado": ["a", "b", "c"]})
+    assert bajar.archivar(db, base, dt.date(2030, 3, 12)) == 2
+    assert list(db.subidos[0][1]["fecha"]) == ["2030-03-12", "2030-03-13"]
+    db.subidos.clear()
+    assert bajar.archivar(db, base.iloc[:1], dt.date(2030, 3, 12)) == 0 and db.subidos == []
+
+
+def test_sin_tabla_de_archivo_solo_avisa(db, capsys):
+    original = db.subir
+
+    def subir(tabla, df, conflicto=None, lote=500):
+        if tabla == "cuotas_archivo":
+            raise Exception({"code": "PGRST205", "message": "Could not find the table 'public.cuotas_archivo'"})
+        return original(tabla, df, conflicto, lote)
+    db.subir = subir
+    assert bajar.main(["--guardar"], cliente=ClienteFalso()) == 0
+    assert "no existe cuotas_archivo" in capsys.readouterr().out
+    assert [t for t, _, _ in db.subidos] == ["cuotas_ml"]
+
+
+def test_otro_error_del_archivo_sale_con_1(db, capsys):
+    def subir(tabla, df, conflicto=None, lote=500):
+        if tabla == "cuotas_archivo":
+            raise Exception({"code": "42501", "message": "permission denied"})
+        db.subidos.append((tabla, df, conflicto))
+        return len(df)
+    db.subir = subir
+    assert bajar.main(["--guardar"], cliente=ClienteFalso()) == 1
+    assert "permission denied" in capsys.readouterr().out

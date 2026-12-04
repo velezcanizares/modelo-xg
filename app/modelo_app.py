@@ -204,6 +204,37 @@ def elegir_cuotas(cuotas_partido: pd.DataFrame, casa: str | None = None) -> pd.D
     return q.drop_duplicates("mercado", keep="first").drop(columns=[c for c in q.columns if c.startswith("_")])
 
 
+def cuotas_por_mercado(cuotas_partido: pd.DataFrame, casa: str | None = None) -> dict:
+    """Una cuota por mercado (la de ``elegir_cuotas``): ``slug -> {"cuota", "casa", "prob_mercado"}``.
+
+    ``casa`` es el nombre para mostrar («Pinnacle»); ``prob_mercado`` es la probabilidad del mercado sin margen
+    (0–1) o ``None`` si la casa no permite quitar el margen. Vacío si no hay cuotas.
+    """
+    out = {}
+    for r in elegir_cuotas(cuotas_partido, casa).itertuples():
+        c = getattr(r, "cuota", None)
+        if c is None or c != c:
+            continue
+        pm = getattr(r, "prob_sin_margen", None)
+        pm = None if pm is None or pm != pm else float(pm)
+        out[r.mercado] = {"cuota": float(c), "casa": nombre_casa(r.casa), "prob_mercado": pm}
+    return out
+
+
+def mercados_con_cuotas(mercados: pd.DataFrame, cuotas_partido: pd.DataFrame) -> pd.DataFrame:
+    """Copia de la tabla de mercados de la previa (columnas ``mercado`` y ``prob`` en 0–1) con ``cuota_mercado``,
+    ``casa_cuota``, ``prob_mercado`` (sin margen, 0–1) y ``diferencia_pp`` (modelo − mercado, en puntos)."""
+    t = mercados.copy()
+    cm = cuotas_por_mercado(cuotas_partido)
+    vacio = {"cuota": np.nan, "casa": None, "prob_mercado": None}
+    filas = [cm.get(s, vacio) for s in t["mercado"]]
+    t["cuota_mercado"] = [f["cuota"] for f in filas]
+    t["casa_cuota"] = [f["casa"] for f in filas]
+    t["prob_mercado"] = [np.nan if f["prob_mercado"] is None else f["prob_mercado"] for f in filas]
+    t["diferencia_pp"] = (t["prob"].astype(float) - t["prob_mercado"].astype(float)) * 100.0
+    return t
+
+
 def tabla_con_cuotas(tabla: pd.DataFrame, pron_partido: pd.DataFrame, cuotas_partido: pd.DataFrame,
                      casa: str | None = None) -> pd.DataFrame:
     """Copia de ``tabla_mercados`` con las cuotas de referencia de cada mercado.

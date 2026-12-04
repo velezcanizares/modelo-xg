@@ -632,13 +632,14 @@ _ESTILOS_PREVIA = {  # relleno, borde, trama y color del texto de cada serie
     "local": (SEC, SEC, "", "#ffffff"),
     "visita": ("#ffffff", TINTA, "", TINTA),
     "h2h": ("#ffffff", ACENTO, "/", TINTA),
+    "mercado": ("#f3e3c3", "#a86a12", "", TINTA),  # probabilidad de la casa de apuestas, sin margen
 }
 
 
 def previa_barras(etiquetas, series, referencia=None, nombre_ref: str = "Liga") -> go.Figure:
     """Barras horizontales agrupadas en % (una fila por mercado): ``series`` es una lista de
     ``(nombre, valores, estilo)`` con estilo ``modelo`` (acento), ``local`` (gris), ``visita`` (blanco con
-    borde) o ``h2h`` (trama). ``referencia`` (uno por fila o vacío) va como trazo punteado oscuro."""
+    borde), ``h2h`` (trama) o ``mercado`` (ocre: casa de apuestas, sin margen). ``referencia`` (uno por fila o vacío) va como trazo punteado oscuro."""
     n = len(etiquetas)
     pos = list(range(n))
     fig = go.Figure()

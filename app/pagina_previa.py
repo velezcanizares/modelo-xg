@@ -32,7 +32,12 @@ FAMILIAS = {"Todos": None, "Goles": "goles", "Ambos marcan": "ambos_marcan", "C�
 VER_TABLA = "Ver los datos como tabla"
 COMO_LEER = "¿Cómo leer esta sección?"
 FUENTE = ("**Fuente:** base Supabase del proyecto: partidos, calendario (fecha, hora, estadio y árbitro), eventos "
-          "con minuto, estadísticas por equipo y el modelo (`pronosticos_ml` y `validacion_ml`).")
+          "con minuto, estadísticas por equipo y el modelo (`pronosticos_ml` y `validacion_ml`). Cuotas de referencia "
+          "de OddsPapi (`cuotas_ml`), si las hay.")
+CUOTAS = ("**Cuota justa** = 1 ÷ probabilidad del modelo. **Cuota de mercado**: Pinnacle o, si Pinnacle no tiene ese "
+          "mercado, bet365. **Casa sin margen**: la probabilidad que implica la cuota después de quitarle el margen de "
+          "la casa. **Modelo − casa**: diferencia en puntos porcentuales; es solo una comparación entre dos "
+          "estimaciones, no una recomendación de apuesta.")
 
 
 # ---------- piezas ----------
@@ -88,19 +93,36 @@ def _barras(m: pd.DataFrame, slugs, etiquetas, L, V, tt, con_pron, extra=None, r
                (f"{V}: % de sus partidos {tt}", list(filas["frec_visita"]), "visita")]
     if extra:
         series.append(extra)
+    if con_pron and "prob_mercado" in filas and filas["prob_mercado"].notna().any():
+        series.append(("Casa de apuestas: prob. sin margen", list(filas["prob_mercado"] * 100), "mercado"))
     st.plotly_chart(gr.previa_barras(etiquetas, series, list(filas["liga"]), f"{ref_nombre} {tt}"),
                     width="stretch", key=f"previa_barras_{slugs[0]}")
     _menos(filas)
 
 
+def _hay_cuotas(m: pd.DataFrame) -> bool:
+    return "cuota_mercado" in m and bool(m["cuota_mercado"].notna().any())
+
+
+def _pp(v) -> str:
+    return "—" if v is None or v != v else f"{'+' if v > 0 else ''}{est.fmt_num(v, 1)} pp"
+
+
 def _tabla_mercados(m: pd.DataFrame, slugs, L, V, tt) -> pd.DataFrame:
     f = m.loc[slugs]
-    return pd.DataFrame({"Mercado": f["etiqueta"], "Modelo: más / sí": [ps.pct(p * 100) for p in f["prob"]],
-                         "Menos / no": [ps.pct(p * 100) for p in f["menos"]],
-                         f"{L} {tt}": [ps.pct(v) for v in f["frec_local"]],
-                         f"{V} {tt}": [ps.pct(v) for v in f["frec_visita"]],
-                         f"Liga {tt}": [ps.pct(v) for v in f["liga"]],
-                         "Validación": [_validacion(f.loc[s]) for s in slugs]})
+    t = pd.DataFrame({"Mercado": f["etiqueta"], "Modelo: más / sí": [ps.pct(p * 100) for p in f["prob"]],
+                      "Menos / no": [ps.pct(p * 100) for p in f["menos"]],
+                      f"{L} {tt}": [ps.pct(v) for v in f["frec_local"]],
+                      f"{V} {tt}": [ps.pct(v) for v in f["frec_visita"]],
+                      f"Liga {tt}": [ps.pct(v) for v in f["liga"]],
+                      "Validación": [_validacion(f.loc[s]) for s in slugs]})
+    if _hay_cuotas(m):
+        t.insert(3, "Cuota justa", [_num(1 / p if p == p and p > 0 else None) for p in f["prob"]])
+        t.insert(4, "Cuota de mercado", [_num(c) if c == c else "—" for c in f["cuota_mercado"]])
+        t.insert(5, "Casa", [c if isinstance(c, str) else "—" for c in f["casa_cuota"]])
+        t.insert(6, "Casa sin margen", [ps.pct(p * 100) for p in f["prob_mercado"]])
+        t.insert(7, "Modelo − casa", [_pp(d) for d in f["diferencia_pp"]])
+    return t
 
 
 def _validacion(fila) -> str:
@@ -134,7 +156,16 @@ def cargar():
             validacion = datos.cargar_validacion() if chile and len(pron) else pd.DataFrame()
     except Exception as e:  # noqa: BLE001 - se muestra explicado, sin traceback
         _error(e)
-    return cal, partidos, equipos, eventos, pron, validacion
+    return cal, partidos, equipos, eventos, pron, validacion, _cargar_cuotas() if len(pron) else pd.DataFrame()
+
+
+def _cargar_cuotas() -> pd.DataFrame:
+    """Cuotas de referencia; sin tabla o sin datos la previa sigue igual, y otro error solo se avisa."""
+    try:
+        return datos.cargar_cuotas()
+    except Exception as e:  # noqa: BLE001
+        st.warning(f"No se pudieron leer las cuotas de referencia: {e}")
+        return pd.DataFrame()
 
 
 def _hoy() -> pd.Timestamp:
@@ -473,7 +504,7 @@ def q_cara_a_cara(inf, L, V):
                    "y con planteles distintos: úsala como contexto.")
 
 
-def q_mercados(inf, m, L, V, tt):
+def q_mercados(inf, m, L, V, tt, cuotas_partido=None):
     with _seccion(8):
         n_ok = int(m["confiable"].sum())
         insignia = f"● {len(m)} mercados · {n_ok} mejores que el promedio" if inf["con_pronostico"] else ps.DATOS_REALES
@@ -500,10 +531,13 @@ def q_mercados(inf, m, L, V, tt):
         p = inf["pronostico"]
         version = p["version_modelo"].iloc[0] if "version_modelo" in p and len(p) else "—"
         generado = ma.hora_chile(p["generado"].max()) if "generado" in p and len(p) else "—"
+        if _hay_cuotas(m):
+            st.caption(ma.texto_cuotas(cuotas_partido))
         _como_leer(f"Modelo {version}, pronóstico generado el {generado} (hora de Chile). La probabilidad es la "
                    "de «más de» (o «sí» en ambos marcan); «menos / no» es 1 − esa probabilidad. Las columnas de "
                    f"cada equipo son el % de sus partidos {tt} que pasaron la línea: del partido completo en los "
-                   "mercados del partido y lo propio del equipo en los mercados por equipo.")
+                   "mercados del partido y lo propio del equipo en los mercados por equipo."
+                   + ("\n\n" + CUOTAS if _hay_cuotas(m) else ""))
 
 
 # ---------- página ----------
@@ -513,7 +547,7 @@ def main():
         st.title("Previa del partido")
         st.caption(f"{datos.nombre_liga()} · un informe guiado por las preguntas que te haces antes de apostar")
         st.caption(jr.TEXTO_CORTO)
-    cal, partidos, equipos, eventos, pron, validacion = cargar()
+    cal, partidos, equipos, eventos, pron, validacion, cuotas = cargar()
     por_jugar = ps.proxima_jornada(cal, _hoy())
     if len(por_jugar) == 0:
         st.info(f"{ps.SIN_PARTIDOS}. Aparecerán cuando el calendario tenga partidos sin jugar desde hoy.")
@@ -543,7 +577,8 @@ def main():
     for aviso in ps.avisos_pocos_datos(partidos, temp, [L, V], datos.etiqueta_temporada):
         st.warning(aviso)
 
-    m = inf["mercados"].set_index("mercado", drop=False)
+    cuotas_partido = ma.cuotas_del_partido(cuotas, fila["fecha"], L, V) if inf["con_pronostico"] else pd.DataFrame()
+    m = ma.mercados_con_cuotas(inf["mercados"], cuotas_partido).set_index("mercado", drop=False)
     insignias = {r["id"]: r["insignia"] for r in inf["resumen"]}
     resumen(inf, validacion)
     q_goles(inf, m, L, V, tt, insignias)
@@ -553,7 +588,7 @@ def main():
     q_tarjetas(inf, m, L, V, tt, insignias)
     q_forma(inf, L, V, tt)
     q_cara_a_cara(inf, L, V)
-    q_mercados(inf, m, L, V, tt)
+    q_mercados(inf, m, L, V, tt, cuotas_partido)
 
     st.markdown(datos.fuente(FUENTE))
     st.caption(f"Porcentajes sobre los partidos jugados de {tt}, sin partidos adjudicados (ADJ). Tarjetas = "

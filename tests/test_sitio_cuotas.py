@@ -79,3 +79,85 @@ def test_previa_sin_cuotas_no_muestra_columna_ni_casa(tmp_path):
     html, _ = leer(tmp_path, p.ruta)
     assert p.contexto["hay_cuota_mercado"] is False
     assert "Cuota mercado" not in html and "(Pinnacle)" not in html and "(Bet365)" not in html
+
+
+def test_previa_muestra_prob_sin_margen_y_diferencia(sitio_dos_casas):
+    _, p = sitio_dos_casas
+    goles = p.contexto["filas"]["goles_mas_2.5"]
+    assert goles["prob_mercado"] == pytest.approx(0.52) and goles["prob_mercado_txt"] == "52\u00a0%"
+    assert goles["diferencia_pp"] == pytest.approx(goles["prob"] * 100 - 52)
+    assert p.contexto["filas"]["ambos_marcan"]["prob_mercado"] is None
+
+
+def test_previa_html_muestra_la_casa_en_30_segundos_y_la_hora(sitio_dos_casas):
+    salida, p = sitio_dos_casas
+    html, _ = leer(salida, p.ruta)
+    assert "52\u00a0% sin margen" in html
+    assert 'class="k-casa">Pinnacle: cuota 1,85 (52\u00a0% sin margen).' in html  # tarjeta de goles
+    assert "vía OddsPapi, actualizadas 02-12-2026 09:00" in html
+    assert "no es una recomendación de apuesta" in html
+
+
+def test_previa_sin_cuotas_no_muestra_la_casa_en_30_segundos(tmp_path):
+    paginas = gen.generar(tmp_path, BASE, sd.datos_falsos(AHORA), goatcounter="")
+    p = next(p for p in paginas if p.tipo == "previa" and not p.contexto["jugado"] and p.contexto.get("titular"))
+    html, _ = leer(tmp_path, p.ruta)
+    assert "k-casa" not in html and "% sin margen" not in html and "OddsPapi" not in html
+
+
+# ---------------------------------------------------------------- archivo de cuotas (migración 008)
+from sitio import paginas_nuevas as pn  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def sitio_archivo(tmp_path_factory):
+    salida = tmp_path_factory.mktemp("sitio_archivo")
+    datos = sd.datos_falsos(AHORA)
+    paginas = gen.generar(salida, BASE, datos, goatcounter="")
+    return salida, datos, paginas
+
+
+def test_datos_falsos_traen_cuotas_archivadas(sitio_archivo):
+    _, d, _ = sitio_archivo
+    assert len(d.cuotas_archivo) > 0
+    assert d.cuotas_archivo["prob_sin_margen"].isna().any()  # bet365 en tarjetas: sin margen no se puede quitar
+
+
+def test_previa_jugada_muestra_la_ultima_cuota_archivada(sitio_archivo):
+    salida, d, paginas = sitio_archivo
+    archivadas = {(pd.Timestamp(f).normalize(), l, v) for f, l, v in
+                  zip(d.cuotas_archivo["fecha"], d.cuotas_archivo["local"], d.cuotas_archivo["visita"])}
+    p = next(p for p in paginas if p.tipo == "previa" and p.contexto["jugado"] and p.contexto["con_pronostico"]
+             and p.contexto["hay_cuota_mercado"])
+    assert any(l == p.contexto["local"] and v == p.contexto["visita"] for _, l, v in archivadas)
+    assert p.contexto["filas"]["goles_mas_2.5"]["cuota_mercado_casa"] == "Pinnacle"
+    html, _ = leer(salida, p.ruta)
+    assert "la última que guardamos antes del partido" in html and "Se cumplió" in html
+
+
+def test_historial_compara_modelo_y_casa_con_muestra_chica(sitio_archivo):
+    salida, d, _ = sitio_archivo
+    ca = pn.modelo_vs_casa(d)
+    assert ca is not None and ca["muestra_chica"] and ca["n_partidos"] < pn.MUESTRA_MINIMA_CASA
+    assert [f["nombre"] for f in ca["filas"]] == ["Córners", "Goles"]  # tarjetas sin prob. sin margen: no cuentan
+    assert ca["total"]["n"] == sum(f["n"] for f in ca["filas"])
+    html, _ = leer(salida, "historial/")
+    assert "Modelo vs. casa de apuestas" in html and "Muestra chica" in html
+    assert "no una recomendación de apuesta" in html
+    assert "Pinnacle: " in html  # bajo «Dijimos», lo que decía la casa
+
+
+def test_brier_y_veredicto_a_mano():
+    pares = [{"partido": (i,), "obj": "goles", "p": 0.8, "q": 0.6, "y": 1.0, "casa": "Pinnacle"} for i in range(40)]
+    r = pn._resumen_casa("Goles", pares)
+    assert r["brier_modelo"] == pytest.approx(0.04) and r["brier_casa"] == pytest.approx(0.16)
+    assert r["gana"] == "modelo" and r["mas_cerca"] == 40
+
+
+def test_historial_sin_cuotas_archivadas_no_muestra_la_seccion(tmp_path):
+    d = sd.datos_falsos(AHORA)
+    d.cuotas_archivo = pd.DataFrame()
+    assert pn.modelo_vs_casa(d) is None
+    gen.generar(tmp_path, BASE, d, goatcounter="")
+    html, _ = leer(tmp_path, "historial/")
+    assert "Modelo vs. casa" not in html and "lo que decía la casa" not in html

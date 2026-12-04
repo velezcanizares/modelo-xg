@@ -165,8 +165,10 @@ def etiqueta_corta(slug: str, lado: str, local: str, visita: str) -> str:
 
 
 def _fila_mercado(m: pd.Series, cuota: float | None, res: dict | None, local: str = "", visita: str = "",
-                  cuota_mercado: tuple[float, str] | None = None) -> dict:
+                  cuota_mercado: dict | None = None) -> dict:
+    """``cuota_mercado``: ``{"cuota", "casa", "prob_mercado"}`` de ``ma.cuotas_por_mercado`` (o ``None``)."""
     prob = _f(m["prob"])
+    pm = None if cuota_mercado is None else cuota_mercado.get("prob_mercado")
     insignia = ps.SIN_PRONOSTICO if prob is None else (ps.CONFIABLE if m["confiable"] else ps.ORIENTATIVO)
     lado = m["lado"]
     return {"slug": m["mercado"], "etiqueta": m["etiqueta"], "etq": etiqueta_corta(m["mercado"], lado, local, visita),
@@ -174,13 +176,24 @@ def _fila_mercado(m: pd.Series, cuota: float | None, res: dict | None, local: st
             "prob_txt": fm.pct(None if prob is None else prob * 100), "prob_txt0": fm.pct_prob(prob),
             "menos_txt": fm.pct(None if prob is None else (1 - prob) * 100),
             "cuota": cuota, "cuota_txt": fm.num(cuota),
-            "cuota_mercado": None if cuota_mercado is None else cuota_mercado[0],
-            "cuota_mercado_txt": "—" if cuota_mercado is None else fm.num(cuota_mercado[0]),
-            "cuota_mercado_casa": None if cuota_mercado is None else cuota_mercado[1],
+            "cuota_mercado": None if cuota_mercado is None else cuota_mercado["cuota"],
+            "cuota_mercado_txt": "—" if cuota_mercado is None else fm.num(cuota_mercado["cuota"]),
+            "cuota_mercado_casa": None if cuota_mercado is None else cuota_mercado["casa"],
+            "prob_mercado": pm, "prob_mercado_txt": fm.pct(None if pm is None else pm * 100, 0),
+            "diferencia_pp": None if pm is None or prob is None else (prob - pm) * 100,
             "confiable": bool(m["confiable"]),
             "insignia": insignia, "clase": CLASE_INSIGNIA.get(insignia, "re") if prob is not None else "re",
             "frec_local": _f(m["frec_local"]), "frec_visita": _f(m["frec_visita"]), "liga": _f(m["liga"]),
             "cumplido": None if res is None else resultado_de_mercado(m["mercado"], res)}
+
+
+def texto_cuotas_archivadas(cuotas_partido: pd.DataFrame) -> str:
+    """Pie de las cuotas de un partido ya jugado: casas y hora de la última cuota guardada antes del partido."""
+    q = ma.elegir_cuotas(cuotas_partido)
+    casas = ", ".join(sorted({ma.nombre_casa(c) for c in q["casa"]}))
+    col = "actualizado" if "actualizado" in q and q["actualizado"].notna().any() else "obtenido"
+    return (f"Cuotas de {casas}: la última que guardamos antes del partido ({ma.hora_chile(q[col].max())}), "
+            "vía OddsPapi.")
 
 
 def _grupo(filas: list[dict]) -> dict:
@@ -318,15 +331,15 @@ def contexto_previa(d: Datos, ix: Indice, fila, jugado: bool) -> Pagina:
     con_pron = inf["con_pronostico"]
     tabla_cuotas = ma.tabla_mercados(inf["pronostico"], d.validacion) if con_pron else None
     cuota = ({} if tabla_cuotas is None else dict(zip(tabla_cuotas["mercado"], tabla_cuotas["cuota_justa"])))
-    cuota_mercado: dict[str, tuple[float, str]] = {}  # slug -> (cuota, casa); una sola cuota por mercado
-    if con_pron and not jugado and len(d.cuotas):
-        cp = ma.cuotas_del_partido(d.cuotas, fila["fecha"], L, V)
+    cuota_mercado: dict[str, dict] = {}  # slug -> {cuota, casa, prob_mercado}; una sola cuota por mercado
+    cuotas_txt = None
+    fuente_cuotas = d.cuotas_archivo if jugado else d.cuotas  # jugado: la última cuota guardada antes del partido
+    if con_pron and len(fuente_cuotas):
+        cp = ma.cuotas_del_partido(fuente_cuotas, fila["fecha"], L, V)
         if len(cp):
-            con_cuotas = ma.tabla_con_cuotas(tabla_cuotas, inf["pronostico"], cp)
-            por_etiqueta = {ma.etiqueta_mercado(s): s for s in ma.MERCADOS}
-            cuota_mercado = {por_etiqueta[e]: (float(c), ma.nombre_casa(k))
-                             for e, c, k in zip(con_cuotas["mercado"], con_cuotas["cuota_mercado"], con_cuotas["casa"])
-                             if c == c and e in por_etiqueta}
+            cuota_mercado = {k: v for k, v in ma.cuotas_por_mercado(cp).items() if k in ma.MERCADOS}
+            if cuota_mercado:
+                cuotas_txt = texto_cuotas_archivadas(cp) if jugado else ma.texto_cuotas(cp)
     m = inf["mercados"].set_index("mercado", drop=False)
     filas = {s: _fila_mercado(m.loc[s], _f(cuota.get(ma.etiqueta_mercado(s))), res, L, V, cuota_mercado.get(s))
              for s in ma.MERCADOS}
@@ -381,7 +394,7 @@ def contexto_previa(d: Datos, ix: Indice, fila, jugado: bool) -> Pagina:
         "arbitro_confirmado": arbitro_confirmado, "arbitro_slug": ix.arbitros.get(nombre_arb),
         "jugado": jugado, "resultado": res, "marcador_txt": marcador_txt,
         "con_pronostico": con_pron, "filas": filas, "titular": titular, "lam": lam, "grupos": grupos, "svg": svg,
-        "hay_cuota_mercado": bool(cuota_mercado),
+        "hay_cuota_mercado": bool(cuota_mercado), "cuotas_txt": cuotas_txt,
         "conclusiones": inf["conclusiones"], "todos": [filas[s] for s in ma.MERCADOS],
         "minutos": inf["minutos"], "forma": {k: _forma_filas(v) for k, v in inf["forma"].items()},
         "h2h": {"resumen": h2h["resumen"], "partidos": [

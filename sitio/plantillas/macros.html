@@ -79,6 +79,8 @@
 {# Insignia redonda: siempre con texto (visible desde 600 px, y para lectores de pantalla en todos los anchos). #}
 {% macro b(texto, clase) %}<span class="b {{ clase }}">{{ texto }}</span>{% endmacro %}
 {% macro leyenda_mb() %}<p class="leyenda ley-mb">{{ b('↑ Mejor que el promedio', 'ok') }} en pruebas con partidos pasados, el modelo predijo este mercado algo mejor que el promedio de la liga. No significa que vaya a acertar ni es una recomendación de apuesta. {{ b('≈ Orientativo', 'or') }} no lo superó: úsalo como contexto, no como señal por sí solo.</p>{% endmacro %}
+{# Línea «la casa» bajo un número del modelo (solo si hay cuota de mercado del mismo mercado). #}
+{% macro casa(f) %}{% if f.cuota_mercado is not none %}<span class="k-casa">{{ f.cuota_mercado_casa }}: cuota {{ f.cuota_mercado_txt }}{% if f.prob_mercado is not none %} ({{ f.prob_mercado_txt }} sin margen){% endif %}.</span>{% endif %}{% endmacro %}
 {% macro ic(confiable) %}<span class="ic {{ 'ok' if confiable else 'or' }}" aria-hidden="true">{{ '↑' if confiable else '≈' }}</span><span class="ic-t">{{ 'Mejor que el promedio' if confiable else 'Orientativo' }}</span>{% endmacro %}
 
 {# Barra de una probabilidad (0–1) con su etiqueta y número. #}
@@ -95,7 +97,7 @@
   {% for f in g.filas %}
   {% if g.separador is not none and loop.index0 == g.separador %}<tr class="sep"><td colspan="{{ cols }}">Orientativos</td></tr>{% endif %}
   {% set w = ((f.prob or 0) * 100) | round(0) | int %}
-  <tr class="{{ 'cf' if f.confiable }}"><td>{{ f.etq }}</td><td class="p" style="background:linear-gradient(90deg,{{ 'var(--ok-bg)' if f.confiable else 'var(--tr)' }} {{ w }}%,transparent {{ w }}%)">{{ f.prob_txt }}</td><td>{{ f.cuota_txt }}</td>{% if con_cuota %}<td>{{ f.cuota_mercado_txt }}{% if f.cuota_mercado_casa %} <small>({{ f.cuota_mercado_casa }})</small>{% endif %}</td>{% endif %}<td>{% if f.prob is not none %}{{ ic(f.confiable) }}{% endif %}</td>{% if jugado %}<td>{% if f.cumplido is none %}—{% elif f.cumplido %}<span class="paso si">Se cumplió</span>{% else %}<span class="paso no">No se cumplió</span>{% endif %}</td>{% endif %}</tr>
+  <tr class="{{ 'cf' if f.confiable }}"><td>{{ f.etq }}</td><td class="p" style="background:linear-gradient(90deg,{{ 'var(--ok-bg)' if f.confiable else 'var(--tr)' }} {{ w }}%,transparent {{ w }}%)">{{ f.prob_txt }}</td><td>{{ f.cuota_txt }}</td>{% if con_cuota %}<td>{{ f.cuota_mercado_txt }}{% if f.cuota_mercado_casa %} <small>({{ f.cuota_mercado_casa }})</small>{% endif %}{% if f.prob_mercado is not none %}<br><small class="mut" title="Probabilidad que implica la cuota, sin el margen de la casa">{{ f.prob_mercado_txt }} sin margen</small>{% endif %}</td>{% endif %}<td>{% if f.prob is not none %}{{ ic(f.confiable) }}{% endif %}</td>{% if jugado %}<td>{% if f.cumplido is none %}—{% elif f.cumplido %}<span class="paso si">Se cumplió</span>{% else %}<span class="paso no">No se cumplió</span>{% endif %}</td>{% endif %}</tr>
   {% endfor %}
   </tbody>
 </table>

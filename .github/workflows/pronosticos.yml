@@ -8,6 +8,7 @@
 # Secreto opcional (cuotas de referencia de OddsPapi; sin él el paso de cuotas avisa y no hace nada):
 #   ODDSPAPI_API_KEY       clave de https://oddspapi.io (plan gratuito: 250 solicitudes al mes)
 #   ODDSPAPI_TORNEO_CHILE  (variable, opcional) id del torneo de la Primera División de Chile
+# El paso de cuotas guarda cuotas_ml y, si existe (migración 008), cuotas_archivo: la última cuota antes de cada partido.
 # El paso de cuotas nunca bloquea los pronósticos (continue-on-error) y baja Pinnacle y Bet365 en la misma
 # corrida: 3 solicitudes (partidos + una cuota por casa; ~30 corridas al mes = ~90 de 250). La primera vez
 # (sin caché) suma el catálogo de mercados y, si no hay ODDSPAPI_TORNEO_CHILE, el torneo: 4 o 5 en total.
