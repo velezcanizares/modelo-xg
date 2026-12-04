@@ -25,7 +25,7 @@ Con `--datos-falsos` las páginas llevan `noindex` y un aviso visible: no se deb
 | URL | Contenido |
 |---|---|
 | `/` | Próxima fecha (tarjetas por día en hora de Chile), fechas recién jugadas, qué es el modelo y qué tan bueno es (mercados «mejor que el promedio» según `validacion_ml`), links a equipos y árbitros |
-| `/previa/<local>-vs-<visita>-<aaaa-mm-dd>/` | «La previa en 30 segundos», córners por equipo y total, tarjetas y árbitro, goles, ambos marcan, minutos de gol, forma, cara a cara, los 24 mercados con cuota justa (1/p) y el botón «Ver la previa interactiva». Cada mercado va como «Confiable» u «Orientativo» |
+| `/previa/<local>-vs-<visita>-<aaaa-mm-dd>/` | «La previa en 30 segundos», córners por equipo y total, tarjetas y árbitro, goles, ambos marcan, minutos de gol, forma, cara a cara, los 24 mercados con cuota justa (1/p), la cuota de referencia de OddsPapi (Pinnacle o bet365, con su probabilidad sin margen, solo si hay filas en `cuotas_ml`) y el botón «Ver la previa interactiva». Cada mercado va como «Confiable» u «Orientativo» |
 | `/equipo/<slug>/` | Resumen del equipo en la temporada: forma, goles, córners/tarjetas/tiros frente a la liga, próximo partido con lo que dice el modelo |
 | `/equipo/<slug>/corners/` y `/tarjetas/` | A favor y en contra por partido, de local y de visita, % sobre las líneas típicas, últimos partidos |
 | `/arbitro/<slug>/` | Tarjetas por partido, % sobre 4,5, comparación con la liga, últimos partidos, aviso de muestra baja (menos de `MUESTRA_MINIMA_ARBITRO` = 8) |

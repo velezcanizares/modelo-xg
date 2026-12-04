@@ -79,3 +79,27 @@ def test_previa_sin_cuotas_no_muestra_columna_ni_casa(tmp_path):
     html, _ = leer(tmp_path, p.ruta)
     assert p.contexto["hay_cuota_mercado"] is False
     assert "Cuota mercado" not in html and "(Pinnacle)" not in html and "(Bet365)" not in html
+
+
+def test_previa_muestra_prob_sin_margen_y_diferencia(sitio_dos_casas):
+    _, p = sitio_dos_casas
+    goles = p.contexto["filas"]["goles_mas_2.5"]
+    assert goles["prob_mercado"] == pytest.approx(0.52) and goles["prob_mercado_txt"] == "52\u00a0%"
+    assert goles["diferencia_pp"] == pytest.approx(goles["prob"] * 100 - 52)
+    assert p.contexto["filas"]["ambos_marcan"]["prob_mercado"] is None
+
+
+def test_previa_html_muestra_la_casa_en_30_segundos_y_la_hora(sitio_dos_casas):
+    salida, p = sitio_dos_casas
+    html, _ = leer(salida, p.ruta)
+    assert "52\u00a0% sin margen" in html
+    assert 'class="k-casa">Pinnacle: cuota 1,85 (52\u00a0% sin margen).' in html  # tarjeta de goles
+    assert "vía OddsPapi, actualizadas 02-12-2026 09:00" in html
+    assert "no es una recomendación de apuesta" in html
+
+
+def test_previa_sin_cuotas_no_muestra_la_casa_en_30_segundos(tmp_path):
+    paginas = gen.generar(tmp_path, BASE, sd.datos_falsos(AHORA), goatcounter="")
+    p = next(p for p in paginas if p.tipo == "previa" and not p.contexto["jugado"] and p.contexto.get("titular"))
+    html, _ = leer(tmp_path, p.ruta)
+    assert "k-casa" not in html and "% sin margen" not in html and "OddsPapi" not in html

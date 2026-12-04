@@ -278,3 +278,35 @@ def test_resumen_lambdas_con_numeros_nulos_no_revienta(ma):
     r = ma.resumen_lambdas(pron)
     assert np.isnan(r["goles"]["visita"])
     assert r["goles"]["local"] == pytest.approx(1.8)
+
+
+# ---------------------------------------------------------------- cuotas por mercado (previa: sitio y laboratorio)
+def _cuotas_partido():
+    base = {"fecha": "2026-12-05", "local": "A", "visita": "B", "obtenido": "2026-12-02T10:00:00+00:00"}
+    return pd.DataFrame([
+        {**base, "mercado": "goles_mas_2.5", "casa": "bet365", "cuota": 1.95, "prob_sin_margen": 0.50,
+         "actualizado": "2026-12-02T12:00:00+00:00"},
+        {**base, "mercado": "goles_mas_2.5", "casa": "pinnacle", "cuota": 1.85, "prob_sin_margen": 0.52,
+         "actualizado": "2026-12-02T12:00:00+00:00"},
+        {**base, "mercado": "corners_mas_9.5", "casa": "bet365", "cuota": 1.70, "prob_sin_margen": None,
+         "actualizado": "2026-12-02T12:00:00+00:00"},
+    ])
+
+
+def test_cuotas_por_mercado_una_por_mercado_con_nombre_de_casa(ma):
+    cm = ma.cuotas_por_mercado(_cuotas_partido())
+    assert cm["goles_mas_2.5"] == {"cuota": 1.85, "casa": "Pinnacle", "prob_mercado": 0.52}
+    assert cm["corners_mas_9.5"] == {"cuota": 1.70, "casa": "Bet365", "prob_mercado": None}
+    assert ma.cuotas_por_mercado(pd.DataFrame()) == {}
+
+
+def test_mercados_con_cuotas_agrega_columnas_y_diferencia(ma):
+    m = pd.DataFrame({"mercado": ["goles_mas_2.5", "corners_mas_9.5", "ambos_marcan"], "prob": [0.60, 0.40, 0.5]})
+    t = ma.mercados_con_cuotas(m, _cuotas_partido())
+    assert list(t["casa_cuota"][:2]) == ["Pinnacle", "Bet365"] and pd.isna(t.loc[2, "casa_cuota"])
+    assert t.loc[0, "diferencia_pp"] == pytest.approx(8.0)
+    assert np.isnan(t.loc[1, "prob_mercado"]) and np.isnan(t.loc[1, "diferencia_pp"])
+    assert np.isnan(t.loc[2, "cuota_mercado"])
+    assert "cuota_mercado" not in m  # no toca la entrada
+    vacio = ma.mercados_con_cuotas(m, pd.DataFrame())
+    assert vacio["cuota_mercado"].isna().all()

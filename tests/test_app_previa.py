@@ -36,6 +36,7 @@ def fake_db(monkeypatch):
                                 "orden": 1, "temporada_cruzada": False}])
     t["actualizaciones"] = pd.DataFrame([{"id": 1, "inicio": "2030-03-01T03:00:00+00:00", "estado": "ok",
                                           "origen": "rutina"}])
+    t["cuotas_ml"] = pd.DataFrame()  # sin cuotas por defecto; las pruebas de cuotas la llenan
     modulo = types.ModuleType("db_supabase")
     modulo.errores = None
     modulo.tablas = t
@@ -261,3 +262,58 @@ def test_previa_muestra_el_aviso_de_juego_responsable_al_pie(fake_db):
     import juego_responsable  # noqa: PLC0415 - app/ está en sys.path desde arriba
     at = _app()
     assert [c.value for c in at.caption][-1] == juego_responsable.TEXTO
+
+
+# ================================================================ cuotas de referencia (OddsPapi)
+def _con_cuotas(fake_db):
+    base = {"liga": "CHI", "temporada": 2026, "fecha": "2030-03-14", "local": "Alfa", "visita": "Beta",
+            "obtenido": "2030-03-12T10:00:00+00:00", "actualizado": "2030-03-12T12:00:00+00:00"}
+    fake_db.tablas["cuotas_ml"] = pd.DataFrame([
+        {**base, "mercado": "goles_mas_2.5", "casa": "pinnacle", "cuota": 1.85, "linea": 2.5,
+         "prob_implicita": 1 / 1.85, "prob_sin_margen": 0.50},
+        {**base, "mercado": "corners_mas_9.5", "casa": "bet365", "cuota": 1.70, "linea": 9.5,
+         "prob_implicita": 1 / 1.70, "prob_sin_margen": None},
+    ])
+
+
+def test_previa_sin_cuotas_no_agrega_columnas_de_mercado(fake_db):
+    at = _app()
+    m = next(d.value for d in at.dataframe if len(d.value) == 24)
+    assert "Cuota de mercado" not in m.columns and "Casa sin margen" not in m.columns
+    assert not _contiene(at, "vía OddsPapi")
+
+
+def test_previa_con_cuotas_muestra_cuota_casa_y_diferencia(fake_db):
+    _con_cuotas(fake_db)
+    at = _app()
+    m = next(d.value for d in at.dataframe if len(d.value) == 24).set_index("Mercado")
+    g = m.loc["Más de 2,5 goles"]
+    assert g["Cuota justa"] == "1,92" and g["Cuota de mercado"] == "1,85" and g["Casa"] == "Pinnacle"
+    assert g["Casa sin margen"] == "50,0 %" and g["Modelo − casa"] == "+2,0 pp"
+    c = m.loc["Más de 9,5 córners"]
+    assert c["Casa"] == "Bet365" and c["Casa sin margen"] == "—" and c["Modelo − casa"] == "—"
+    assert m.loc["Ambos marcan", "Cuota de mercado"] == "—"
+    assert _contiene(at, "Cuotas de referencia de Bet365, Pinnacle, vía OddsPapi")
+
+
+def test_previa_con_cuotas_agrega_la_serie_de_la_casa_al_grafico(fake_db):
+    _con_cuotas(fake_db)
+    at = _app()
+    nombres = {tr["name"] for g in at.get("plotly_chart") for tr in __import__("json").loads(g.proto.spec)["data"]
+               if "name" in tr}
+    assert "Casa de apuestas: prob. sin margen" in nombres
+
+
+def test_error_al_leer_cuotas_solo_avisa(fake_db):
+    def leer(tabla, orden=None, columnas="*", **filtros):
+        if tabla == "cuotas_ml":
+            raise RuntimeError("caída")
+        df = fake_db.tablas[tabla].copy()
+        for c, v in filtros.items():
+            if c in df:
+                df = df[df[c] == v]
+        return df
+    fake_db.leer = leer
+    at = _app()
+    assert _contiene(at, "No se pudieron leer las cuotas de referencia")
+    assert any(len(d.value) == 24 for d in at.dataframe)
