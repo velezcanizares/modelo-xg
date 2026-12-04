@@ -39,6 +39,7 @@ class Datos:
     partidos_todos: pd.DataFrame = field(default_factory=pd.DataFrame)  # ``partidos`` crudos, con adjudicados (ADJ)
     calibracion: pd.DataFrame = field(default_factory=pd.DataFrame)     # calibracion_ml
     cuotas: pd.DataFrame = field(default_factory=pd.DataFrame)          # cuotas_ml (puede no existir o estar vacía)
+    cuotas_archivo: pd.DataFrame = field(default_factory=pd.DataFrame)  # cuotas_archivo: última cuota antes del partido
 
     @property
     def hoy(self) -> pd.Timestamp:
@@ -206,7 +207,8 @@ def construir_datos(t: dict, ahora, ficticios: bool = False) -> Datos:
         pron=_pron(t.get("pronosticos_ml", vacia())), validacion=_validacion(t.get("validacion_ml", vacia())),
         archivo=archivo_a_pron(t.get("pronosticos_archivo", vacia())), ahora=ahora.tz_convert(ZONA),
         ficticios=ficticios, partidos_todos=partidos_crudos,
-        calibracion=_calibracion(t.get("calibracion_ml", vacia())), cuotas=_cuotas(t.get("cuotas_ml", vacia())))
+        calibracion=_calibracion(t.get("calibracion_ml", vacia())), cuotas=_cuotas(t.get("cuotas_ml", vacia())),
+        cuotas_archivo=_cuotas(t.get("cuotas_archivo", vacia())))
 
 
 # ---------------------------------------------------------------- Supabase
@@ -227,7 +229,7 @@ def cargar_supabase(ahora=None) -> Datos:
     for tabla in ("partidos", "fbref_calendario", "eventos_partido", "estadisticas_equipo_partido"):
         t[tabla] = db_supabase.leer(tabla, liga=LIGA)
     for tabla, con_liga in (("pronosticos_ml", True), ("validacion_ml", False), ("pronosticos_archivo", True),
-                            ("calibracion_ml", False), ("cuotas_ml", True)):
+                            ("calibracion_ml", False), ("cuotas_ml", True), ("cuotas_archivo", True)):
         try:
             t[tabla] = db_supabase.leer(tabla, liga=LIGA) if con_liga else db_supabase.leer(tabla)
         except Exception as e:  # noqa: BLE001 - solo se tolera la tabla inexistente
@@ -352,6 +354,19 @@ def _tablas_falsas(ahora: pd.Timestamp, jugadas: int = 10) -> dict:
                             "jornada": r, "local": fila["local"], "visita": fila["visita"],
                             "mercados": {s: {"prob": p, "lambda_local": a, "lambda_visita": b, "modelo": "poisson"}
                                          for s, (p, a, b) in m.items()}})
+    # Cuotas archivadas (última antes del partido) de los partidos con pronóstico archivado: Pinnacle para goles y
+    # ambos marcan, bet365 para córners del partido; la casa queda algo más cerca o más lejos según el mercado.
+    cuotas_arch = []
+    for a in archivo:
+        for slug, casa, ajuste in (("goles_mas_2.5", "pinnacle", 0.04), ("ambos_marcan", "pinnacle", -0.03),
+                                   ("corners_mas_9.5", "bet365", 0.06), ("tarjetas_mas_4.5", "bet365", None)):
+            p = a["mercados"][slug]["prob"]
+            pm = None if ajuste is None else round(min(max(p + ajuste, 0.05), 0.95), 4)
+            cuota = round(1 / ((pm if pm is not None else p) * 1.05), 2)
+            cuotas_arch.append({"liga": LIGA, "temporada": anio, "fecha": a["fecha"], "local": a["local"],
+                                "visita": a["visita"], "mercado": slug, "casa": casa, "cuota": max(cuota, 1.01),
+                                "linea": None, "prob_implicita": 1 / max(cuota, 1.01), "prob_sin_margen": pm,
+                                "obtenido": a["generado"], "actualizado": a["generado"]})
     # Un partido de la temporada actual adjudicado en mesa (3-0), de un cruce que no se juega aún: la tabla de
     # posiciones lo cuenta y el resto de las estadísticas lo ignora.
     loc_adj, vis_adj = fixture[jugadas + 3][0]
@@ -379,7 +394,7 @@ def _tablas_falsas(ahora: pd.Timestamp, jugadas: int = 10) -> dict:
             "eventos_partido": pd.DataFrame(eventos), "estadisticas_equipo_partido": pd.DataFrame(stats),
             "pronosticos_ml": pd.DataFrame(pron), "validacion_ml": pd.DataFrame(validacion),
             "pronosticos_archivo": pd.DataFrame(archivo), "calibracion_ml": pd.DataFrame(calibracion),
-            "cuotas_ml": pd.DataFrame()}
+            "cuotas_ml": pd.DataFrame(), "cuotas_archivo": pd.DataFrame(cuotas_arch)}
 
 
 def datos_falsos(ahora=None, renombres: dict[str, str] | None = None) -> Datos:

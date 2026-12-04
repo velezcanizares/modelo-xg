@@ -1,4 +1,5 @@
-"""Baja las cuotas de la próxima fecha desde OddsPapi y las guarda en ``cuotas_ml`` (migración 007).
+"""Baja las cuotas de la próxima fecha desde OddsPapi y las guarda en ``cuotas_ml`` (migración 007) y en
+``cuotas_archivo`` (migración 008, la última cuota antes de cada partido; si no existe, solo avisa).
 
 Uso:
     python -m cuotas.bajar              # simulación: imprime la tabla y no escribe nada
@@ -39,6 +40,7 @@ for _r in (RAIZ, RAIZ / "supabase"):
 
 import equipos  # noqa: E402
 from cuotas import oddspapi, parseo  # noqa: E402
+from modelo.archivo import es_tabla_inexistente  # noqa: E402
 
 CACHE = Path(os.environ.get("CUOTAS_CACHE", RAIZ / ".cache_cuotas")) / "oddspapi.json"
 VIGENCIA_DIAS = 30
@@ -46,6 +48,7 @@ VERSION_CACHE = 2       # subirla descarta lo guardado (la 1 podía traer un tor
 CASAS = ("pinnacle", "bet365")  # por defecto; Bet365 trae córners y Pinnacle no
 DIAS = 7
 CONFLICTO = "liga,fecha,local,visita,mercado,casa"
+TABLA_ARCHIVO = "cuotas_archivo"  # migración 008: última cuota antes de cada partido
 
 
 # ---------------------------------------------------------------- caché del torneo y del catálogo
@@ -187,14 +190,39 @@ def filas_para_base(filas: pd.DataFrame, liga: str, ahora: dt.datetime) -> pd.Da
 
 
 def guardar(db, filas: pd.DataFrame, hoy: dt.date, ahora: dt.datetime) -> int:
-    """Borra las cuotas de fechas pasadas y sube las nuevas (upsert: solo queda la última cuota)."""
+    """Borra las cuotas de fechas pasadas y sube las nuevas (upsert: solo queda la última cuota).
+
+    Después actualiza ``cuotas_archivo`` (migración 008) con las mismas filas de hoy en adelante, para conservar
+    la última cuota de antes de cada partido. Sin esa tabla solo avisa; otro error se propaga.
+    """
     if not db.puede_escribir():
         raise oddspapi.OddsPapiError("falta SUPABASE_SECRET_KEY en el entorno: no se puede escribir")
     esquema = os.environ.get("SUPABASE_SCHEMA", "public")
     db.cliente_escritura().schema(esquema).table("cuotas_ml").delete().lt("fecha", hoy.isoformat()).execute()
     if len(filas) == 0:
         return 0
-    return db.subir("cuotas_ml", filas_para_base(filas, parseo.LIGA, ahora), conflicto=CONFLICTO)
+    base = filas_para_base(filas, parseo.LIGA, ahora)
+    n = db.subir("cuotas_ml", base, conflicto=CONFLICTO)
+    archivar(db, base, hoy)
+    return n
+
+
+def archivar(db, base: pd.DataFrame, hoy: dt.date) -> int:
+    """Upsert en ``cuotas_archivo`` de las filas (ya con el esquema de la base) de partidos de hoy en adelante.
+    La base rechaza los partidos pasados; se filtran antes para no perder el lote entero."""
+    futuras = base[base["fecha"] >= hoy.isoformat()]
+    if len(futuras) == 0:
+        return 0
+    try:
+        n = db.subir(TABLA_ARCHIVO, futuras, conflicto=CONFLICTO)
+    except Exception as e:  # noqa: BLE001 - solo se tolera la tabla inexistente
+        if not es_tabla_inexistente(e):
+            raise
+        print(f"aviso: no existe {TABLA_ARCHIVO} (aplica supabase/migraciones/008_cuotas_archivo.sql); "
+              "las cuotas no se archivan")
+        return 0
+    print(f"{TABLA_ARCHIVO}: {n} filas archivadas")
+    return n
 
 
 # ---------------------------------------------------------------- principal

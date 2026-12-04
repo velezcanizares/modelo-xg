@@ -187,6 +187,15 @@ def _fila_mercado(m: pd.Series, cuota: float | None, res: dict | None, local: st
             "cumplido": None if res is None else resultado_de_mercado(m["mercado"], res)}
 
 
+def texto_cuotas_archivadas(cuotas_partido: pd.DataFrame) -> str:
+    """Pie de las cuotas de un partido ya jugado: casas y hora de la última cuota guardada antes del partido."""
+    q = ma.elegir_cuotas(cuotas_partido)
+    casas = ", ".join(sorted({ma.nombre_casa(c) for c in q["casa"]}))
+    col = "actualizado" if "actualizado" in q and q["actualizado"].notna().any() else "obtenido"
+    return (f"Cuotas de {casas}: la última que guardamos antes del partido ({ma.hora_chile(q[col].max())}), "
+            "vía OddsPapi.")
+
+
 def _grupo(filas: list[dict]) -> dict:
     """Una tabla de mercados: los confiables primero y el punto donde empiezan los orientativos (solo si hay de los
     dos tipos)."""
@@ -324,11 +333,13 @@ def contexto_previa(d: Datos, ix: Indice, fila, jugado: bool) -> Pagina:
     cuota = ({} if tabla_cuotas is None else dict(zip(tabla_cuotas["mercado"], tabla_cuotas["cuota_justa"])))
     cuota_mercado: dict[str, dict] = {}  # slug -> {cuota, casa, prob_mercado}; una sola cuota por mercado
     cuotas_txt = None
-    if con_pron and not jugado and len(d.cuotas):
-        cp = ma.cuotas_del_partido(d.cuotas, fila["fecha"], L, V)
+    fuente_cuotas = d.cuotas_archivo if jugado else d.cuotas  # jugado: la última cuota guardada antes del partido
+    if con_pron and len(fuente_cuotas):
+        cp = ma.cuotas_del_partido(fuente_cuotas, fila["fecha"], L, V)
         if len(cp):
             cuota_mercado = {k: v for k, v in ma.cuotas_por_mercado(cp).items() if k in ma.MERCADOS}
-            cuotas_txt = ma.texto_cuotas(cp) if cuota_mercado else None
+            if cuota_mercado:
+                cuotas_txt = texto_cuotas_archivadas(cp) if jugado else ma.texto_cuotas(cp)
     m = inf["mercados"].set_index("mercado", drop=False)
     filas = {s: _fila_mercado(m.loc[s], _f(cuota.get(ma.etiqueta_mercado(s))), res, L, V, cuota_mercado.get(s))
              for s in ma.MERCADOS}

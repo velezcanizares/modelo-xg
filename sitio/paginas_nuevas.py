@@ -23,6 +23,7 @@ CAL_MERCADOS = [("corners_local_mas_4.5", "Córners del local, más de 4,5"),
                 ("goles_mas_2.5", "Goles, más de 2,5")]
 NOMBRE_MODELO = {"poisson": "Modelo (Poisson)", "gbm": "Modelo (GBM)", "liga": "Liga", "liga_condicion": "Liga + condición"}
 MAX_FECHAS_DIJIMOS = 6
+MUESTRA_MINIMA_CASA = 30  # partidos con cuota archivada y resultado antes de comparar en serio modelo y casa
 
 
 def _lista(items: list[tuple[str, str]]) -> dict:
@@ -339,7 +340,72 @@ def graficos_calibracion(d: Datos, filas_val: list[dict]) -> list[dict]:
     return out
 
 
-def _fila_dijimos(slug: str, texto: str, f: dict, res: dict, titulo: str) -> dict:
+def _cuotas_archivadas(d: Datos, fecha, local: str, visita: str) -> dict:
+    """Última cuota archivada antes del partido, por mercado (``ma.cuotas_por_mercado``; vacío si no hay)."""
+    if len(d.cuotas_archivo) == 0:
+        return {}
+    return ma.cuotas_por_mercado(ma.cuotas_del_partido(d.cuotas_archivo, fecha, local, visita))
+
+
+def _brier(pares: list[dict], clave: str) -> float:
+    return sum((x[clave] - x["y"]) ** 2 for x in pares) / len(pares)
+
+
+def _resumen_casa(nombre: str, pares: list[dict]) -> dict:
+    bm, bc = _brier(pares, "p"), _brier(pares, "q")
+    cerca = sum(1 for x in pares if abs(x["p"] - x["y"]) < abs(x["q"] - x["y"]))
+    return {"nombre": nombre, "n": len(pares), "brier_modelo": bm, "brier_casa": bc,
+            "brier_modelo_txt": fm.num(bm, 3), "brier_casa_txt": fm.num(bc, 3),
+            "gana": "modelo" if bm < bc else "casa" if bc < bm else None,
+            "mas_cerca": cerca, "mas_cerca_txt": fm.pct(cerca / len(pares) * 100, 0)}
+
+
+def modelo_vs_casa(d: Datos) -> dict | None:
+    """Modelo frente a la casa en partidos ya jugados: para cada mercado con pronóstico archivado
+    (``pronosticos_archivo``) y última cuota archivada antes del partido (``cuotas_archivo``, con probabilidad sin
+    margen), el error cuadrático (Brier) del modelo y de la casa frente a lo que pasó. ``None`` si no hay pares."""
+    if len(d.archivo) == 0 or len(d.cuotas_archivo) == 0:
+        return None
+    pares = []
+    for (fecha, local, visita), g in d.archivo.groupby(["fecha", "local", "visita"], sort=True):
+        cm = _cuotas_archivadas(d, fecha, local, visita)
+        if not cm:
+            continue
+        temp_s = pd.to_numeric(g["temporada"], errors="coerce").dropna()
+        temp = int(temp_s.iloc[0]) if len(temp_s) else int(pd.Timestamp(fecha).year)
+        res = _resultado_partido(d, {"temporada": temp, "local": local, "visita": visita})
+        if res is None:
+            continue
+        for r in g.itertuples():
+            c = cm.get(r.mercado)
+            if c is None or c["prob_mercado"] is None:
+                continue
+            y = resultado_de_mercado(r.mercado, res)
+            if y is None:
+                continue
+            pares.append({"partido": (fecha, local, visita), "obj": ma.objetivo_de(r.mercado), "p": float(r.prob),
+                          "q": c["prob_mercado"], "y": 1.0 if y else 0.0, "casa": c["casa"]})
+    if not pares:
+        return None
+    filas = [_resumen_casa(ma.NOMBRE_OBJETIVO[o].capitalize(), [x for x in pares if x["obj"] == o])
+             for o in ORDEN_OBJETIVO if any(x["obj"] == o for x in pares)]
+    total = _resumen_casa("Todos", pares)
+    n_partidos = len({x["partido"] for x in pares})
+    casas = sorted({x["casa"] for x in pares})
+    if n_partidos < MUESTRA_MINIMA_CASA:
+        veredicto = (f"Muestra chica: con {n_partidos} {'partido' if n_partidos == 1 else 'partidos'} no se puede concluir "
+                     f"quién predice mejor (hacen falta al menos {MUESTRA_MINIMA_CASA}).")
+    elif total["gana"] == "modelo":
+        veredicto = "Hasta ahora el modelo tuvo un error algo menor que la casa en estos mercados."
+    elif total["gana"] == "casa":
+        veredicto = "Hasta ahora la casa tuvo un error menor que el modelo en estos mercados."
+    else:
+        veredicto = "Hasta ahora el modelo y la casa tuvieron el mismo error."
+    return {"filas": filas, "total": total, "n_partidos": n_partidos, "casas": casas, "veredicto": veredicto,
+            "muestra_chica": n_partidos < MUESTRA_MINIMA_CASA}
+
+
+def _fila_dijimos(slug: str, texto: str, f: dict, res: dict, titulo: str, casa: dict | None = None) -> dict:
     cumplido = resultado_de_mercado(slug, res)
     obj, lado = slug.split("_")[0], f["lado"]
     par = res.get(obj) if obj != "ambos" else None
@@ -347,8 +413,11 @@ def _fila_dijimos(slug: str, texto: str, f: dict, res: dict, titulo: str) -> dic
     if par is not None and par[0] is not None and par[1] is not None:
         valor = par[0] if lado == "local" else par[1] if lado == "visita" else par[0] + par[1]
         real = f"{int(valor)} {ma.NOMBRE_OBJETIVO[obj]}"
+    pm = None if casa is None else casa["prob_mercado"]
     return {"titulo": titulo, "texto": texto, "prob": f["prob"], "prob_txt": fm.pct_prob(f["prob"]),
-            "confiable": f["confiable"], "cumplido": cumplido, "real": real}
+            "confiable": f["confiable"], "cumplido": cumplido, "real": real,
+            "casa": None if casa is None else casa["casa"], "casa_prob": pm,
+            "casa_txt": None if casa is None else (fm.pct_prob(pm) if pm is not None else f"cuota {fm.num(casa['cuota'])}")}
 
 
 def dijimos_y_paso(d: Datos, ix: Indice, rutas_previas: set[str]) -> dict:
@@ -371,14 +440,16 @@ def dijimos_y_paso(d: Datos, ix: Indice, rutas_previas: set[str]) -> dict:
                  for r in g.itertuples()}
         jornada = pd.to_numeric(g["jornada"], errors="coerce").dropna()
         jornada = int(jornada.iloc[0]) if len(jornada) else None
+        cm = _cuotas_archivadas(d, fecha, local, visita)
         lineas = []
         t = reglas.corners_titular(filas, local, visita)
         if t is not None:
             lineas.append(_fila_dijimos(t["slug"], texto_mercado(filas[t["slug"]], local, visita), {
-                **filas[t["slug"]], "confiable": t["confiable"]}, res, "Córners"))
+                **filas[t["slug"]], "confiable": t["confiable"]}, res, "Córners", cm.get(t["slug"])))
         for slug, titulo in (("tarjetas_mas_4.5", "Tarjetas"), ("goles_mas_2.5", "Goles")):
             if slug in filas:
-                lineas.append(_fila_dijimos(slug, texto_mercado(filas[slug], local, visita), filas[slug], res, titulo))
+                lineas.append(_fila_dijimos(slug, texto_mercado(filas[slug], local, visita), filas[slug], res, titulo,
+                                            cm.get(slug)))
         dia = pd.Timestamp(fecha)
         ruta = f"previa/{ix.equipos.get(local)}-vs-{ix.equipos.get(visita)}-{dia:%Y-%m-%d}/"
         por_fecha.setdefault(jornada, []).append({
@@ -395,7 +466,7 @@ def dijimos_y_paso(d: Datos, ix: Indice, rutas_previas: set[str]) -> dict:
         conf = [x for p in partidos for x in p["_confiables"] if x[1] is not None]
         todos += conf
         fecha = {"titulo": f"Fecha {jornada}" if jornada is not None else "Fecha sin número", "partidos": partidos,
-                 "resumen": None}
+                 "resumen": None, "con_casa": any(r["casa"] for p in partidos for r in p["filas"])}
         if conf:
             aciertos = sum(1 for _, c in conf if c)
             fecha["resumen"] = (f"En los {len(conf)} pronósticos «mejor que el promedio» de esta fecha, se cumplieron {aciertos} "
@@ -415,7 +486,8 @@ def pagina_historial(d: Datos, ix: Indice, previas: list[dict]) -> Pagina:
     periodo = next((f["periodo"] for f in filas if f["periodo"]), None)
     dp = dijimos_y_paso(d, ix, {p["ruta"] for p in previas})
     ctx = {"filas": filas, "confiables": conf, "n_partidos": max((f["n"] for f in filas), default=None),
-           "periodo": periodo, "graficos": graficos_calibracion(d, filas), "dijimos": dp,
+           "periodo": periodo, "graficos": graficos_calibracion(d, filas), "dijimos": dp, "casa": modelo_vs_casa(d),
+           "muestra_minima_casa": MUESTRA_MINIMA_CASA,
            "validado": fm.fecha_corta(d.validacion["generado"].max()) if len(d.validacion) and d.validacion["generado"].notna().any() else None,
            "temporada": ix.temporada}
     ruta = "historial/"

@@ -33,7 +33,7 @@ Con `--datos-falsos` las páginas llevan `noindex` y un aviso visible: no se deb
 | `/rankings/`, `/rankings/corners/`, `/rankings/tarjetas/`, `/rankings/arbitros/` | Rankings con respuesta directa en la primera línea. Árbitros con menos de 8 partidos van como muestra baja; las tablas se pueden ordenar con `tabla.js` (opcional) |
 | `/posiciones/` | Tabla de la temporada con partidos adjudicados (ADJ) vía `app/posiciones.py` y últimos 5 partidos con texto accesible |
 | `/equipos/`, `/arbitros/` | Índices de equipos y árbitros |
-| `/historial/` | «¿Qué tan bueno es el modelo?»: mercados «mejor que el promedio», veredicto por mercado, calibración (diagonal + referencia de la liga) y «Dijimos / pasó» desde `pronosticos_archivo`; sin partidos archivados jugados muestra un estado vacío |
+| `/historial/` | «¿Qué tan bueno es el modelo?»: mercados «mejor que el promedio», veredicto por mercado, calibración (diagonal + referencia de la liga), «Dijimos / pasó» desde `pronosticos_archivo` (con lo que decía la casa si hay `cuotas_archivo`) y «Modelo vs. casa de apuestas» (Brier del modelo y de la casa por familia de mercados, con aviso de muestra chica bajo 30 partidos; solo si hay cuotas archivadas); sin partidos archivados jugados muestra un estado vacío |
 | `/previa/<slug>/compartir.png` | Imagen 1200×630 para compartir (Open Graph y Twitter `summary_large_image`) |
 | `/404.html`, `/sitemap.xml`, `/robots.txt`, `/estilo.css`, `/escudos/` | Soporte. Solo se copian los escudos usados, reducidos a 64×64 |
 
@@ -47,7 +47,7 @@ Slugs: minúsculas, sin tildes, lo que no es letra o número pasa a `-` y se qui
 Cada ejecución reemplaza todo el sitio, así que además de la próxima fecha se generan las previas de las **dos últimas jornadas ya
 jugadas** para que los links no mueran el día del partido. Muestran el resultado real junto a lo que dijo el modelo, tomado de
 `pronosticos_archivo` (si la tabla no existe o no tiene filas, la página sale solo con el resultado y las estadísticas previas al
-partido). Un historial público completo de todas las previas es una función futura.
+partido). Si hay cuotas en `cuotas_archivo`, la tabla de mercados muestra la última cuota guardada antes del partido. Un historial público completo de todas las previas es una función futura.
 
 ### Imagen para compartir
 

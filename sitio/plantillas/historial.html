@@ -69,15 +69,38 @@
     <tbody>
     {% for p in f.partidos %}{% for r in p.filas %}
     <tr>{% if loop.first %}<td class="l" rowspan="{{ p.filas | length }}">{% if p.ruta %}<a href="{{ ir(p.ruta) }}">{{ p.titulo }}</a>{% else %}{{ p.titulo }}{% endif %}<br><span class="xs mut">{{ p.dia }}</span></td>{% endif %}
-      <td class="l">{{ r.texto }} {{ m.b('↑ Mejor que el promedio' if r.confiable else '≈ Orientativo', 'ok' if r.confiable else 'or') }}</td><td><strong>{{ r.prob_txt }}</strong></td>
+      <td class="l">{{ r.texto }} {{ m.b('↑ Mejor que el promedio' if r.confiable else '≈ Orientativo', 'ok' if r.confiable else 'or') }}</td><td><strong>{{ r.prob_txt }}</strong>{% if r.casa %}<br><span class="xs mut" title="Última cuota guardada antes del partido, sin margen">{{ r.casa }}: {{ r.casa_txt }}</span>{% endif %}</td>
       <td class="l">{% if r.cumplido is none %}—{% elif r.cumplido %}<span class="b ok">✓ Se dio</span>{% else %}<span class="b mal">✗ No se dio</span>{% endif %}{% if r.real %} <span class="xs mut">{{ r.real }}</span>{% endif %}</td></tr>
     {% endfor %}{% endfor %}
     </tbody>
   </table></div>
   {% if f.resumen %}<p class="s">{{ f.resumen }}</p>{% endif %}
   {% endfor %}
+  {% if DP.fechas | selectattr('con_casa') | list %}<p class="leyenda">Bajo «Dijimos», lo que decía la casa: probabilidad sin margen de la última cuota que guardamos antes del partido (vía OddsPapi); si la casa no permite quitar el margen, va la cuota. Es solo para comparar, no una recomendación de apuesta.</p>{% endif %}
   {% else %}
   <div class="vacio"><strong>Aún no hay partidos archivados</strong><p class="s mut">El primer registro se guarda con los pronósticos de la próxima fecha y se completa cuando terminen los partidos. Desde entonces, cada fecha tendrá su tabla, con los aciertos y los fallos.</p></div>
   {% endif %}
 </section>
+
+{% set CA = c.casa %}
+{% if CA %}
+<section class="sec" id="casa" aria-labelledby="h-casa">
+  <h2 id="h-casa">Modelo vs. casa de apuestas</h2>
+  <p class="lead">En los partidos ya jugados, comparamos lo que dijo el modelo con lo que decía la casa ({{ CA.casas | join(', ') }}) en su última cuota antes del partido, sin el margen. Medimos el error con el puntaje de Brier: el promedio de (probabilidad − resultado)², donde el resultado vale 1 si se dio y 0 si no. <strong>Menor es mejor.</strong></p>
+  <p class="{{ 'nota' if CA.muestra_chica else 'nota-ok' }}">{{ CA.veredicto }}</p>
+  <div class="tw"><table class="tb">
+    <caption class="vh">Error del modelo y de la casa por familia de mercados</caption>
+    <thead><tr><th class="l" scope="col">Mercados</th><th scope="col">Pronósticos</th><th scope="col">Error del modelo</th><th scope="col">Error de la casa</th><th scope="col" title="Pronósticos en que la probabilidad del modelo quedó más cerca del resultado que la de la casa">Modelo más cerca</th></tr></thead>
+    <tbody>
+    {% for f in CA.filas + [CA.total] %}
+    <tr{% if loop.last %} class="cf"{% endif %}><td class="l">{% if loop.last %}<strong>{{ f.nombre }}</strong>{% else %}{{ f.nombre }}{% endif %}</td><td>{{ f.n }}</td>
+      <td>{% if f.gana == 'modelo' %}<strong>{{ f.brier_modelo_txt }}</strong>{% else %}{{ f.brier_modelo_txt }}{% endif %}</td>
+      <td>{% if f.gana == 'casa' %}<strong>{{ f.brier_casa_txt }}</strong>{% else %}{{ f.brier_casa_txt }}{% endif %}</td>
+      <td>{{ f.mas_cerca }} ({{ f.mas_cerca_txt }})</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="leyenda">{{ CA.n_partidos }} {{ 'partido' if CA.n_partidos == 1 else 'partidos' }} con pronóstico archivado, cuota archivada y resultado. Solo cuentan los mercados en que la casa permite quitar el margen. En negrita, el error menor. Es una comparación entre dos estimaciones, no una recomendación de apuesta: que el modelo se acerque a la casa no significa que convenga apostar.</p>
+</section>
+{% endif %}
 {% endblock %}
