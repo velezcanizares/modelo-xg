@@ -4,10 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Corregido
+- Cuotas de OddsPapi: se elige el torneo de Chile con partidos por jugar (antes uno antiguo), «sin partidos» (404) ya no es error, el cupo mensual se lee bien y se reconocen cuatro nombres de equipos. La caché pasa a la versión 2.
+
 ### Cambiado
 - La etiqueta «Confiable» pasa a «Mejor que el promedio» en el sitio, la imagen para compartir y la app, con leyenda obligatoria («no significa que vaya a acertar ni es una recomendación de apuesta») e insignia más suave (sin ✓, verde tenue, con salto de línea en celular).
 
 ### Agregado
+- Cuotas de OddsPapi: `python -m cuotas.bajar --guardar` baja en una corrida las cuotas de Pinnacle y de Bet365 (3 solicitudes por corrida; `--casa` acepta una o varias separadas por coma). Una casa que falla o llega vacía no detiene a la otra; si ninguna trae cuotas y hubo error, sale con 1. Pruebas en `tests/test_cuotas_bajar.py` y `tests/test_cuotas_oddspapi.py`.
 - Juego responsable reforzado: `TEXTO` ahora dice que es solo un modelo estadístico que no refleja con certeza la realidad ni predice el futuro, y nuevo `TEXTO_CORTO` (`app/juego_responsable.py`). Sitio: franja discreta con «+18» bajo la cabecera de todas las páginas y la línea corta bajo «Lo más destacado de la fecha» (inicio) y «La previa en 30 segundos» (previa); la imagen para compartir dice «+18 · Modelo estadístico, no predice el futuro». App: `st.caption(TEXTO_CORTO)` bajo el título de Pronósticos y Previa.
 - Sitio: el acceso al laboratorio de Streamlit ahora se ve siempre en la cabecera (botón azul «Laboratorio ↗», «Lab ↗» bajo 360 px, antes oculto en celular) y el inicio suma un botón «Abrir el laboratorio interactivo ↗» antes de la lista de partidos. Pruebas en `tests/test_sitio.py`.
 - Rediseño del sitio estático (solo Primera División): previa con hero, mini-nav, «La previa en 30 segundos», una sección por tema con gráfico SVG y mercados en `<details>`; número grande de córners con regla pura (`sitio/reglas.py`) basada siempre en la probabilidad del modelo; cuota justa 1/p y cuota de mercado solo si hay filas en `cuotas_ml`. Imagen para compartir 1200×630 por previa (`sitio/compartir.py`, Pillow, Liberation Sans OFL; si falla se omite sin romper el build). Navegación global pegajosa y migas con JSON-LD. Páginas nuevas: `/fecha/<n>/`, `/rankings/` (córners, tarjetas, árbitros), `/posiciones/` (con partidos adjudicados), `/equipos/`, `/arbitros/` e `/historial/` (validación, calibración y «Dijimos / pasó»). Todas en el sitemap. Variable opcional `GOOGLE_SITE_VERIFICATION`. Pruebas nuevas en `tests/test_sitio.py`.

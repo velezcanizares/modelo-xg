@@ -158,3 +158,11 @@ def test_cuota_restante_acepta_objeto_o_lista():
     assert op.cuota_restante(c) == {"limite": 250, "usadas": 40, "restantes": 210}
     assert op.cuota_restante(c)["restantes"] == 0
     assert op.cuota_restante(c) == {"limite": None, "usadas": None, "restantes": None}
+
+
+def test_dos_casas_seguidas_esperan_el_minimo_de_odds_by_tournaments():
+    c, _, reloj = _cliente(Resp(200, []), Resp(200, []))
+    c.cuotas(1, "pinnacle")
+    c.cuotas(1, "bet365")         # mismo endpoint: espera el mínimo antes de la segunda
+    assert reloj.dormido == [pytest.approx(op.ESPERA_MINIMA["odds-by-tournaments"])]
+    assert c.solicitudes == 2

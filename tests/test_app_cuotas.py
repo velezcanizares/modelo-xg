@@ -77,20 +77,70 @@ def test_pronosticos_otro_error_de_cuotas_avisa_y_sigue(fake_db):
     assert len(_df_de(at, 24)) == 24
 
 
-def test_tabla_con_cuotas_elige_la_mejor_casa_o_la_pedida():
+def _dos_casas():
+    """Pinnacle y bet365 para goles; bet365 también tiene un mercado de córners que Pinnacle no ofrece."""
+    c = _cuotas(("pinnacle", "bet365"))
+    corners = {"liga": "CHI", "temporada": 2030, "fecha": "2030-03-14", "local": "Universidad de Chile",
+               "visita": "Colo-Colo", "mercado": "corners_mas_9.5", "casa": "bet365", "cuota": 1.75,
+               "linea": 9.5, "prob_implicita": 1 / 1.75, "prob_sin_margen": 0.55,
+               "obtenido": "2030-03-12T10:00:00+00:00", "actualizado": "2030-03-12T11:00:00+00:00"}
+    return pd.concat([c, pd.DataFrame([corners])], ignore_index=True)
+
+
+def test_pronosticos_dos_casas_muestra_una_cuota_por_mercado_con_su_casa(fake_db):
+    fake_db.tablas["cuotas_ml"] = _dos_casas()
+    at = _app(PAG_PRON)
+    assert not at.exception and not at.warning
+    df = _df_de(at, 24)
+    assert len(df) == 24 and df["Mercado"].is_unique
+    f = df[df["Mercado"] == ETIQ_2_5].iloc[0]
+    assert f["Cuota de mercado"] == pytest.approx(1.80) and f["Casa de la cuota"] == "Pinnacle"
+    assert df[df["Mercado"] == "Ambos marcan"].iloc[0]["Casa de la cuota"] == "Pinnacle"
+    assert df[df["Mercado"] == "Más de 1,5 goles"].iloc[0]["Casa de la cuota"] == "—"
+    assert any("Cuotas de referencia de Bet365, Pinnacle" in t for t in _textos(at))
+
+
+def test_tabla_con_cuotas_prefiere_pinnacle_y_usa_bet365_si_no_hay_pinnacle():
     import modelo_app as ma
     sel = _pronosticos()
     sel = sel[sel["local"] == "Universidad de Chile"]
     tabla = ma.tabla_mercados(sel, _validacion())
-    cuotas = _cuotas(("pinnacle", "bet365"))
-    mejor = ma.tabla_con_cuotas(tabla, sel, cuotas)
+    mejor = ma.tabla_con_cuotas(tabla, sel, _dos_casas())
     f = mejor[mejor["mercado"] == ETIQ_2_5].iloc[0]
-    assert f["cuota_mercado"] == pytest.approx(1.90) and f["casa"] == "bet365"
-    elegida = ma.tabla_con_cuotas(tabla, sel, cuotas, casa="pinnacle")
-    assert elegida[elegida["mercado"] == ETIQ_2_5].iloc[0]["cuota_mercado"] == pytest.approx(1.80)
+    assert f["cuota_mercado"] == pytest.approx(1.80) and f["casa"] == "pinnacle"   # aunque bet365 paga 1.90
+    c = mejor[mejor["mercado"] == ma.etiqueta_mercado("corners_mas_9.5")].iloc[0]
+    assert c["cuota_mercado"] == pytest.approx(1.75) and c["casa"] == "bet365"
     assert len(mejor) == len(tabla) == 24
+    elegida = ma.tabla_con_cuotas(tabla, sel, _dos_casas(), casa="pinnacle")
+    assert elegida[elegida["mercado"] == ETIQ_2_5].iloc[0]["cuota_mercado"] == pytest.approx(1.80)
+    assert pd.isna(elegida[elegida["mercado"] == ma.etiqueta_mercado("corners_mas_9.5")].iloc[0]["casa"])
     assert ma.tabla_con_cuotas(tabla, sel, pd.DataFrame())["cuota_mercado"].isna().all()
-    assert "Bet365, Pinnacle" in ma.texto_cuotas(cuotas)
+
+
+def test_una_sola_cuota_por_mercado_aunque_haya_fotos_repetidas():
+    import modelo_app as ma
+    c = _dos_casas()
+    viejo = c[(c["casa"] == "pinnacle") & (c["mercado"] == "goles_mas_2.5")].copy()
+    viejo["cuota"] = 1.60
+    viejo["actualizado"] = "2030-03-11T08:00:00+00:00"
+    nuevo = c[(c["casa"] == "pinnacle") & (c["mercado"] == "goles_mas_2.5")].copy()
+    nuevo["cuota"] = 1.85
+    nuevo["actualizado"] = "2030-03-12T13:00:00+00:00"
+    junto = pd.concat([c, viejo, nuevo], ignore_index=True)
+    elegidas = ma.elegir_cuotas(junto)
+    assert elegidas["mercado"].is_unique
+    f = elegidas[elegidas["mercado"] == "goles_mas_2.5"].iloc[0]
+    assert f["casa"] == "pinnacle" and f["cuota"] == pytest.approx(1.85)
+    assert ma.elegir_cuotas(junto).equals(ma.elegir_cuotas(junto.sample(frac=1, random_state=0)))
+
+
+def test_texto_cuotas_nombra_solo_las_casas_que_se_muestran():
+    import modelo_app as ma
+    assert "Bet365, Pinnacle" in ma.texto_cuotas(_dos_casas())
+    assert ma.texto_cuotas(_cuotas(("pinnacle", "bet365"))).startswith("Cuotas de referencia de Pinnacle,")
+    solo_pinnacle = _cuotas(("pinnacle", "bet365"))
+    solo_pinnacle = solo_pinnacle[solo_pinnacle["casa"] == "pinnacle"]
+    assert "Bet365" not in ma.texto_cuotas(solo_pinnacle)
 
 
 def test_diferencia_vacia_si_la_casa_no_permite_quitar_el_margen():

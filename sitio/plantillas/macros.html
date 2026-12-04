@@ -90,12 +90,12 @@
 {% macro tabla_mercados(g, jugado=False, con_cuota=False) %}
 {% set cols = 4 + (1 if con_cuota else 0) + (1 if jugado else 0) %}
 <table class="tm">
-  <thead><tr><th scope="col">Mercado</th><th scope="col">Prob.</th><th scope="col" title="Cuota justa = 1 / probabilidad">Cuota justa</th>{% if con_cuota %}<th scope="col" title="Cuota de referencia de las casas">Cuota mercado</th>{% endif %}<th scope="col"><span class="vh">Señal</span></th>{% if jugado %}<th scope="col">Pasó</th>{% endif %}</tr></thead>
+  <thead><tr><th scope="col">Mercado</th><th scope="col">Prob.</th><th scope="col" title="Cuota justa = 1 / probabilidad">Cuota justa</th>{% if con_cuota %}<th scope="col" title="Cuota de referencia: Pinnacle; si Pinnacle no tiene el mercado, bet365. La casa va junto a la cuota">Cuota mercado</th>{% endif %}<th scope="col"><span class="vh">Señal</span></th>{% if jugado %}<th scope="col">Pasó</th>{% endif %}</tr></thead>
   <tbody>
   {% for f in g.filas %}
   {% if g.separador is not none and loop.index0 == g.separador %}<tr class="sep"><td colspan="{{ cols }}">Orientativos</td></tr>{% endif %}
   {% set w = ((f.prob or 0) * 100) | round(0) | int %}
-  <tr class="{{ 'cf' if f.confiable }}"><td>{{ f.etq }}</td><td class="p" style="background:linear-gradient(90deg,{{ 'var(--ok-bg)' if f.confiable else 'var(--tr)' }} {{ w }}%,transparent {{ w }}%)">{{ f.prob_txt }}</td><td>{{ f.cuota_txt }}</td>{% if con_cuota %}<td>{{ f.cuota_mercado_txt }}</td>{% endif %}<td>{% if f.prob is not none %}{{ ic(f.confiable) }}{% endif %}</td>{% if jugado %}<td>{% if f.cumplido is none %}—{% elif f.cumplido %}<span class="paso si">Se cumplió</span>{% else %}<span class="paso no">No se cumplió</span>{% endif %}</td>{% endif %}</tr>
+  <tr class="{{ 'cf' if f.confiable }}"><td>{{ f.etq }}</td><td class="p" style="background:linear-gradient(90deg,{{ 'var(--ok-bg)' if f.confiable else 'var(--tr)' }} {{ w }}%,transparent {{ w }}%)">{{ f.prob_txt }}</td><td>{{ f.cuota_txt }}</td>{% if con_cuota %}<td>{{ f.cuota_mercado_txt }}{% if f.cuota_mercado_casa %} <small>({{ f.cuota_mercado_casa }})</small>{% endif %}</td>{% endif %}<td>{% if f.prob is not none %}{{ ic(f.confiable) }}{% endif %}</td>{% if jugado %}<td>{% if f.cumplido is none %}—{% elif f.cumplido %}<span class="paso si">Se cumplió</span>{% else %}<span class="paso no">No se cumplió</span>{% endif %}</td>{% endif %}</tr>
   {% endfor %}
   </tbody>
 </table>

@@ -170,13 +170,48 @@ def cuotas_del_partido(cuotas: pd.DataFrame, fecha, local: str, visita: str) -> 
     return cuotas[sel].reset_index(drop=True)
 
 
+PRIORIDAD_CASAS = ("pinnacle", "bet365")  # de mayor a menor preferencia; otras casas van después, por nombre
+
+
+def _rango_casa(casa) -> int:
+    s = str(casa).split("+")[0].strip().lower()
+    return PRIORIDAD_CASAS.index(s) if s in PRIORIDAD_CASAS else len(PRIORIDAD_CASAS)
+
+
+def elegir_cuotas(cuotas_partido: pd.DataFrame, casa: str | None = None) -> pd.DataFrame:
+    """Una fila por mercado de ``cuotas_partido`` (determinista).
+
+    Con ``casa`` solo se mira esa casa. Sin ella se prefiere Pinnacle y, si Pinnacle no tiene ese mercado
+    (p. ej. córners), bet365 (``PRIORIDAD_CASAS``). Dentro de una misma casa gana la foto más reciente
+    (``actualizado``, luego ``obtenido``); los empates se resuelven por nombre de casa y cuota.
+    """
+    if cuotas_partido is None or len(cuotas_partido) == 0:
+        return pd.DataFrame()
+    q = cuotas_partido if casa is None else cuotas_partido[cuotas_partido["casa"] == casa]
+    if len(q) == 0:
+        return q.reset_index(drop=True)
+    q = q.copy()
+    q["_rango"] = q["casa"].map(_rango_casa)
+    claves, sentidos = ["_rango"], [True]
+    for c in ("actualizado", "obtenido"):
+        if c in q:
+            q["_" + c] = pd.to_datetime(q[c], utc=True, errors="coerce")
+            claves.append("_" + c)
+            sentidos.append(False)
+    claves += ["casa", "cuota"]
+    sentidos += [True, False]
+    q = q.sort_values(claves, ascending=sentidos, na_position="last", kind="mergesort")
+    return q.drop_duplicates("mercado", keep="first").drop(columns=[c for c in q.columns if c.startswith("_")])
+
+
 def tabla_con_cuotas(tabla: pd.DataFrame, pron_partido: pd.DataFrame, cuotas_partido: pd.DataFrame,
                      casa: str | None = None) -> pd.DataFrame:
     """Copia de ``tabla_mercados`` con las cuotas de referencia de cada mercado.
 
     Agrega ``cuota_mercado``, ``prob_mercado_pct`` (probabilidad del mercado sin margen, en %),
     ``diferencia_pp`` (probabilidad del modelo menos la del mercado, en puntos porcentuales) y ``casa``.
-    Por mercado se toma la cuota de ``casa`` (si se indica) o, si no, la más alta entre las casas.
+    Por mercado se toma una sola cuota con ``elegir_cuotas`` (Pinnacle; bet365 si Pinnacle no tiene el
+    mercado; o solo ``casa`` si se indica). ``casa`` dice de qué casa es cada cuota.
     Un mercado sin cuota queda vacío; la diferencia también si la casa no permite quitar el margen.
     """
     t = tabla.copy()
@@ -184,8 +219,7 @@ def tabla_con_cuotas(tabla: pd.DataFrame, pron_partido: pd.DataFrame, cuotas_par
         t[c] = np.nan if c != "casa" else None
     if cuotas_partido is None or len(cuotas_partido) == 0:
         return t
-    q = cuotas_partido if casa is None else cuotas_partido[cuotas_partido["casa"] == casa]
-    mejor = q.sort_values("cuota", ascending=False, kind="mergesort").drop_duplicates("mercado")
+    mejor = elegir_cuotas(cuotas_partido, casa)
     por_etiqueta = {etiqueta_mercado(r.mercado): r for r in mejor.itertuples()}
     cuota, prob, dif, cas = [], [], [], []
     for et, p in zip(t["mercado"], t["prob_pct"]):
@@ -202,7 +236,7 @@ def tabla_con_cuotas(tabla: pd.DataFrame, pron_partido: pd.DataFrame, cuotas_par
 
 def texto_cuotas(cuotas_partido: pd.DataFrame, casa: str | None = None) -> str:
     """Pie de las cuotas: casa(s), fuente y hora de actualización en Chile."""
-    q = cuotas_partido if casa is None else cuotas_partido[cuotas_partido["casa"] == casa]
+    q = elegir_cuotas(cuotas_partido, casa)  # solo las casas que de verdad se muestran
     casas = ", ".join(sorted({nombre_casa(c) for c in q["casa"]}))
     col = "actualizado" if "actualizado" in q and q["actualizado"].notna().any() else "obtenido"
     return (f"Cuotas de referencia de {casas}, vía OddsPapi, actualizadas {hora_chile(q[col].max())}. "

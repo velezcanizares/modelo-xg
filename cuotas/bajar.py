@@ -3,6 +3,8 @@
 Uso:
     python -m cuotas.bajar              # simulación: imprime la tabla y no escribe nada
     python -m cuotas.bajar --guardar    # escribe en Supabase (necesita SUPABASE_SECRET_KEY)
+    python -m cuotas.bajar --guardar --casa bet365        # una sola casa
+    python -m cuotas.bajar --guardar --casa pinnacle,bet365  # varias, separadas por coma (por defecto, ambas)
 
 Variables de entorno:
     ODDSPAPI_API_KEY (u ODDSPAPI_KEY)  clave de OddsPapi; también se busca en st.secrets. Sin clave: avisa y sale con 0.
@@ -10,10 +12,13 @@ Variables de entorno:
     SUPABASE_URL / SUPABASE_KEY        para leer ``pronosticos_ml`` (los partidos por jugar) y las equivalencias
     SUPABASE_SECRET_KEY                solo con --guardar
 
-Presupuesto de solicitudes por corrida (plan gratuito: 250 al mes): partidos + cuotas = 2. El catálogo de
-mercados y el torneo se piden una sola vez y se guardan 30 días en ``.cache_cuotas/`` (3 o 4 solicitudes la
-primera vez; 3 si ``ODDSPAPI_TORNEO_CHILE`` está definido). Si no hay partidos por jugar en los próximos días, no se hace
-ninguna. Cupo agotado: avisa y sale con 0 (no rompe el flujo diario). Otros errores: salen con 1.
+Presupuesto de solicitudes por corrida (plan gratuito: 250 al mes): partidos (una vez) + cuotas de cada casa
+(una por casa) = 3 con las dos casas por defecto; unas 90 al mes con 30 corridas. El catálogo de mercados y el
+torneo se piden una sola vez y se guardan 30 días en ``.cache_cuotas/``: la primera corrida suma 1 o 2 más
+(catálogo, y torneo si ``ODDSPAPI_TORNEO_CHILE`` no está definido), en total 4 o 5. Si no hay partidos por jugar
+en los próximos días, no se hace ninguna. Una casa que falla con un error de OddsPapi o no trae cuotas avisa y
+no detiene a la otra; si ninguna trae cuotas y hubo algún error, sale con 1. Cupo agotado: avisa, guarda lo ya
+bajado (si lo hay) y sale con 0 (no rompe el flujo diario). Clave inválida y otros errores: salen con 1.
 """
 from __future__ import annotations
 
@@ -37,7 +42,8 @@ from cuotas import oddspapi, parseo  # noqa: E402
 
 CACHE = Path(os.environ.get("CUOTAS_CACHE", RAIZ / ".cache_cuotas")) / "oddspapi.json"
 VIGENCIA_DIAS = 30
-CASA = "pinnacle"
+VERSION_CACHE = 2       # subirla descarta lo guardado (la 1 podía traer un torneo antiguo)
+CASAS = ("pinnacle", "bet365")  # por defecto; Bet365 trae córners y Pinnacle no
 DIAS = 7
 CONFLICTO = "liga,fecha,local,visita,mercado,casa"
 
@@ -48,7 +54,7 @@ def _leer_cache(ahora: dt.datetime) -> dict:
     try:
         d = json.loads(CACHE.read_text(encoding="utf-8"))
         guardado = dt.datetime.fromisoformat(d["guardado"])
-        if (ahora - guardado).days < VIGENCIA_DIAS:
+        if d.get("version") == VERSION_CACHE and (ahora - guardado).days < VIGENCIA_DIAS:
             return d
     except Exception:  # noqa: BLE001  (no existe, ilegible o vencido)
         pass
@@ -58,9 +64,56 @@ def _leer_cache(ahora: dt.datetime) -> dict:
 def _guardar_cache(d: dict, ahora: dt.datetime) -> None:
     try:
         CACHE.parent.mkdir(parents=True, exist_ok=True)
-        CACHE.write_text(json.dumps({**d, "guardado": ahora.isoformat()}, ensure_ascii=False), encoding="utf-8")
+        CACHE.write_text(json.dumps({**d, "version": VERSION_CACHE, "guardado": ahora.isoformat()}, ensure_ascii=False), encoding="utf-8")
     except OSError as e:
         print(f"aviso: no se pudo guardar la caché ({e})")
+
+
+# ---------------------------------------------------------------- casas
+
+def _casas(texto: str) -> list[str]:
+    """``--casa``: una o varias casas separadas por coma, sin repetir y en el orden dado."""
+    out: list[str] = []
+    for c in str(texto).split(","):
+        c = c.strip().lower()
+        if c and c not in out:
+            out.append(c)
+    if not out:
+        raise argparse.ArgumentTypeError("indica al menos una casa (p. ej. pinnacle,bet365)")
+    return out
+
+
+def _juntar(partes: list[pd.DataFrame]) -> pd.DataFrame:
+    partes = [p for p in partes if len(p)]
+    if not partes:
+        return pd.DataFrame(columns=parseo.COLUMNAS_CUOTAS)
+    return pd.concat(partes, ignore_index=True)
+
+
+def _bajar_cuotas(cliente, torneo, casas: list[str], resolucion: dict, ahora: dt.datetime):
+    """Una solicitud a ``odds-by-tournaments`` por casa (la espera mínima la pone el cliente).
+
+    Una casa que falla con ``OddsPapiError`` o llega sin cuotas avisa y no detiene a las demás. La clave
+    inválida sale del todo. El cupo agotado corta las demás casas y devuelve lo ya bajado.
+    Devuelve ``(cuotas, casas_con_error, cupo_agotado)``.
+    """
+    partes, fallas = [], []
+    for casa in casas:
+        try:
+            resp = cliente.cuotas(torneo, casa)
+        except oddspapi.CuotaAgotada as e:
+            return _juntar(partes), fallas, e
+        except oddspapi.ClaveInvalida:
+            raise
+        except oddspapi.OddsPapiError as e:
+            print(f"aviso: {casa}: {oddspapi.enmascarar(e, getattr(cliente, 'clave', None))}; se sigue sin {casa}")
+            fallas.append(casa)
+            continue
+        c = parseo.parsear_cuotas(resp, resolucion, ahora)
+        if len(c) == 0:
+            print(f"aviso: OddsPapi no trajo cuotas de {casa} para el torneo {torneo}")
+        partes.append(c)
+    return _juntar(partes), fallas, None
 
 
 def _torneo_y_mercados(cli, ahora: dt.datetime) -> tuple[object, dict]:
@@ -161,7 +214,9 @@ def main(argv: list[str] | None = None, cliente=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m cuotas.bajar", description=__doc__.split("\n")[0])
     ap.add_argument("--guardar", action="store_true", help="escribe en cuotas_ml (si no, solo imprime)")
     ap.add_argument("--dias", type=int, default=DIAS, help=f"ventana de partidos desde hoy (por defecto {DIAS})")
-    ap.add_argument("--casa", default=CASA, help=f"casa de apuestas (slug de OddsPapi; por defecto {CASA})")
+    ap.add_argument("--casa", type=_casas, default=",".join(CASAS),
+                    help="casa o casas de apuestas (slugs de OddsPapi, separados por coma; "
+                         f"por defecto {','.join(CASAS)})")
     args = ap.parse_args(argv)
     t0 = time.time()
     ahora = dt.datetime.now(dt.timezone.utc)
@@ -191,10 +246,22 @@ def main(argv: list[str] | None = None, cliente=None) -> int:
         hasta = desde + dt.timedelta(days=args.dias + 1)
         fmt = "%Y-%m-%dT%H:%M:%S.000Z"
         partidos = parseo.parsear_partidos(cliente.partidos(torneo, desde.strftime(fmt), hasta.strftime(fmt)))
-        cuotas = parseo.parsear_cuotas(cliente.cuotas(torneo, args.casa), resolucion, ahora)
+        if len(partidos) == 0:  # torneo terminado o cambiado: se olvida para buscarlo de nuevo
+            cache = _leer_cache(ahora)
+            if cache.pop("torneo_id", None) is not None:
+                _guardar_cache(cache, ahora)
+            print(f"OddsPapi no tiene partidos del torneo {torneo} en la ventana: no se actualizan las cuotas.")
+            return 0
+        cuotas, fallas, agotado = _bajar_cuotas(cliente, torneo, args.casa, resolucion, ahora)
+        if len(cuotas) == 0:
+            if agotado is not None:
+                raise agotado  # lo trata el aviso de abajo: sale con 0
+            if fallas:
+                print("ERROR: ninguna casa trajo cuotas (con error: " + ", ".join(fallas) + ")")
+                return 1
         filas, sin_eq, sin_partido = parseo.unir_partidos(cuotas, partidos, _equivalencias(db), nuestros)
-        print(f"solicitudes a OddsPapi: {cliente.solicitudes}; partidos: {len(partidos)}; "
-              f"cuotas: {len(cuotas)}; filas unidas: {len(filas)}")
+        print(f"solicitudes a OddsPapi: {cliente.solicitudes}; casas: {', '.join(args.casa)}; "
+              f"partidos: {len(partidos)}; cuotas: {len(cuotas)}; filas unidas: {len(filas)}")
         if sin_eq:
             print("equipos de OddsPapi sin equivalencia (agrégalos a equivalencia_equipos): " + ", ".join(sin_eq))
         if sin_partido:
@@ -203,9 +270,12 @@ def main(argv: list[str] | None = None, cliente=None) -> int:
             _imprimir(filas)
         if not args.guardar:
             print(f"(sin --guardar: no se escribió nada) {time.time() - t0:.0f} s")
-            return 0
-        n = guardar(db, filas, hoy, ahora)
-        print(f"cuotas_ml: {n} filas guardadas; listo en {time.time() - t0:.0f} s")
+        else:
+            n = guardar(db, filas, hoy, ahora)
+            print(f"cuotas_ml: {n} filas guardadas; listo en {time.time() - t0:.0f} s")
+        if agotado is not None:
+            print(f"AVISO: {oddspapi.enmascarar(agotado, getattr(cliente, 'clave', None))}. "
+                  "Solo se actualizaron las casas ya bajadas.")
         return 0
     except oddspapi.CuotaAgotada as e:
         print(f"AVISO: {oddspapi.enmascarar(e, getattr(cliente, 'clave', None))}. No se actualizan las cuotas.")
