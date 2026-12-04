@@ -111,11 +111,11 @@ Opcional, para las cuotas de referencia: `ODDSPAPI_API_KEY` (secreto) y `ODDSPAP
 
 ## Cuotas de referencia (OddsPapi)
 
-Opcional. `python -m cuotas.bajar` baja de [OddsPapi](https://oddspapi.io) (plan gratuito, 250 solicitudes al mes) las cuotas de la casa Pinnacle de los partidos por jugar de los próximos 7 días y, con `--guardar`, las deja en la tabla `cuotas_ml` (migración `supabase/migraciones/007_cuotas.sql`, que se aplica a mano). La página Pronósticos las muestra junto a la probabilidad del modelo: cuota de mercado, probabilidad del mercado sin margen y la diferencia en puntos porcentuales. Es solo una referencia, no una recomendación.
+Opcional. `python -m cuotas.bajar` baja de [OddsPapi](https://oddspapi.io) (plan gratuito, 250 solicitudes al mes) las cuotas de Pinnacle y de Bet365 (ambas en la misma corrida; `--casa pinnacle` o `--casa bet365,pinnacle` elige otras) de los partidos por jugar de los próximos 7 días y, con `--guardar`, las deja en la tabla `cuotas_ml` (migración `supabase/migraciones/007_cuotas.sql`, que se aplica a mano). La página Pronósticos las muestra junto a la probabilidad del modelo: cuota de mercado, probabilidad del mercado sin margen y la diferencia en puntos porcentuales. Es solo una referencia, no una recomendación.
 
 - Clave: variable `ODDSPAPI_API_KEY` (o `ODDSPAPI_KEY`) o, en la app, la misma entrada en `.streamlit/secrets.toml`. Sin clave el script avisa y termina sin error. La clave nunca se imprime.
 - `ODDSPAPI_TORNEO_CHILE` (opcional): id del torneo de la Primera División de Chile; si no está, se busca una vez y se imprime para fijarlo.
-- Gasto: 2 solicitudes por corrida (partidos y cuotas); el torneo y el catálogo de mercados se guardan 30 días en `.cache_cuotas/` (3 o 4 solicitudes la primera vez). Con cupo agotado avisa y sale sin error.
+- Gasto: 3 solicitudes por corrida (partidos una vez y una cuota por casa), unas 90 al mes con 30 corridas. El torneo y el catálogo de mercados se guardan 30 días en `.cache_cuotas/`; la primera corrida suma esas 1 o 2 solicitudes (4 o 5 en total). Si una casa falla o llega vacía, la otra se guarda igual. Con cupo agotado avisa, guarda lo ya bajado y sale sin error.
 - En GitHub Actions: secreto `ODDSPAPI_API_KEY` (y, opcional, la variable `ODDSPAPI_TORNEO_CHILE`); el paso corre después de los pronósticos con `continue-on-error`, así que nunca los bloquea.
 - Los mercados que OddsPapi no ofrece (o cuyo id no está en su catálogo) quedan sin cuota.
 

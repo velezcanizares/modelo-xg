@@ -92,6 +92,7 @@ def main():
     if con_cuotas:
         tc = ma.tabla_con_cuotas(tabla, sel, cuotas)
         cols_df.update({"Cuota de mercado": tc["cuota_mercado"],
+                        "Casa de la cuota": [ma.nombre_casa(c) if isinstance(c, str) else "—" for c in tc["casa"]],
                         "Prob. mercado sin margen (%)": tc["prob_mercado_pct"],
                         "Diferencia (pp)": tc["diferencia_pp"]})
     cols_df["Mejor que el promedio"] = tabla["veredicto"]

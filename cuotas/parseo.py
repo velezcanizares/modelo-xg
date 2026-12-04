@@ -113,7 +113,13 @@ def elegir_torneo_chile(torneos) -> dict | None:
         candidatos.append(t)
     if not candidatos:
         return None
-    t = min(candidatos, key=lambda c: str(c.get("tournamentId")))
+    # OddsPapi lista varios torneos «Primera Division» de Chile (antiguos y vigente): gana el que
+    # tiene partidos por jugar o en juego; en empate, el de id más alto (el más nuevo).
+    def prioridad(c):
+        pendientes = sum(_num(c.get(k)) or 0 for k in ("futureFixtures", "upcomingFixtures", "liveFixtures"))
+        return (pendientes, _num(c.get("tournamentId")) or 0)
+
+    t = max(candidatos, key=prioridad)
     return {"id": t.get("tournamentId"), "nombre": t.get("tournamentName"), "categoria": t.get("categoryName")}
 
 

@@ -81,7 +81,7 @@
   <details class="g" open><summary>Córners <span class="cuenta">{{ c.grupos.corners.n }} mercados · {{ c.grupos.corners.n_confiables }} mejores que el promedio</span></summary>
     {{ m.tabla_mercados(c.grupos.corners, c.jugado, c.hay_cuota_mercado) }}
   </details>
-  <p class="leyenda">{{ m.ic(true) }} mejor que el promedio · {{ m.ic(false) }} orientativo. Cuota justa = 1 / prob.{% if c.hay_cuota_mercado %} Cuota mercado: la más alta entre las casas de referencia.{% endif %}</p>
+  <p class="leyenda">{{ m.ic(true) }} mejor que el promedio · {{ m.ic(false) }} orientativo. Cuota justa = 1 / prob.{% if c.hay_cuota_mercado %} Cuota mercado: de Pinnacle o, si Pinnacle no tiene ese mercado, de bet365; la casa va junto a cada cuota.{% endif %}</p>
   {% endif %}
 </section>
 

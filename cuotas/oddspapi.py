@@ -125,6 +125,8 @@ class ClienteOddsPapi:
             err = self._error(r)
             codigo = str(err.get("code", ""))
             msg = enmascarar(err.get("message", ""), self.clave)
+            if r.status_code == 404 and codigo == "FIXTURE_NOT_FOUND":
+                return []  # la API responde así cuando no hay partidos o cuotas: no es una falla
             if r.status_code == 401:
                 raise ClaveInvalida(f"{endpoint}: {codigo or 'clave no válida'} {msg}".strip())
             if r.status_code == 429 and codigo == "REQUEST_LIMIT_EXCEEDED":
@@ -161,6 +163,9 @@ def cuota_restante(cliente: ClienteOddsPapi) -> dict:
     if not isinstance(d, dict):
         d = {}
     cuerpo = d.get("data") if isinstance(d.get("data"), dict) else d
+    subs = [s for s in cuerpo.get("subscriptions") or [] if isinstance(s, dict)]
+    if subs:  # forma real de la v4: el cupo viene en la suscripción activa
+        cuerpo = next((s for s in subs if s.get("is_active")), subs[0])
     lim = cuerpo.get("request_limit", cuerpo.get("requestLimit"))
     usadas = cuerpo.get("request_count", cuerpo.get("requestCount"))
     try:

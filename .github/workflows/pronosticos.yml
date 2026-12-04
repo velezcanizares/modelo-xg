@@ -8,8 +8,9 @@
 # Secreto opcional (cuotas de referencia de OddsPapi; sin él el paso de cuotas avisa y no hace nada):
 #   ODDSPAPI_API_KEY       clave de https://oddspapi.io (plan gratuito: 250 solicitudes al mes)
 #   ODDSPAPI_TORNEO_CHILE  (variable, opcional) id del torneo de la Primera División de Chile
-# El paso de cuotas nunca bloquea los pronósticos (continue-on-error) y gasta 2 solicitudes por corrida
-# (~30 corridas al mes = ~60; 3 o 4 más la primera vez, cuando baja el torneo y el catálogo de mercados).
+# El paso de cuotas nunca bloquea los pronósticos (continue-on-error) y baja Pinnacle y Bet365 en la misma
+# corrida: 3 solicitudes (partidos + una cuota por casa; ~30 corridas al mes = ~90 de 250). La primera vez
+# (sin caché) suma el catálogo de mercados y, si no hay ODDSPAPI_TORNEO_CHILE, el torneo: 4 o 5 en total.
 name: Pronósticos del modelo
 
 on:
@@ -68,7 +69,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache_cuotas
-          key: cuotas-oddspapi-${{ steps.mes.outputs.mes }}
+          key: cuotas-oddspapi-v2-${{ steps.mes.outputs.mes }}
       - name: Cuotas de referencia (OddsPapi, opcional)
         continue-on-error: true
         run: python -m cuotas.bajar --guardar
