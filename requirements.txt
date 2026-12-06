@@ -19,3 +19,5 @@ scikit-learn
 scipy
 jinja2   # sitio/ (generador del sitio estático)
 pillow   # sitio/ (reduce escudos)
+duckdb>=1.4.1,<1.6   # base DuckDB / MotherDuck (versiones de cliente que acepta MotherDuck)
+pytz                 # duckdb lo pide para leer fechas con zona horaria

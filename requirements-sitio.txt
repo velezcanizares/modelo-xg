@@ -6,3 +6,5 @@ supabase>=2.30
 jinja2
 pillow      # reduce los escudos (160 px -> 64 px) y dibuja la imagen para compartir; sin Pillow se copian los escudos y no hay imagen
 tzdata      # zonas horarias (hora de Chile) sin depender del sistema
+duckdb>=1.4.1,<1.6   # base DuckDB / MotherDuck (versiones de cliente que acepta MotherDuck)
+pytz                 # duckdb lo pide para leer fechas con zona horaria

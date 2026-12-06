@@ -6,3 +6,5 @@ scikit-learn
 scipy
 supabase>=2.30
 requests
+duckdb>=1.4.1,<1.6   # base DuckDB / MotherDuck (versiones de cliente que acepta MotherDuck)
+pytz                 # duckdb lo pide para leer fechas con zona horaria

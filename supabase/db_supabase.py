@@ -156,3 +156,29 @@ def rpc(nombre: str, params: dict | None = None):
 def insertar(tabla: str, fila: dict) -> dict:
     """Inserta una fila y devuelve la fila guardada (con su id)."""
     return _tabla(tabla, escritura=True).insert(_registros(pd.DataFrame([fila]))[0]).execute().data[0]
+
+
+# ---------------------------------------------------------------- DuckDB local
+# Si hay una base DuckDB configurada (GOLES_DB, o la ruta guardada con `python3 supabase/db_duckdb.py --ruta`),
+# o GOLES_BACKEND=duckdb, todas las funciones de este módulo pasan a leer y escribir en DuckDB. Así el resto
+# del código no cambia. GOLES_BACKEND=supabase obliga a usar Supabase aunque haya una ruta guardada.
+def _cargar_duckdb():
+    import importlib.util
+    from pathlib import Path
+    ruta = Path(__file__).with_name("db_duckdb.py")
+    spec = importlib.util.spec_from_file_location("db_duckdb", ruta)
+    import sys
+    if "db_duckdb" in sys.modules:
+        return sys.modules["db_duckdb"]
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["db_duckdb"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_duck = _cargar_duckdb()
+BACKEND = "duckdb" if _duck.usar_duckdb() else "supabase"
+if BACKEND == "duckdb":
+    for _nombre in ("leer", "subir", "reemplazar", "actualizar", "borrar", "rpc", "insertar", "configurado",
+                    "puede_escribir", "cliente", "cliente_escritura"):
+        globals()[_nombre] = getattr(_duck, _nombre)

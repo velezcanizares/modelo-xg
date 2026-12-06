@@ -1,4 +1,5 @@
 """Fixtures compartidas. Sin red ni Supabase: la base se inyecta como módulo falso."""
+import os
 import sys
 import types
 from pathlib import Path
@@ -7,6 +8,8 @@ import pandas as pd
 import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
+# Las pruebas nunca usan una base DuckDB guardada en este equipo (ver supabase/db_duckdb.py).
+os.environ["GOLES_BACKEND"] = "supabase"
 for ruta in (RAIZ, RAIZ / "supabase"):
     if str(ruta) not in sys.path:
         sys.path.insert(0, str(ruta))
